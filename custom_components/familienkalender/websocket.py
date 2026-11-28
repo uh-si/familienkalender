@@ -27,6 +27,8 @@ from .const import (
     OPT_SHOW_HOLIDAYS,
     OPT_SHOW_SCHOOL,
     OPT_STATE,
+    OPT_DAY_END,
+    OPT_DAY_START,
     OPT_TT,
     OPT_TT_BLOCKS,
     PERM_FULL,
@@ -125,6 +127,7 @@ async def ws_config(hass, connection, msg):
                             "admin": bool(connection.user and connection.user.is_admin)},
             "state": entry.options.get(OPT_STATE),
             "timetable": {"enabled": bool(o.get(OPT_TT, True)), "blocks": bool(o.get(OPT_TT_BLOCKS, True))},
+            "view": {"day_start": int(o.get(OPT_DAY_START, 6)), "day_end": int(o.get(OPT_DAY_END, 20))},
         })
     await _guard(run)(hass, connection, msg)
 

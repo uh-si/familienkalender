@@ -42,6 +42,7 @@
         "menu_options": {
           "personen": "People (name, colour, active, push notification, language)",
           "berechtigungen": "Permissions (who may read, write, delete)",
+          "ansicht": "View (core hours)",
           "stundenplan": "Timetable",
           "feiertage": "Public & school holidays",
           "erinnerungen": "Reminders",
@@ -142,10 +143,23 @@
           "timetable_blocks": "Shows each child's school hours as a subtle block in the calendar – not on school or public holidays.",
           "timetable_remind_time": "Who gets the reminder is chosen in each timetable. It is only sent if there are lessons the next day."
         }
+      },
+      "ansicht": {
+        "title": "View",
+        "description": "Which hours do the week and day views show? The range fits on the screen without scrolling.",
+        "data": {
+          "day_start": "Core hours from (hour)",
+          "day_end": "Core hours until (hour)"
+        },
+        "data_description": {
+          "day_start": "Default 6. If an event starts earlier, the view automatically starts earlier.",
+          "day_end": "Default 20. Later events extend the view automatically."
+        }
       }
     },
     "error": {
-      "name_fehlt": "An active person needs a name."
+      "name_fehlt": "An active person needs a name.",
+      "day_range": "The end of the core hours must be after the start."
     }
   },
   "selector": {

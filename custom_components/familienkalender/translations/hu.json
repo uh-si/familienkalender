@@ -42,6 +42,7 @@
         "menu_options": {
           "personen": "Személyek (név, szín, aktív, push-értesítés, nyelv)",
           "berechtigungen": "Jogosultságok (ki olvashat, írhat, törölhet)",
+          "ansicht": "Nézet (alapidő)",
           "stundenplan": "Órarend",
           "feiertage": "Ünnepnapok és iskolai szünetek",
           "erinnerungen": "Emlékeztetők",
@@ -142,10 +143,23 @@
           "timetable_blocks": "Minden gyerek tanítási idejét halvány blokként mutatja a naptárban – szünidőben és ünnepnapokon nem.",
           "timetable_remind_time": "Azt, hogy ki kapja az emlékeztetőt, az adott órarendben választod ki. Csak akkor érkezik, ha másnap van tanítás."
         }
+      },
+      "ansicht": {
+        "title": "Nézet",
+        "description": "Mely órákat mutassa a heti és a napi nézet? Az időszak görgetés nélkül elfér a képernyőn.",
+        "data": {
+          "day_start": "Alapidő kezdete (óra)",
+          "day_end": "Alapidő vége (óra)"
+        },
+        "data_description": {
+          "day_start": "Alapértelmezés: 6. Ha egy esemény korábban kezdődik, a nézet automatikusan korábban indul.",
+          "day_end": "Alapértelmezés: 20. A későbbi események automatikusan kibővítik a nézetet."
+        }
       }
     },
     "error": {
-      "name_fehlt": "Az aktív személynek nevet kell adni."
+      "name_fehlt": "Az aktív személynek nevet kell adni.",
+      "day_range": "Az alapidő végének a kezdete utánra kell esnie."
     }
   },
   "selector": {

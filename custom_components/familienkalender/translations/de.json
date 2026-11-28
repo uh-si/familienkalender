@@ -42,6 +42,7 @@
         "menu_options": {
           "personen": "Personen (Name, Farbe, aktiv, Push-Benachrichtigung, Sprache)",
           "berechtigungen": "Berechtigungen (wer darf lesen, schreiben, löschen)",
+          "ansicht": "Ansicht (Kernzeit)",
           "stundenplan": "Stundenplan",
           "feiertage": "Feiertage & Schulferien",
           "erinnerungen": "Erinnerungen",
@@ -142,10 +143,23 @@
           "timetable_blocks": "Zeigt die Unterrichtszeit jedes Kindes als dezenten Block im Kalender – an Ferien- und Feiertagen nicht.",
           "timetable_remind_time": "Wer die Erinnerung bekommt, wählst du im jeweiligen Stundenplan. Sie kommt nur, wenn am nächsten Tag Unterricht ist."
         }
+      },
+      "ansicht": {
+        "title": "Ansicht",
+        "description": "Welche Uhrzeiten zeigen die Wochen- und Tagesansicht? Der Zeitraum passt ohne Scrollen auf den Bildschirm.",
+        "data": {
+          "day_start": "Kernzeit von (Uhr)",
+          "day_end": "Kernzeit bis (Uhr)"
+        },
+        "data_description": {
+          "day_start": "Standard 6. Liegt ein Termin früher, beginnt die Ansicht an diesem Tag automatisch früher.",
+          "day_end": "Standard 20. Spätere Termine erweitern die Ansicht automatisch."
+        }
       }
     },
     "error": {
-      "name_fehlt": "Eine aktive Person braucht einen Namen."
+      "name_fehlt": "Eine aktive Person braucht einen Namen.",
+      "day_range": "Das Ende der Kernzeit muss nach dem Beginn liegen."
     }
   },
   "selector": {

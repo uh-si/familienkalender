@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "2.1.0";
+const FK_CARD_VERSION = "2.2.0";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch ---------- */
 const I18N = {
@@ -28,7 +28,7 @@ const I18N = {
     household: "Haushalt", celebration: "Geburts- & Festtage", editQ: "Was möchtest du ändern?", editOnly: "Nur diesen Termin", editSeries: "Ganze Serie",
     occNote: "Nur dieser eine Termin wird geändert – die übrige Serie bleibt unverändert.", duplicate: "Duplizieren",
     undo: "Rückgängig", restored: "Wiederhergestellt", moved: "Termin verschoben", moveQ: "Wiederkehrenden Termin verschieben?",
-    birthYear: "Geburtsjahr (optional – zeigt das Alter an)", turns: (n) => `wird ${n}`, dragHint: "Zum Verschieben gedrückt halten und ziehen",
+    birthYear: "Geburtsjahr (optional – zeigt das Alter an)", turns: (n) => `wird ${n}`, dragHint: "Zum Verschieben gedrückt halten und ziehen", dragDayHint: "zum Verschieben auf einen anderen Tag ziehen",
     today: "Heute", jumpTitle: "Zu Datum springen", enterDate: "oder Datum eingeben:", month: "Monat", week: "Woche", day: "Tag", event: "Termin", newEvent: "Neuer Termin", editEvent: "Termin bearbeiten",
     prev: "Zurück", next: "Weiter", more: "Mehr", show: "Einblenden", hide: "Ausblenden",
     holidays: "Feiertage", ferien: "Ferien", readOnly: "Nur lesen", readOnlyTip: "Du kannst Termine ansehen, aber nicht ändern.",
@@ -119,7 +119,7 @@ const I18N = {
     household: "Household", celebration: "Birthdays & occasions", editQ: "What would you like to change?", editOnly: "Only this event", editSeries: "Whole series",
     occNote: "Only this one event will be changed – the rest of the series stays as it is.", duplicate: "Duplicate",
     undo: "Undo", restored: "Restored", moved: "Event moved", moveQ: "Move recurring event?",
-    birthYear: "Year of birth (optional – shows the age)", turns: (n) => `turns ${n}`, dragHint: "Press and hold, then drag to move",
+    birthYear: "Year of birth (optional – shows the age)", turns: (n) => `turns ${n}`, dragHint: "Press and hold, then drag to move", dragDayHint: "drag to another day to move",
     today: "Today", jumpTitle: "Go to date", enterDate: "or enter a date:", month: "Month", week: "Week", day: "Day", event: "Event", newEvent: "New event", editEvent: "Edit event",
     prev: "Previous", next: "Next", more: "More", show: "Show", hide: "Hide",
     holidays: "Holidays", ferien: "School holidays", readOnly: "Read only", readOnlyTip: "You can view events but not change them.",
@@ -209,7 +209,7 @@ const I18N = {
     household: "Háztartás", celebration: "Születésnapok és ünnepek", editQ: "Mit szeretnél módosítani?", editOnly: "Csak ezt az eseményt", editSeries: "Teljes sorozat",
     occNote: "Csak ez az egy esemény módosul – a sorozat többi része változatlan marad.", duplicate: "Duplikálás",
     undo: "Visszavonás", restored: "Visszaállítva", moved: "Esemény áthelyezve", moveQ: "Áthelyezed az ismétlődő eseményt?",
-    birthYear: "Születési év (nem kötelező – mutatja az életkort)", turns: (n) => `${n} éves lesz`, dragHint: "Tartsd lenyomva, majd húzd az áthelyezéshez",
+    birthYear: "Születési év (nem kötelező – mutatja az életkort)", turns: (n) => `${n} éves lesz`, dragHint: "Tartsd lenyomva, majd húzd az áthelyezéshez", dragDayHint: "húzd egy másik napra az áthelyezéshez",
     today: "Ma", jumpTitle: "Ugrás dátumra", enterDate: "vagy add meg a dátumot:", month: "Hónap", week: "Hét", day: "Nap", event: "Esemény", newEvent: "Új esemény", editEvent: "Esemény szerkesztése",
     prev: "Előző", next: "Következő", more: "Továbbiak", show: "Megjelenítés", hide: "Elrejtés",
     holidays: "Ünnepnapok", ferien: "Iskolai szünet", readOnly: "Csak olvasás", readOnlyTip: "Az eseményeket megtekintheted, de nem módosíthatod.",
@@ -574,6 +574,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .tg-all .lbl { border-left:none; font-size:10px; color:var(--secondary-text-color,#999); text-align:right; padding:6px 6px 0 0; }
 .tg-scroll { overflow-y:auto; position:relative; background:var(--fk-bg, transparent); }
 .tg-body { position:relative; }
+.tg-hours div.h0 { top:1px; }
 .tg-hours div { height:var(--fk-hour); font-size:11px; color:var(--secondary-text-color,#999); text-align:right; padding-right:6px; position:relative; top:-7px; }
 .tg-col { position:relative; border-left:1px solid var(--fk-line, var(--divider-color,#e0e0e0)); cursor:pointer;
   background-image:repeating-linear-gradient(to bottom, var(--fk-line, var(--divider-color,#e8e8e8)) 0, var(--fk-line, var(--divider-color,#e8e8e8)) 1px, transparent 1px, transparent var(--fk-hour)); }
@@ -789,6 +790,10 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .narrow .add-top { display:none; }
 .narrow .tg-head .dn { font-size:17px; width:32px; height:32px; line-height:32px; }
 .cel { margin-right:3px; }
+.mw .ev[data-k], .mrow .bar[data-k], .tg-all .bar[data-k] { touch-action:pan-y; }
+.ddghost { position:fixed !important; z-index:60; pointer-events:none !important; opacity:.92; margin:0 !important; box-shadow:0 8px 20px rgba(0,0,0,.35); transform:rotate(-1.5deg); grid-column:auto !important; grid-row:auto !important; }
+.ddsrc { opacity:.35; }
+.ddover { box-shadow:inset 0 0 0 2px var(--primary-color,#03a9f4) !important; background-color:${"rgba(3,169,244,.10)"} !important; }
 /* Benutzerdefinierte Wiederholung */
 .row.rec-custom { margin-top:10px; display:flex; align-items:center; justify-content:flex-start; gap:8px; }
 .row.rec-custom > * { flex:none; }
@@ -1395,7 +1400,7 @@ class FamilienkalenderCard extends HTMLElement {
 
   static getStubConfig() { return { initial_view: "month" }; }
   setConfig(config) {
-    this._cfg = { initial_view: "month", first_hour: 7, week_numbers: true, ...config };
+    this._cfg = { initial_view: "month", week_numbers: true, ...config };
     this._view = ["month", "week", "day"].includes(this._cfg.initial_view) ? this._cfg.initial_view : "month";
     if (this._cfg.initial_view === "timetable") { this._view = "school"; this._date = this._ttStartDate(); }
     if (this._cfg.timetable_person) this._ttKidCfg = this._cfg.timetable_person;
@@ -1424,6 +1429,10 @@ class FamilienkalenderCard extends HTMLElement {
       this._ro = new ResizeObserver(() => {
         const n = this.clientWidth > 0 && this.clientWidth < 700;
         if (n !== this._narrow) { this._narrow = n; this._render(); }
+        else if (this._loaded && (this._view === "week" || this._view === "day")) {
+          const sc = this.shadowRoot.querySelector(".tg-scroll"), mh = sc ? parseFloat(getComputedStyle(sc).maxHeight) : 0;
+          if (mh > 0 && Math.abs(mh - (this._tgAvail || 0)) > 4) { this._tgAvail = mh; this._render(); }
+        }
       });
     }
     this._ro.observe(this);
@@ -1448,6 +1457,7 @@ class FamilienkalenderCard extends HTMLElement {
       this._perm = cfg.permissions || { write: true, delete: true };
       this._kiosk = cfg.kiosk || null;
       this._ttCfg = cfg.timetable || { enabled: true, blocks: true };
+      this._viewCfg = cfg.view || null;
       if (this._view === "school" && this._ttCfg.enabled === false) this._view = "month";
       this._kioskSetup();
     } catch (e) {
@@ -1465,7 +1475,7 @@ class FamilienkalenderCard extends HTMLElement {
     try {
       this._unsub = this._hass.connection.subscribeMessage((msg) => {
         if (msg && msg.config_changed) {
-          this._hass.callWS({ type: "familienkalender/config" }).then((cfg) => { this._users = cfg.users.filter((u) => u.active); this._defaults = cfg.defaults || {}; this._perm = cfg.permissions || this._perm; this._kiosk = cfg.kiosk || null; this._ttCfg = cfg.timetable || this._ttCfg; this._kioskStop(); this._kioskSetup(); this._load(); this._ttLoad(); });
+          this._hass.callWS({ type: "familienkalender/config" }).then((cfg) => { this._users = cfg.users.filter((u) => u.active); this._defaults = cfg.defaults || {}; this._perm = cfg.permissions || this._perm; this._kiosk = cfg.kiosk || null; this._ttCfg = cfg.timetable || this._ttCfg; this._viewCfg = cfg.view || this._viewCfg; this._kioskStop(); this._kioskSetup(); this._load(); this._ttLoad(); });
         } else if (msg && msg.tt) this._ttLoad();
         else this._load();
       }, { type: "familienkalender/subscribe" });
@@ -1597,14 +1607,33 @@ class FamilienkalenderCard extends HTMLElement {
     const sc = root.querySelector(".tg-scroll");
     if (sc) {
       if (keepScroll !== null && !this._resetScroll) sc.scrollTop = keepScroll;
-      else sc.scrollTop = Math.max(0, (this._cfg.first_hour ?? 7) * this._hourPx() - 10);
+      else sc.scrollTop = 0;
       this._resetScroll = false;
+      // tatsächlich verfügbare Höhe messen; bei Abweichung einmal neu zeichnen
+      const mh = parseFloat(getComputedStyle(sc).maxHeight);
+      if (mh > 0 && Math.abs(mh - (this._tgAvail || 0)) > 4 && !this._tgMeasuring) {
+        this._tgAvail = mh; this._tgMeasuring = true;
+        requestAnimationFrame(() => { this._render(); this._tgMeasuring = false; });
+      }
     }
     const focus = this._portalRoot && this._portalRoot.querySelector("[data-autofocus]");
     if (focus && this._focusNext) { focus.focus(); this._focusNext = false; }
   }
 
-  _hourPx() { return 52; }
+  /* Höhe einer Stunde: Kernzeit (z. B. 6–20 Uhr) passt ohne Scrollen in die Ansicht */
+  _hourPx() {
+    const n = Math.max(1, (this._tgB ?? 24) - (this._tgA ?? 0));
+    const avail = this._tgAvail || Math.max(380, (window.innerHeight || 800) - 290);
+    return Math.max(30, Math.min(96, Math.floor((avail - 2) / n)));
+  }
+
+  _core() {
+    const v = this._viewCfg || {};
+    let a = Number(this._cfg.day_start ?? v.day_start ?? 6), b = Number(this._cfg.day_end ?? v.day_end ?? 20);
+    if (!(a >= 0 && a <= 23)) a = 6;
+    if (!(b >= 1 && b <= 24) || b <= a) b = Math.max(a + 1, 20);
+    return [a, b];
+  }
 
   _header() {
     let title;
@@ -1709,7 +1738,7 @@ class FamilienkalenderCard extends HTMLElement {
     const cols = this._colors(it.ev);
     const bg = this._gradient(cols);
     const fg = cols.length === 1 ? textOn(cols[0]) : "#fff";
-    return `<div class="bar ${it.cl ? "cl" : ""} ${it.cr ? "cr" : ""}" data-a="open" data-k="${esc(it.ev.key)}" title="${esc(it.ev.title)}"
+    return `<div class="bar ${it.cl ? "cl" : ""} ${it.cr ? "cr" : ""}" data-a="open" data-k="${esc(it.ev.key)}" title="${esc(it.ev.title)}${this._perm.write ? " – " + esc(T.dragDayHint) : ""}"
       style="grid-column:${it.a + 1 + colOffset} / span ${it.b - it.a + 1};grid-row:${it.lane + 1};background:${bg};color:${fg};${cols.length > 1 ? "text-shadow:0 1px 2px rgba(0,0,0,.45);" : ""}">${this._title(it.ev)}</div>`;
   }
 
@@ -1749,7 +1778,7 @@ class FamilienkalenderCard extends HTMLElement {
         const total = timed.length + wb.hidden[i];
         const shown = total <= room ? timed : timed.slice(0, Math.max(0, room - 1));
         const more = total - shown.length;
-        h += `<div class="${cls}${this._rngCls(day)}" data-a="day" data-d="${ymd(day)}" data-rd="${ymd(day)}">
+        h += `<div class="${cls}${this._rngCls(day)}" data-a="day" data-d="${ymd(day)}" data-rd="${ymd(day)}" data-dd="${ymd(day)}">
           <div class="chead"><span class="dnum" data-a="goto-day" data-d="${ymd(day)}">${day.getDate()}</span>${label}</div>
           ${wb.lanes ? `<div style="height:${wb.lanes * 22}px"></div>` : ""}
           ${shown.map((ev) => this._evChipMonth(ev, day, ws)).join("")}
@@ -2003,11 +2032,22 @@ class FamilienkalenderCard extends HTMLElement {
 
   _timeGrid(start, days) {
     const today = sod(new Date());
-    const H = this._hourPx();
+    // Angezeigter Zeitraum: Kernzeit, bei Terminen davor/danach automatisch erweitert
+    let [A, B] = this._core();
+    for (let i = 0; i < days; i++) {
+      const day = addDays(start, i), ds0 = sod(day).getTime(), de0 = addDays(sod(day), 1).getTime();
+      this._eventsOn(day).filter((ev) => !(ev.all_day || ev._e - ev._s >= 86400000)).forEach((ev) => {
+        const s0 = Math.max(ev._s.getTime(), ds0), e0 = Math.min(ev._e.getTime(), de0);
+        A = Math.min(A, Math.floor((s0 - ds0) / 3600000));
+        B = Math.max(B, Math.ceil((e0 - ds0) / 3600000));
+      });
+    }
+    this._tgA = A; this._tgB = B;
+    const H = this._hourPx(), off = A * H;
     const cols = `52px repeat(${days}, 1fr)`;
     let head = `<div class="tg-head" style="grid-template-columns:${cols}"><div></div>`;
     let all = `<div class="tg-all" style="grid-template-columns:${cols}"><div class="lbl">${T.alldayShort}</div>`;
-    let body = `<div class="tg-body" style="grid-template-columns:${cols}"><div class="tg-hours">${Array.from({ length: 24 }, (_, i) => `<div>${i ? pad(i) + ":00" : ""}</div>`).join("")}</div>`;
+    let body = `<div class="tg-body" style="grid-template-columns:${cols}"><div class="tg-hours">${Array.from({ length: B - A }, (_, i) => `<div class="${i ? "" : "h0"}" style="height:${H}px">${pad(i + A)}:00</div>`).join("")}</div>`;
     for (let i = 0; i < days; i++) {
       const day = addDays(start, i);
       const hol = this._holOn(day), fer = this._ferienOn(day);
@@ -2018,11 +2058,11 @@ class FamilienkalenderCard extends HTMLElement {
       head += `<div class="${sameDay(day, today) ? "today" : ""} ${hol ? "hol" : ""} ${this._selShown && sameDay(day, this._sel) && days > 1 ? "selday" : ""}${days > 1 ? this._rngCls(day) : ""}" ${days > 1 ? `data-rd="${ymd(day)}"` : ""}>
         <div class="wd">${days === 1 ? T.wdLong[wd] : T.wd[wd]}</div><div class="dn" data-a="goto-day" data-d="${ymd(day)}">${day.getDate()}</div>
         ${hol ? `<div class="hn">${esc(trName(hol))}</div>` : ""}${fer && !hol ? `<div class="fn">${esc(trName(fer.name))}</div>` : ""}</div>`;
-      all += `<div></div>`;
+      all += `<div data-dd="${ymd(day)}"></div>`;
       const ds = sod(day).getTime(), de = addDays(sod(day), 1).getTime();
       const blocks = this._layout(timed).map((it) => {
         const s = Math.max(it.s, ds), e = Math.min(it.e, de);
-        const top = ((s - ds) / 3600000) * H;
+        const top = ((s - ds) / 3600000) * H - off;
         const height = Math.max(((e - s) / 3600000) * H - 2, 22);
         const c = this._colors(it.ev);
         const main = c[0];
@@ -2033,15 +2073,16 @@ class FamilienkalenderCard extends HTMLElement {
           ${this._perm.write && !it.ev.all_day ? '<div class="rs" data-rs="1"></div>' : ""}
         </div>`;
       }).join("");
-      const now = sameDay(day, today) ? `<div class="now" style="top:${((Date.now() - ds) / 3600000) * H}px"></div>` : "";
-      body += `<div class="tg-col ${fer ? "ferien" : ""} ${wd >= 5 ? "we" : ""}" data-a="slot" data-d="${ymd(day)}" style="height:${24 * H}px;${this._perm.write ? "" : "cursor:default"}">${this._ttBlocks(day)}${blocks}${now}</div>`;
+      const nowH = (Date.now() - ds) / 3600000;
+      const now = sameDay(day, today) && nowH >= A && nowH <= B ? `<div class="now" style="top:${nowH * H - off}px"></div>` : "";
+      body += `<div class="tg-col ${fer ? "ferien" : ""} ${wd >= 5 ? "we" : ""}" data-a="slot" data-d="${ymd(day)}" style="height:${(B - A) * H}px;${this._perm.write ? "" : "cursor:default"}">${this._ttBlocks(day)}${blocks}${now}</div>`;
     }
     const ab = this._weekBars(start, days, 6);
     all = all.replace('<div class="tg-all" style="', `<div class="tg-all" style="min-height:${Math.max(28, ab.lanes * 22 + 8)}px;`);
     if (ab.bars.length) all += `<div class="bars">${ab.bars.map((it) => this._barHtml(it, 1)).join("")}</div>`;
     head += `</div>`; all += `</div>`; body += `</div>`;
     const maxH = this._cfg.grid_height || "calc(100vh - 290px)";
-    return `<div class="tg">${head}${all}<div class="tg-scroll" style="max-height:max(380px, ${maxH})">${body}</div></div>`;
+    return `<div class="tg" style="--fk-hour:${H}px">${head}${all}<div class="tg-scroll" style="max-height:max(380px, ${maxH})">${body}</div></div>`;
   }
 
   _jumpHtml() {
@@ -2371,7 +2412,8 @@ class FamilienkalenderCard extends HTMLElement {
       const ls = this._ttLessons(p, day).filter((l) => l.kind !== "cancel");
       return ls.length ? { u: this._user(p.user), a: ttMin(ls[0].start), b: ttMin(ls[ls.length - 1].end) } : null;
     }).filter(Boolean);
-    return spans.map((s, i) => `<div class="ttblk" style="top:${(s.a / 60) * H}px;height:${((s.b - s.a) / 60) * H}px;left:${(i / spans.length) * 100}%;width:${100 / spans.length}%;border-color:${s.u.color};background:repeating-linear-gradient(135deg, ${rgba(s.u.color, 0.08)} 0 7px, ${rgba(s.u.color, 0.03)} 7px 14px)">
+    const off = (this._tgA || 0) * H;
+    return spans.map((s, i) => `<div class="ttblk" style="top:${(s.a / 60) * H - off}px;height:${((s.b - s.a) / 60) * H}px;left:${(i / spans.length) * 100}%;width:${100 / spans.length}%;border-color:${s.u.color};background:repeating-linear-gradient(135deg, ${rgba(s.u.color, 0.08)} 0 7px, ${rgba(s.u.color, 0.03)} 7px 14px)">
       <span style="color:${s.u.color}">${esc(this._uname(s.u))} · ${T.ttSchoolLbl} ${ttHm(s.a)}–${ttHm(s.b)}</span></div>`).join("");
   }
 
@@ -3016,8 +3058,12 @@ class FamilienkalenderCard extends HTMLElement {
     this.shadowRoot.querySelectorAll('.tev[data-drag="1"]').forEach((el) => {
       el.addEventListener("pointerdown", (e) => this._dragDown(e, el));
     });
+    // Monatsansicht und ganztägige Zeile: Termine auf einen anderen Tag ziehen
+    this.shadowRoot.querySelectorAll(".mw .ev[data-k], .mrow .bar[data-k], .tg-all .bar[data-k]").forEach((el) => {
+      el.addEventListener("pointerdown", (e) => this._ddDown(e, el));
+    });
     if (!this._touchBlock) {
-      this._touchBlock = (e) => { if ((this._drag && this._drag.armed) || (this._rs && this._rs.armed)) e.preventDefault(); };
+      this._touchBlock = (e) => { if ((this._drag && this._drag.armed) || (this._dd && this._dd.armed) || (this._rs && this._rs.armed)) e.preventDefault(); };
       window.addEventListener("touchmove", this._touchBlock, { passive: false });
     }
   }
@@ -3030,7 +3076,7 @@ class FamilienkalenderCard extends HTMLElement {
     const rect = col.getBoundingClientRect();
     const H = this._hourPx();
     const mode = e.target && e.target.dataset && e.target.dataset.rs ? "resize" : "move";
-    const pointerMin = ((e.clientY - rect.top) / H) * 60;
+    const pointerMin = ((e.clientY - rect.top) / H) * 60 + (this._tgA || 0) * 60;
     const dayStart = parseYmd(col.dataset.d);
     this._drag = {
       ev, el, mode, x0: e.clientX, y0: e.clientY, touch: e.pointerType === "touch", armed: e.pointerType !== "touch",
@@ -3062,10 +3108,10 @@ class FamilienkalenderCard extends HTMLElement {
     } else col = g.el.closest(".tg-col");
     const rect = col.getBoundingClientRect();
     const dayStart = parseYmd(col.dataset.d);
-    const pMin = ((e.clientY - rect.top) / H) * 60;
+    const pMin = ((e.clientY - rect.top) / H) * 60 + (this._tgA || 0) * 60;
     const dur = g.ev._e - g.ev._s;
     if (g.mode === "move") {
-      const startMin = Math.max(0, Math.min(24 * 60 - 15, snap(pMin - g.grab)));
+      const startMin = Math.max((this._tgA || 0) * 60, Math.min((this._tgB || 24) * 60 - 15, snap(pMin - g.grab)));
       g.s = new Date(dayStart.getTime() + startMin * 60000);
       g.e = new Date(g.s.getTime() + dur);
     } else {
@@ -3079,7 +3125,7 @@ class FamilienkalenderCard extends HTMLElement {
     el.classList.add("dragging"); el.classList.remove("armed");
     if (el.parentElement !== col) { col.appendChild(el); el.style.left = "2px"; el.style.width = "calc(100% - 4px)"; }
     const ds = sod(g.s);
-    el.style.top = `${((g.s - ds) / 3600000) * H}px`;
+    el.style.top = `${((g.s - ds) / 3600000) * H - (this._tgA || 0) * H}px`;
     el.style.height = `${Math.max(((g.e - g.s) / 3600000) * H - 2, 22)}px`;
     const t = el.querySelector(".t");
     if (t) t.textContent = `${hm(g.s)} – ${hm(g.e)}`;
@@ -3097,9 +3143,82 @@ class FamilienkalenderCard extends HTMLElement {
     this._applyDrag(g, "single");
   }
 
+  /* ----- Tageweise verschieben (Monatsansicht, ganztägige Zeile) ----- */
+  _ddDayAt(x, y) {
+    const list = this.shadowRoot.elementsFromPoint ? this.shadowRoot.elementsFromPoint(x, y) : [];
+    for (const t of list) { const c = t.closest && t.closest("[data-dd]"); if (c) return parseYmd(c.dataset.dd); }
+    return null;
+  }
+
+  _ddDown(e, el) {
+    if (e.button !== undefined && e.button !== 0) return;
+    const ev = this._events.find((x) => x.key === el.dataset.k);
+    const from = ev && this._ddDayAt(e.clientX, e.clientY);
+    if (!from) return;
+    const touch = e.pointerType === "touch";
+    const g = this._dd = { ev, el, from, to: from, x0: e.clientX, y0: e.clientY, touch, armed: !touch, moved: false, ghost: null };
+    if (touch) g.timer = setTimeout(() => { if (this._dd === g) { g.armed = true; el.classList.add("armed"); if (navigator.vibrate) navigator.vibrate(15); } }, 350);
+    const move = (m) => this._ddMove(m);
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); this._ddUp(); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }
+
+  _ddMove(e) {
+    const g = this._dd; if (!g) return;
+    const dist = Math.hypot(e.clientX - g.x0, e.clientY - g.y0);
+    if (!g.armed) { if (dist > 8) { clearTimeout(g.timer); this._dd = null; } return; }
+    if (!g.moved && dist < 5) return;
+    e.preventDefault();
+    if (!g.moved) {
+      g.moved = true;
+      const r = g.el.getBoundingClientRect();
+      g.ghost = g.el.cloneNode(true);
+      g.ghost.classList.add("ddghost");
+      g.ghost.style.width = `${Math.min(r.width, 240)}px`;
+      g.dx = Math.min(e.clientX - r.left, 40); g.dy = e.clientY - r.top;
+      (g.el.parentElement || this.shadowRoot).appendChild(g.ghost);
+      g.el.classList.add("ddsrc");
+    }
+    g.ghost.style.left = `${e.clientX - g.dx}px`; g.ghost.style.top = `${e.clientY - g.dy}px`;
+    const d = this._ddDayAt(e.clientX, e.clientY);
+    if (d && !sameDay(d, g.to)) { g.to = d; this._ddMark(); }
+  }
+
+  _ddMark() {
+    const g = this._dd;
+    this.shadowRoot.querySelectorAll(".ddover").forEach((n) => n.classList.remove("ddover"));
+    if (!g) return;
+    const delta = Math.round((sod(g.to) - sod(g.from)) / 86400000);
+    const s = addDays(sod(g.ev._s), delta), last = sod(new Date(g.ev._e.getTime() - 1));
+    const n = Math.max(1, Math.round((last - sod(g.ev._s)) / 86400000) + 1);
+    for (let i = 0; i < Math.min(n, 42); i++) {
+      this.shadowRoot.querySelectorAll(`[data-dd="${ymd(addDays(s, i))}"]`).forEach((c) => c.classList.add("ddover"));
+    }
+  }
+
+  _ddUp() {
+    const g = this._dd; this._dd = null;
+    if (!g) return;
+    clearTimeout(g.timer);
+    g.el.classList.remove("armed", "ddsrc");
+    if (g.ghost) g.ghost.remove();
+    this.shadowRoot.querySelectorAll(".ddover").forEach((n) => n.classList.remove("ddover"));
+    if (!g.moved) return; // normaler Klick: Termin öffnen
+    this._suppressClick = true; setTimeout(() => { this._suppressClick = false; }, 400);
+    const delta = Math.round((sod(g.to) - sod(g.from)) / 86400000);
+    if (!delta) return;
+    const shift = (d) => { const x = new Date(d); x.setDate(x.getDate() + delta); return x; };
+    const drag = { ev: g.ev, s: shift(g.ev._s), e: shift(g.ev._e), days: delta };
+    if (g.ev.recurrence) { this._dlg = { mode: "scope", ev: g.ev, drag }; this._render(); return; }
+    this._applyDrag(drag, "single");
+  }
+
   _payload(ev, s, e) {
+    const ad = !!ev.all_day;
     return {
-      title: ev.title, users: ev.users, all_day: false, start: localIso(s), end: localIso(e),
+      title: ev.title, users: ev.users, all_day: ad, start: ad ? ymd(s) : localIso(s), end: ad ? ymd(e) : localIso(e),
       recurrence: ev.recurrence || null, reminders: ev.reminders || [], location: ev.location || "",
       description: ev.description || "", birth_year: ev.birth_year || null,
     };
@@ -3115,7 +3234,8 @@ class FamilienkalenderCard extends HTMLElement {
       } else if (scope === "all") {
         // ganze Serie um denselben Abstand verschieben
         const ds = g.s - ev._s, de = g.e - ev._e;
-        const ss = new Date(new Date(ev.series_start).getTime() + ds), se = new Date(new Date(ev.series_end).getTime() + de);
+        let ss = new Date(new Date(ev.series_start).getTime() + ds), se = new Date(new Date(ev.series_end).getTime() + de);
+        if (ev.all_day) { const k = Math.round((sod(g.s) - sod(ev._s)) / 86400000); ss = addDays(parseYmd(ev.series_start), k); se = addDays(parseYmd(ev.series_end), k); }
         const payload = this._payload(ev, ss, se);
         if (ev.recurrence && ev.recurrence.byday && ev.recurrence.byday.length) {
           const shift = Math.round((sod(g.s) - sod(ev._s)) / 86400000);
@@ -3344,7 +3464,7 @@ class FamilienkalenderCard extends HTMLElement {
       case "add-on": this._dlg = { mode: "who", users: [], draft: this._newDraft(parseYmd(el.dataset.d)) }; return this._render();
       case "slot": {
         const rect = el.getBoundingClientRect();
-        const hour = Math.max(0, Math.min(23, Math.floor((e.clientY - rect.top) / this._hourPx())));
+        const hour = Math.max(0, Math.min(23, (this._tgA || 0) + Math.floor((e.clientY - rect.top) / this._hourPx())));
         this._dlg = { mode: "who", users: [], draft: this._newDraft(parseYmd(el.dataset.d), hour) };
         return this._render();
       }

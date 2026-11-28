@@ -1,5 +1,15 @@
 # Changelog / Änderungsprotokoll
 
+## 2.2.0 – 28.11.2026
+
+### Neu
+- Kernzeit: Wochen- und Tagesansicht zeigen standardmäßig 6–20 Uhr und passen ohne Scrollen auf den Bildschirm. Frühere oder spätere Termine erweitern die Ansicht automatisch. Einstellbar unter Konfigurieren → Ansicht (Kernzeit) oder pro Karte mit `day_start` / `day_end`.
+- Monatsansicht: Termine (mit Uhrzeit, ganztägig, mehrtägig) per Ziehen auf einen anderen Tag verschieben – mit der Maus oder (Tablet/Handy) kurz gedrückt halten. Bei Serien wird gefragt: nur dieser Termin oder die ganze Serie.
+- Wochen-/Tagesansicht: ganztägige Termine in der Zeile „ganzt.“ per Ziehen auf einen anderen Tag verschieben.
+
+### Geändert
+- Die Kartenoption `first_hour` entfällt (ersetzt durch die Kernzeit).
+
 ## 2.1.0 – 28.11.2026
 
 ### Neu

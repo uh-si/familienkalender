@@ -33,6 +33,8 @@ from .const import (
     OPT_SHOW_HOLIDAYS,
     OPT_SHOW_SCHOOL,
     OPT_STATE,
+    OPT_DAY_END,
+    OPT_DAY_START,
     OPT_TT,
     OPT_TT_BLOCKS,
     OPT_TT_REMIND,
@@ -131,7 +133,7 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init",
-                                    menu_options=["personen", "berechtigungen", "stundenplan", "wandtablet", "feiertage", "erinnerungen",
+                                    menu_options=["personen", "berechtigungen", "ansicht", "stundenplan", "wandtablet", "feiertage", "erinnerungen",
                                                   "sprachansage", "sicherung"])
 
     # ----------------------------------------------------- Personen
@@ -331,4 +333,20 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             vol.Required(OPT_TT, default=bool(o.get(OPT_TT, True))): sel.BooleanSelector(),
             vol.Required(OPT_TT_BLOCKS, default=bool(o.get(OPT_TT_BLOCKS, True))): sel.BooleanSelector(),
             vol.Required(OPT_TT_REMIND, default=(o.get(OPT_TT_REMIND, "19:00") + ":00")[:8]): sel.TimeSelector(),
+        }))
+
+    # ----------------------------------------------------- Ansicht (Kernzeit)
+    async def async_step_ansicht(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        o = self._o
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            a, b = int(user_input.get(OPT_DAY_START, 6)), int(user_input.get(OPT_DAY_END, 20))
+            if not 0 <= a < b <= 24:
+                errors["base"] = "day_range"
+            else:
+                return self.async_create_entry(data={**o, OPT_DAY_START: a, OPT_DAY_END: b})
+        num = lambda lo, hi: sel.NumberSelector(sel.NumberSelectorConfig(min=lo, max=hi, step=1, mode=sel.NumberSelectorMode.BOX))
+        return self.async_show_form(step_id="ansicht", errors=errors, data_schema=vol.Schema({
+            vol.Required(OPT_DAY_START, default=int(o.get(OPT_DAY_START, 6))): num(0, 23),
+            vol.Required(OPT_DAY_END, default=int(o.get(OPT_DAY_END, 20))): num(1, 24),
         }))
