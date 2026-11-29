@@ -1,5 +1,10 @@
 # Changelog / Änderungsprotokoll
 
+## 2.2.1 – 29.11.2026
+
+### Geändert
+- Termin-Formular: Wird der Beginn geändert, springt das Ende mit – bei einem neuen Termin auf eine Stunde später, bei eigener Dauer (oder beim Bearbeiten) bleibt die Dauer erhalten. Auch das Enddatum zieht mit (z. B. über Mitternacht).
+
 ## 2.2.0 – 28.11.2026
 
 ### Neu

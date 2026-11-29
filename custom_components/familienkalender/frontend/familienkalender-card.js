@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "2.2.0";
+const FK_CARD_VERSION = "2.2.1";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch ---------- */
 const I18N = {
@@ -3403,12 +3403,27 @@ class FamilienkalenderCard extends HTMLElement {
     });
     const unit = root.getElementById("f-unit");
     if (unit) unit.addEventListener("change", () => { this._sync(); this._render(); });
-    const sd = root.getElementById("f-sd");
-    if (sd) sd.addEventListener("change", () => {
-      // Ende mitziehen, wenn es vor dem Beginn läge
-      const ed = root.getElementById("f-ed");
-      if (ed && (!ed.value || ed.value < sd.value)) ed.value = sd.value;
-    });
+    // Beginn ändern → Ende mitziehen, Dauer bleibt (neuer Termin: 1 Stunde)
+    const sd = root.getElementById("f-sd"), st = root.getElementById("f-st");
+    const ed = root.getElementById("f-ed"), et = root.getElementById("f-et");
+    const at = (dv, tv) => (dv ? new Date(`${dv}T${tv || "00:00"}`) : null);
+    let prevStart = sd ? at(sd.value, st && st.value) : null;
+    const onStart = () => {
+      const ns = at(sd.value, st && st.value);
+      if (!ns || isNaN(ns)) return;
+      if (ed) {
+        const oe = at(ed.value, et && et.value);
+        let dur = prevStart && oe && !isNaN(oe) && !isNaN(prevStart) ? oe - prevStart : 0;
+        if (dur <= 0) dur = st ? 3600000 : 0;
+        const ne = st ? new Date(ns.getTime() + dur) : new Date(ns.getFullYear(), ns.getMonth(), ns.getDate() + Math.round(dur / 86400000));
+        ed.value = ymd(ne);
+        if (et) et.value = hm(ne);
+      }
+      prevStart = ns;
+      this._sync();
+    };
+    if (sd) sd.addEventListener("change", onStart);
+    if (st) st.addEventListener("change", onStart);
     const t = root.getElementById("f-title");
     if (t) t.addEventListener("keydown", (e) => { if (e.key === "Enter") this._save(); });
   }
