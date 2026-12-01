@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "2.3.0";
+const FK_CARD_VERSION = "2.4.0";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch ---------- */
 const I18N = {
@@ -35,6 +35,9 @@ const I18N = {
     holidays: "Feiertage", ferien: "Ferien", readOnly: "Nur lesen", readOnlyTip: "Du kannst Termine ansehen, aber nicht ändern.",
     moreN: (n) => `+${n} weitere`, alldayShort: "ganzt.", alldayAgenda: "ganzer<br>Tag", alldayDetail: "ganztägig",
     noEvents: "Keine Termine", noEventsAdd: "Keine Termine – tippe auf ＋ für einen neuen.", recurring: "Wiederkehrend",
+    confOne: (who, day, t, title, span, sub) => `<b>Überschneidung:</b> ${who.length ? who.join(" und ") + (who.length > 1 ? " haben" : " hat") : "Es gibt"} am ${day} um ${t} Uhr schon „${title}“ (${span} Uhr${sub ? `, Abo „${sub}“` : ""}).`,
+    confMore: (n) => n === 1 ? "Dazu 1 weitere Überschneidung in der Serie." : `Dazu ${n} weitere Überschneidungen in der Serie.`,
+    confN: (n) => `${n} Überschneidungen mit anderen Terminen.`, confBack: "Zurück", confSave: "Trotzdem speichern",
     whoTitle: "Für wen ist der Termin?", whoHint: "Tippe eine oder mehrere Personen an.", everyone: "Alle",
     qaPh: "Schnell eintragen, z. B. Zahnarzt Max Di 15 Uhr", qaLabel: "Schnell-Eingabe", qaGo: "Übernehmen und prüfen",
     qaOr: "oder Personen antippen", qaNoTitle: "Titel fehlt", qaNoWho: "Person wählen",
@@ -130,6 +133,9 @@ const I18N = {
     holidays: "Holidays", ferien: "School holidays", readOnly: "Read only", readOnlyTip: "You can view events but not change them.",
     moreN: (n) => `+${n} more`, alldayShort: "all day", alldayAgenda: "all<br>day", alldayDetail: "all day",
     noEvents: "No events", noEventsAdd: "No events – tap ＋ to add one.", recurring: "Recurring",
+    confOne: (who, day, t, title, span, sub) => `<b>Overlap:</b> ${who.length ? who.join(" and ") + (who.length > 1 ? " already have" : " already has") : "There is already"} “${title}” on ${day} at ${t} (${span}${sub ? `, subscription “${sub}”` : ""}).`,
+    confMore: (n) => n === 1 ? "Plus 1 more overlap in the series." : `Plus ${n} more overlaps in the series.`,
+    confN: (n) => `${n} overlaps with other events.`, confBack: "Back", confSave: "Save anyway",
     whoTitle: "Who is this event for?", whoHint: "Tap one or more people.", everyone: "Everyone",
     qaPh: "Quick add, e.g. Dentist Max Tue 3pm", qaLabel: "Quick add", qaGo: "Apply and check",
     qaOr: "or tap people", qaNoTitle: "Title missing", qaNoWho: "Choose a person",
@@ -224,6 +230,9 @@ const I18N = {
     holidays: "Ünnepnapok", ferien: "Iskolai szünet", readOnly: "Csak olvasás", readOnlyTip: "Az eseményeket megtekintheted, de nem módosíthatod.",
     moreN: (n) => `+${n} további`, alldayShort: "egész nap", alldayAgenda: "egész<br>nap", alldayDetail: "egész napos",
     noEvents: "Nincs esemény", noEventsAdd: "Nincs esemény – koppints a ＋ gombra új hozzáadásához.", recurring: "Ismétlődő",
+    confOne: (who, day, t, title, span, sub) => `<b>Ütközés:</b> ${who.length ? who.join(" és ") + " számára" : ""} ${day} ${t}-kor már van egy esemény: „${title}” (${span}${sub ? `, „${sub}” előfizetés` : ""}).`,
+    confMore: (n) => `A sorozatban további ${n} ütközés van.`,
+    confN: (n) => `${n} ütközés más eseményekkel.`, confBack: "Vissza", confSave: "Mentés mégis",
     whoTitle: "Kinek szól az esemény?", whoHint: "Válassz ki egy vagy több személyt.", everyone: "Mindenki",
     qaPh: "Gyors bevitel, pl. Fogorvos Max holnap 15 órakor", qaLabel: "Gyors bevitel", qaGo: "Átvétel és ellenőrzés",
     qaOr: "vagy koppints a személyekre", qaNoTitle: "Hiányzik a cím", qaNoWho: "Válassz személyt",
@@ -861,6 +870,11 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .dlg-b { padding:8px 22px 8px; overflow-y:auto; }
 .dlg-f { display:flex; gap:10px; padding:14px 22px 18px; justify-content:flex-end; align-items:center; }
 .dlg-f .sp { flex:1; }
+.dlg-f:has(.conf) { flex-wrap:wrap; }
+.conf { flex:1 0 100%; display:flex; gap:10px; align-items:flex-start; background:#fff4e0; color:#6b4300; border-left:4px solid #f39c12; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.45; }
+.conf svg { width:22px; height:22px; fill:#f39c12; flex:none; margin-top:1px; }
+.conf .hint { color:#8a6420; font-size:13px; }
+.btn.pri.warnb { background:#f39c12; }
 .btn { border:none; border-radius:20px; padding:10px 20px; font-size:14.5px; font-weight:500; background:transparent; color:var(--primary-color,#03a9f4); }
 .btn:hover { background:var(--fk-bg2, var(--secondary-background-color,#f2f2f2)); }
 .btn.pri { background:var(--primary-color,#03a9f4); color:var(--text-primary-color,#fff); }
@@ -1130,6 +1144,7 @@ const ICON = {
   send: "M2,21L23,12L2,3V10L17,12L2,14V21Z",
   pdf: "M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M10.92,12.31C10.68,11.54 10.15,9.08 11.55,9.04C12.95,9 12.03,12.16 12.03,12.16C12.42,13.65 14.05,14.72 14.05,14.72C14.55,14.57 17.4,14.24 17,15.72C16.57,17.2 13.5,15.81 13.5,15.81C11.55,15.95 10.09,16.47 10.09,16.47C8.96,18.58 7.64,19.5 7.1,18.61C6.43,17.5 9.23,16.07 9.23,16.07C10.68,13.72 10.9,12.35 10.92,12.31Z",
   open: "M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z",
+  warn: "M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16",
   link: "M3.9,12C3.9,10.29 5.29,8.9 7,8.9H11V7H7A5,5 0 0,0 2,12A5,5 0 0,0 7,17H11V15.1H7C5.29,15.1 3.9,13.71 3.9,12M8,13H16V11H8V13M17,7H13V8.9H17C18.71,8.9 20.1,10.29 20.1,12C20.1,13.71 18.71,15.1 17,15.1H13V17H17A5,5 0 0,0 22,12A5,5 0 0,0 17,7Z",
   edit: "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z",
 };
@@ -2409,7 +2424,10 @@ class FamilienkalenderCard extends HTMLElement {
         </div></div>
         <div class="fld"><label>${T.location}</label><input class="inp" id="f-loc" value="${esc(x.location)}" placeholder="${T.optional}"></div>
         <div class="fld"><label>${T.notes}</label><textarea class="inp" id="f-desc" rows="2" placeholder="${T.optional}">${esc(x.description)}</textarea></div>`;
-      foot = `${d.err ? `<span class="err">${esc(d.err)}</span>` : '<span class="sp"></span>'}<button class="btn" data-a="close">${T.cancel}</button><button class="btn pri" data-a="save">${T.save}</button>`;
+      foot = d.conflict
+        ? `<div class="conf" role="alert">${svg(ICON.warn)}<div>${this._conflictText(d.conflict)}</div></div>
+           <span class="sp"></span><button class="btn" data-a="conf-back">${T.confBack}</button><button class="btn pri warnb" data-a="save-force">${T.confSave}</button>`
+        : `${d.err ? `<span class="err">${esc(d.err)}</span>` : '<span class="sp"></span>'}<button class="btn" data-a="close">${T.cancel}</button><button class="btn pri" data-a="save">${T.save}</button>`;
     } else if (d.mode === "detail") {
       const ev = d.ev;
       title = "";
@@ -3175,6 +3193,14 @@ class FamilienkalenderCard extends HTMLElement {
       birth_year: !d.occ && x.freq === "yearly" && String(x.birth_year || "").trim() ? Number(x.birth_year) : null,
     };
     if (d.occ) event.recurrence = null;
+    // Überschneidung mit Terminen derselben Personen? Erst fragen, dann speichern.
+    if (!event.all_day && !d.force) {
+      try {
+        const c = await this._hass.callWS({ type: "familienkalender/conflicts", event, ...(d.uid ? { uid: d.uid } : {}) });
+        if (c && c.count > 0) { d.conflict = c; d.err = null; return this._render(); }
+      } catch (err) { /* Prüfung nicht möglich – normal speichern */ }
+    }
+    d.force = false; d.conflict = null;
     try {
       if (d.uid) await this._hass.callWS({ type: "familienkalender/update", uid: d.uid, event, ...(d.occ ? { occurrence: d.occ } : {}) });
       else await this._hass.callWS({ type: "familienkalender/create", event });
@@ -3183,6 +3209,17 @@ class FamilienkalenderCard extends HTMLElement {
       this._toast(d.uid ? T.saved : T.created);
       await this._load();
     } catch (err) { fail(this._err(err, T.saveFail)); }
+  }
+
+  _conflictText(c) {
+    const it = (c.items || [])[0];
+    if (!it) return esc(T.confN(c.count));
+    const s = new Date(it.start), e = new Date(it.end);
+    const who = (it.users || []).map((id) => { const u = this._users.find((x) => x.id === id); return u ? esc(this._uname(u)) : ""; }).filter(Boolean);
+    const day = T.shortDate(T.wd[(s.getDay() + 6) % 7], s.getDate(), T.monthsShort[s.getMonth()]);
+    let t = T.confOne(who, day, hm(s), esc(it.title), `${hm(s)}–${hm(e)}`, it.sub_name ? esc(it.sub_name) : "");
+    if (c.count > 1) t += `<br><span class="hint">${T.confMore(c.count - 1)}</span>`;
+    return t;
   }
 
   async _delete(one) {
@@ -3786,6 +3823,8 @@ class FamilienkalenderCard extends HTMLElement {
       case "f-wd": { this._sync(); const i = +el.dataset.i, x = d.draft; x.byday = x.byday.includes(i) ? x.byday.filter((k) => k !== i) : [...x.byday, i].sort((a, b) => a - b); return this._render(); }
       case "f-rem": { this._sync(); const m = Number(el.dataset.m), x = d.draft; x.reminders = x.reminders.includes(m) ? x.reminders.filter((r) => r !== m) : [...x.reminders, m].sort((p, q) => p - q); return this._render(); }
       case "save": return this._save();
+      case "save-force": d.force = true; return this._save();
+      case "conf-back": d.conflict = null; d.force = false; return this._render();
       case "open": {
         const ev = this._events.find((x) => x.key === el.dataset.k) || (this._search && this._search.data || []).find((x) => x.key === el.dataset.k);
         if (ev) { this._dlg = { mode: "detail", ev }; this._render(); }

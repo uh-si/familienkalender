@@ -1,5 +1,13 @@
 # Changelog / Änderungsprotokoll
 
+## 2.4.0 – 01.12.2026
+
+### Neu
+- Warnung bei Überschneidungen: Hat eine der gewählten Personen zur selben Zeit schon einen Termin, erscheint beim Speichern ein Hinweis („Zurück“ / „Trotzdem speichern“). Serien werden ein Jahr im Voraus geprüft, Termine aus Abos zählen mit; ganztägige Termine lösen keine Warnung aus.
+
+### Behoben
+- Serien mit ausgewählten Wochentagen (z. B. „alle 2 Wochen Di und Do“, Schnell-Eingabe „jeden Di und Do“) konnten in Home Assistant nicht gespeichert werden („Speichern fehlgeschlagen“). Betraf die Versionen 2.1.0 bis 2.3.0.
+
 ## 2.3.0 – 01.12.2026
 
 ### Neu

@@ -27,7 +27,7 @@ from .const import (
     STORAGE_VERSION_EVENTS,
     default_users,
 )
-from .model import EventError, Occurrence, clean_event, expand
+from .model import EventError, Occurrence, clean_event, expand, parse_dt
 
 _LOGGER = logging.getLogger(__name__)
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -255,6 +255,36 @@ class CalendarData:
             out.extend(expand(ev, start, end, self.tz))
         out.sort(key=lambda o: (o.start_dt(self.tz), not o.all_day))
         return out
+
+    def conflicts(self, raw: dict[str, Any], skip_uid: str | None = None, limit: int = 3) -> tuple[int, list[Occurrence], list[Occurrence]]:
+        """Überschneidungen eines (neuen oder geänderten) Termins mit Terminen derselben Personen.
+
+        Nur Termine mit Uhrzeit zählen (ganztägige wie Urlaub, Müll oder Geburtstage nicht).
+        Serien werden für ein Jahr ab Beginn geprüft. Rückgabe: (Anzahl betroffener
+        Vorkommen, erste Konflikte [(neu, bestehend), …] als zwei Listen).
+        """
+        ev = clean_event(raw, self.user_ids, self.tz)
+        if ev["all_day"]:
+            return 0, [], []
+        ev.update({"uid": "__neu__", "exdates": []})
+        start = parse_dt(ev["start"], self.tz)
+        win_end = start + timedelta(days=366)
+        mine = expand(ev, start - timedelta(minutes=1), win_end, self.tz)[:400]
+        if not mine:
+            return 0, [], []
+        users = set(ev["users"])
+        others = [o for o in self.occurrences(start - timedelta(days=1), mine[-1].end + timedelta(minutes=1))
+                  if not o.all_day and o.event["uid"] != skip_uid and users & set(o.event["users"])]
+        count, a_list, b_list = 0, [], []
+        for m in mine:
+            hit = next((o for o in others if o.start < m.end and o.end > m.start), None)
+            if hit is None:
+                continue
+            count += 1
+            if len(a_list) < limit:
+                a_list.append(m)
+                b_list.append(hit)
+        return count, a_list, b_list
 
     def range_from_dates(self, start: str, end: str) -> tuple[datetime, datetime]:
         s = dt_util.start_of_local_day(date.fromisoformat(start[:10]))

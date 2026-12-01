@@ -55,6 +55,8 @@ EVENT_SCHEMA = vol.Schema({
         vol.Required("freq"): vol.In(["daily", "weekly", "monthly", "yearly"]),
         vol.Optional("interval", default=1): vol.All(int, vol.Range(min=1, max=99)),
         vol.Optional("until"): vol.Any(None, vol.All(str, vol.Length(max=10))),
+        # Wochentage (0 = Mo … 6 = So), z. B. „jede Woche Di und Do“
+        vol.Optional("byday"): vol.All([vol.All(int, vol.Range(min=0, max=6))], vol.Length(max=7)),
     })),
     vol.Optional("reminders", default=[]): vol.All([vol.All(int, vol.Range(min=0, max=44640))], vol.Length(max=10)),
     vol.Optional("location", default=""): vol.All(str, vol.Length(max=500)),
@@ -102,7 +104,7 @@ def _guard(handler, need: str | None = None):
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
-    for cmd in (ws_config, ws_events, ws_create, ws_update, ws_delete, ws_restore, ws_import, ws_export, ws_subscribe,
+    for cmd in (ws_config, ws_events, ws_conflicts, ws_create, ws_update, ws_delete, ws_restore, ws_import, ws_export, ws_subscribe,
                 ws_pdf_save, ws_pdf_send, ws_tt_get, ws_tt_plan_save, ws_tt_plan_delete,
                 ws_tt_subjects_save, ws_tt_change):
         websocket_api.async_register_command(hass, cmd)
@@ -153,6 +155,24 @@ async def ws_events(hass, connection, msg):
             if opts.get(OPT_SHOW_HOLIDAYS, True) else [],
             "school_holidays": rt.school.between(sd, ed) if opts.get(OPT_SHOW_SCHOOL, True) else [],
         })
+    await _guard(run)(hass, connection, msg)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "familienkalender/conflicts",
+    vol.Required("event"): EVENT_SCHEMA,
+    vol.Optional("uid"): vol.All(str, vol.Length(max=64)),
+})
+@websocket_api.async_response
+async def ws_conflicts(hass, connection, msg):
+    """Vor dem Speichern: hat eine der Personen zur selben Zeit schon einen Termin?"""
+    async def run(hass, connection, msg, entry, rt):
+        count, mine, hits = await hass.async_add_executor_job(rt.data.conflicts, msg["event"], msg.get("uid"))
+        connection.send_result(msg["id"], {"count": count, "items": [
+            {"date": m.day.isoformat(), "title": o.event["title"], "users": [u for u in o.event["users"] if u in m.event["users"]],
+             "start": o.start.isoformat(timespec="seconds"), "end": o.end.isoformat(timespec="seconds"),
+             "sub_name": o.event.get("sub_name") or None}
+            for m, o in zip(mine, hits)]})
     await _guard(run)(hass, connection, msg)
 
 
