@@ -3946,7 +3946,7 @@ window.addEventListener("popstate", fkHealSoon);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) fkHealSoon(); });
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "familienkalender-card")) {
-  window.customCards.push({ type: "familienkalender-card", name: { de: "Familienkalender & Stundenplan", hu: "Családi naptár és órarend", en: "Family calendar & timetable" }[pickLang(null, null)], description: { de: "Gemeinsamer Kalender für die ganze Familie – mit Stundenplänen für die Kinder", hu: "Közös naptár az egész családnak – órarendekkel a gyerekeknek", en: "Shared calendar for the whole family – with timetables for the kids" }[pickLang(null, null)], preview: false });
+  window.customCards.push({ type: "familienkalender-card", name: { de: "Familienplaner – Kalender & Stundenplan", hu: "Családi tervező – naptár és órarend", en: "Family planner – calendar & timetable" }[pickLang(null, null)], description: { de: "Gemeinsamer Familienkalender – mit Stundenplänen für die Kinder", hu: "Közös családi naptár – órarendekkel a gyerekeknek", en: "Shared family calendar – with timetables for the kids" }[pickLang(null, null)], preview: false });
   console.info(`%c FAMILIENKALENDER %c ${FK_CARD_VERSION} `, "background:#03a9f4;color:#fff;border-radius:3px 0 0 3px", "background:#555;color:#fff;border-radius:0 3px 3px 0");
 }
 })();

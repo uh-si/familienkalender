@@ -2,6 +2,9 @@
 
 ## 2.4.0 – 01.12.2026
 
+### Geändert
+- Neuer Name: „Familienplaner – Kalender & Stundenplan“ (vorher „Familienkalender & Stundenplan“). Termine, Entitäten, Gerät und Einstellungen bleiben unverändert.
+
 ### Neu
 - Warnung bei Überschneidungen: Hat eine der gewählten Personen zur selben Zeit schon einen Termin, erscheint beim Speichern ein Hinweis („Zurück“ / „Trotzdem speichern“). Serien werden ein Jahr im Voraus geprüft, Termine aus Abos zählen mit; ganztägige Termine lösen keine Warnung aus.
 

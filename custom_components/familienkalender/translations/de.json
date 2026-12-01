@@ -1,9 +1,9 @@
 {
-  "title": "Familienkalender & Stundenplan",
+  "title": "Familienplaner – Kalender & Stundenplan",
   "config": {
     "step": {
       "user": {
-        "title": "Familienkalender einrichten",
+        "title": "Familienplaner einrichten",
         "description": "Wähle dein Bundesland. Daraus ergeben sich die Feiertage und Schulferien.",
         "data": {
           "state": "Bundesland",
@@ -38,7 +38,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Familienkalender & Stundenplan",
+        "title": "Familienplaner – Kalender & Stundenplan",
         "menu_options": {
           "personen": "Personen (Name, Farbe, aktiv, Push-Benachrichtigung, Sprache)",
           "berechtigungen": "Berechtigungen (wer darf lesen, schreiben, löschen)",

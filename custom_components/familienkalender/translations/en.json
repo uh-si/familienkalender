@@ -1,5 +1,5 @@
 {
-  "title": "Family calendar & timetable",
+  "title": "Family planner – calendar & timetable",
   "config": {
     "step": {
       "user": {
@@ -38,7 +38,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Family calendar & timetable",
+        "title": "Family planner – calendar & timetable",
         "menu_options": {
           "personen": "People (name, colour, active, push notification, language)",
           "berechtigungen": "Permissions (who may read, write, delete)",

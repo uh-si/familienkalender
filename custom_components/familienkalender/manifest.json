@@ -1,6 +1,6 @@
 {
   "domain": "familienkalender",
-  "name": "Familienkalender & Stundenplan",
+  "name": "Familienplaner – Kalender & Stundenplan",
   "after_dependencies": [
     "conversation",
     "lovelace",

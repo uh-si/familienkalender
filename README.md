@@ -1,10 +1,10 @@
-# Familienkalender & Stundenplan
+# Familienplaner – Kalender & Stundenplan
 
 **A shared family calendar and school timetable for Home Assistant – for the wall tablet, the phone and the PC. Your events stay in Home Assistant – no cloud account needed.**
 
 **[➜ Open in your Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=uh-si&repository=familienkalender&category=integration)**
 
-![Familienkalender & Stundenplan on tablet and phone](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/overview.png)
+![Familienplaner – Kalender & Stundenplan on tablet and phone](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/overview.png)
 
 *Deutsche Beschreibung weiter unten.*
 
@@ -52,10 +52,10 @@
 Requires Home Assistant 2025.1 or newer. On Home Assistant 2026.11 and newer the Marketplace is built in.
 
 1. Use the link at the top, or open **Settings → Marketplace**, choose **Add from link** and enter `https://github.com/uh-si/familienkalender`. Then select **Install**.
-2. Go to **Settings → Devices & services → Add integration** and choose **Familienkalender & Stundenplan**. Select your state and enter the names of your family members.
-3. Edit a dashboard, select **Add card** and search for **Familienkalender**. Timetables are created in the card itself (🎓 icon). The card registers itself as a dashboard resource – nothing else to configure.
+2. Go to **Settings → Devices & services → Add integration** and choose **Familienplaner – Kalender & Stundenplan**. Select your state and enter the names of your family members.
+3. Edit a dashboard, select **Add card** and search for **Familienplaner**. Timetables are created in the card itself (🎓 icon). The card registers itself as a dashboard resource – nothing else to configure.
 
-All settings (people, permissions, timetable, wall tablet mode, holidays, reminders, voice announcements, backup) are under **Settings → Devices & services → Familienkalender → Configure**.
+All settings (people, permissions, timetable, wall tablet mode, holidays, reminders, voice announcements, backup) are under **Settings → Devices & services → Familienplaner → Configure**.
 
 A detailed user guide (German) is in [`docs/Familienkalender-Anleitung.pdf`](docs/Familienkalender-Anleitung.pdf).
 
@@ -78,7 +78,7 @@ Your events, people and settings are stored only in your Home Assistant and are 
 Apart from calendars you subscribe to yourself (downloaded from the link you enter), the calendar uses the internet for **one thing only: school holidays**. When *Show school holidays* is enabled, it downloads them once a day (and after a restart) from the public [OpenHolidays API](https://www.openholidaysapi.org/) for the current and the next two years. The request contains only the country and state code (e.g. `DE-BY`) – no events, names or other personal data. The holidays are cached, so the calendar keeps showing them when the internet is unavailable.
 
 - Public holidays are calculated offline – no internet needed.
-- To use the calendar **without any internet access**, switch off *Show school holidays* under **Settings → Devices & services → Familienkalender → Configure → Holidays & school holidays**.
+- To use the calendar **without any internet access**, switch off *Show school holidays* under **Settings → Devices & services → Familienplaner → Configure → Holidays & school holidays**.
 - Push notifications and voice announcements use the notification and TTS services you choose in Home Assistant; whether those need the internet depends on the service.
 
 ## Updates and your data
@@ -87,8 +87,8 @@ Updates are offered under **Settings → Updates**. Your events and timetables a
 
 ## Uninstall
 
-1. **Settings → Devices & services → Familienkalender → Delete** (removes the card resource as well; your events stay in `.storage` and in the backups).
-2. In the **Marketplace**, open Familienkalender and select **Remove**.
+1. **Settings → Devices & services → Familienplaner → Delete** (removes the card resource as well; your events stay in `.storage` and in the backups).
+2. In the **Marketplace**, open Familienplaner and select **Remove**.
 
 ## Support
 
@@ -133,12 +133,12 @@ This is a community project. It is not made, tested or supported by the Home Ass
 ### Installation
 
 1. Den Link oben verwenden oder **Einstellungen → Marketplace → Über Link hinzufügen** wählen und `https://github.com/uh-si/familienkalender` eingeben, dann **Installieren**.
-2. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Familienkalender & Stundenplan**: Bundesland wählen und die Namen der Familienmitglieder eintragen.
-3. Dashboard bearbeiten → **Karte hinzufügen** → **Familienkalender**. Stundenpläne legst du direkt in der Karte an (Symbol 🎓).
+2. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Familienplaner – Kalender & Stundenplan**: Bundesland wählen und die Namen der Familienmitglieder eintragen.
+3. Dashboard bearbeiten → **Karte hinzufügen** → **Familienplaner**. Stundenpläne legst du direkt in der Karte an (Symbol 🎓).
 
 ### Datenschutz & Internetzugriff
 
-Termine, Personen und Einstellungen bleiben ausschließlich in deinem Home Assistant. Ins Internet geht der Kalender – abgesehen von Kalendern, die du selbst abonnierst – **nur für die Schulferien**: Ist *Schulferien anzeigen* eingeschaltet, lädt er sie einmal täglich (und nach einem Neustart) von der öffentlichen [OpenHolidays API](https://www.openholidaysapi.org/) – für das laufende und die zwei folgenden Jahre. Übermittelt wird nur das Bundesland (z. B. `DE-BY`), keine Termine oder Namen. Die Daten werden zwischengespeichert, fehlt das Internet, bleiben die Ferien sichtbar. Feiertage werden offline berechnet. Wer ganz ohne Internet arbeiten möchte, schaltet *Schulferien anzeigen* unter **Einstellungen → Geräte & Dienste → Familienkalender → Konfigurieren → Feiertage & Schulferien** aus. Push-Nachrichten und Sprachansagen laufen über die in Home Assistant gewählten Dienste.
+Termine, Personen und Einstellungen bleiben ausschließlich in deinem Home Assistant. Ins Internet geht der Kalender – abgesehen von Kalendern, die du selbst abonnierst – **nur für die Schulferien**: Ist *Schulferien anzeigen* eingeschaltet, lädt er sie einmal täglich (und nach einem Neustart) von der öffentlichen [OpenHolidays API](https://www.openholidaysapi.org/) – für das laufende und die zwei folgenden Jahre. Übermittelt wird nur das Bundesland (z. B. `DE-BY`), keine Termine oder Namen. Die Daten werden zwischengespeichert, fehlt das Internet, bleiben die Ferien sichtbar. Feiertage werden offline berechnet. Wer ganz ohne Internet arbeiten möchte, schaltet *Schulferien anzeigen* unter **Einstellungen → Geräte & Dienste → Familienplaner → Konfigurieren → Feiertage & Schulferien** aus. Push-Nachrichten und Sprachansagen laufen über die in Home Assistant gewählten Dienste.
 
 Die ausführliche Bedienungsanleitung liegt unter [`docs/Familienkalender-Anleitung.pdf`](docs/Familienkalender-Anleitung.pdf).
 

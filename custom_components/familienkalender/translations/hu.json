@@ -1,5 +1,5 @@
 {
-  "title": "Családi naptár és órarend",
+  "title": "Családi tervező – naptár és órarend",
   "config": {
     "step": {
       "user": {
@@ -38,7 +38,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Családi naptár és órarend",
+        "title": "Családi tervező – naptár és órarend",
         "menu_options": {
           "personen": "Személyek (név, szín, aktív, push-értesítés, nyelv)",
           "berechtigungen": "Jogosultságok (ki olvashat, írhat, törölhet)",
