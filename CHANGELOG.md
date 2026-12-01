@@ -1,5 +1,17 @@
 # Changelog / Änderungsprotokoll
 
+## 2.3.0 – 01.12.2026
+
+### Neu
+- Schnell-Eingabe: Termine in einer Zeile eintragen, z. B. „Zahnarzt Max Di 15 Uhr“ oder „Volleyball Lena jeden Di und Do 17–18:30 Uhr @ Sporthalle“. Personen, Tag, Datum, Uhrzeit, Dauer, Wiederholung und Ort werden erkannt (Deutsch, Englisch, Ungarisch); die Vorschau zeigt das Ergebnis, das Formular ist danach ausgefüllt.
+- Kalender abonnieren (Konfigurieren → Kalender abonnieren): fremde Kalender über ihren Link einbinden – Müllabfuhr, Schule, Verein, Google/iCloud. Nur lesend, automatisch aktualisiert, mit eigener Erinnerung je Abo; Serien vollständig aufgelöst (auch „jeden 2. Dienstag“); offline bleiben die letzten Termine sichtbar.
+- Sensoren für Automationen: nächster Termin je Person, Termine heute/morgen, Schulbeginn und Schulschluss heute/morgen je Kind mit Stundenplan.
+- Sprachassistent (Assist): Fragen wie „Was steht morgen an?“, „Wann hat Lena morgen Schluss?“, „Wann ist der nächste Elternabend?“ (de/en/hu).
+
+### Behoben
+- Stundenplan: Nach einer Hinweis-Meldung (z. B. „Verschoben – Rückgängig“) meldete der Kalender beim Klick auf 🎓 „Noch kein Stundenplan angelegt“, bis die Seite neu geladen wurde. Auch die Schulzeit-Blöcke verschwanden dann.
+- Serie „jede Woche Di und Do“: Beim Bearbeiten stand „alle 2 Wochen“ im Formular – Speichern machte daraus ungewollt eine 14-tägige Serie.
+
 ## 2.2.1 – 29.11.2026
 
 ### Geändert

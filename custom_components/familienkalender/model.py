@@ -185,4 +185,5 @@ def occurrence_payload(o: Occurrence) -> dict[str, Any]:
         "description": ev.get("description", ""),
         "birth_year": ev.get("birth_year"),
         "age": (o.day.year - ev["birth_year"]) if ev.get("birth_year") else None,
+        **({"sub": ev["sub"], "sub_name": ev.get("sub_name", "")} if ev.get("sub") else {}),
     }

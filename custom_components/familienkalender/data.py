@@ -80,6 +80,8 @@ class CalendarData:
         self._store = EventStore(hass, STORAGE_VERSION_EVENTS, STORAGE_KEY_EVENTS,
                                  minor_version=STORAGE_MINOR_EVENTS, private=True, atomic_writes=True)
         self.events: dict[str, dict[str, Any]] = {}
+        # Termine aus abonnierten Kalendern (nur lesen, nicht gespeichert)
+        self.extra: dict[str, dict[str, Any]] = {}
 
     @property
     def tz(self) -> tzinfo:
@@ -150,6 +152,10 @@ class CalendarData:
         await self._store.async_save({"events": self.events})
 
     # ------------------------------------------------------------ Ändern
+    def _writable(self, uid: str) -> None:
+        if uid in self.extra:
+            raise EventError("Termine aus einem abonnierten Kalender lassen sich nur im Original ändern.", "readonly")
+
     def create(self, raw: dict[str, Any], user_id: str | None, extra: dict | None = None) -> dict[str, Any]:
         ev = clean_event(raw, self.active_ids, self.tz)
         uid = uuid.uuid4().hex
@@ -163,6 +169,7 @@ class CalendarData:
 
     def update(self, uid: str, raw: dict[str, Any], occurrence: str | None = None,
                user_id: str | None = None) -> dict[str, Any]:
+        self._writable(uid)
         old = self.events.get(uid)
         if not old:
             raise EventError("Der Termin existiert nicht mehr.", "gone")
@@ -189,6 +196,7 @@ class CalendarData:
 
     def delete(self, uid: str, occurrence: str | None = None) -> dict[str, Any]:
         """Löschen; gibt den vorherigen Stand zurück (für „Rückgängig“)."""
+        self._writable(uid)
         ev = self.events.get(uid)
         if not ev:
             raise EventError("Der Termin existiert nicht mehr.", "gone")
@@ -239,7 +247,7 @@ class CalendarData:
                     only_active: bool = True) -> list[Occurrence]:
         active = self.active_ids
         out: list[Occurrence] = []
-        for ev in self.events.values():
+        for ev in [*self.events.values(), *self.extra.values()]:
             if user and user not in ev["users"]:
                 continue
             if only_active and not any(u in active for u in ev["users"]):

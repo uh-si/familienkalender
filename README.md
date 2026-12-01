@@ -11,7 +11,7 @@
 ## Features
 
 - **Up to 10 people**, each with their own colour, plus a *Household* entry for events that belong to nobody in particular and a *🎂 Birthdays & occasions* category (all-day and yearly by default, with age). Only active people are shown.
-- **New event in seconds:** tap **+** → *For whom?* → done. Shared events for several people are shown in several colours.
+- **New event in seconds:** tap **+** → *For whom?* → done – or type it in one line: *“Dentist Max Tue 3pm”*, *“Volleyball Lena every Tuesday and Thursday 5–6:30pm @ Gym”*. Shared events for several people are shown in several colours.
 - **Month, week, day and agenda view** (agenda up to one year) and a **search** across title, location, notes and people. Week and day view show **core hours** (default 6–20, adjustable) that fit the screen without scrolling; earlier or later events extend the range automatically.
 - **Select several days** (drag with the mouse, or long-press and drag on touch screens) to create a multi-day event.
 - **Recurring events** (daily, weekly, every 2 weeks, monthly, yearly or custom – e.g. every 2 weeks on Tue and Thu), change a single occurrence, drag & drop to move or resize – also to another day in the month view and in the all-day row – undo, birthdays with age.
@@ -22,6 +22,9 @@
 - **Light and dark mode** – follows your Home Assistant theme.
 - **Print or PDF:** a month or week as an A4 calendar sheet (colour or black & white). Print from the browser, or create a PDF on any device – it is stored under *Media › Familienkalender* and can be sent to a phone as a push notification.
 - **ICS import and export**, automatic weekly ICS backup.
+- **Subscribe to calendars** (read-only): waste collection, school or club calendars, shared Google or iCloud calendars via their ICS/webcal link – refreshed automatically, with their own reminder.
+- **Sensors for automations:** next event per person, events today/tomorrow, school start and end today/tomorrow per child.
+- **Voice assistant (Assist):** *“What's on tomorrow?”*, *“When does Lena finish school?”*, *“When is the next parents' evening?”* – in German, English and Hungarian.
 - **Languages:** German, Hungarian and English – chosen automatically per device.
 
 ### Timetable (new in 2.0)
@@ -69,7 +72,7 @@ language: de          # de | hu | en (default: device language)
 
 Your events, people and settings are stored only in your Home Assistant and are never sent anywhere.
 
-The calendar uses the internet for **one thing only: school holidays**. When *Show school holidays* is enabled, it downloads them once a day (and after a restart) from the public [OpenHolidays API](https://www.openholidaysapi.org/) for the current and the next two years. The request contains only the country and state code (e.g. `DE-BY`) – no events, names or other personal data. The holidays are cached, so the calendar keeps showing them when the internet is unavailable.
+Apart from calendars you subscribe to yourself (downloaded from the link you enter), the calendar uses the internet for **one thing only: school holidays**. When *Show school holidays* is enabled, it downloads them once a day (and after a restart) from the public [OpenHolidays API](https://www.openholidaysapi.org/) for the current and the next two years. The request contains only the country and state code (e.g. `DE-BY`) – no events, names or other personal data. The holidays are cached, so the calendar keeps showing them when the internet is unavailable.
 
 - Public holidays are calculated offline – no internet needed.
 - To use the calendar **without any internet access**, switch off *Show school holidays* under **Settings → Devices & services → Familienkalender → Configure → Holidays & school holidays**.
@@ -97,7 +100,7 @@ This is a community project. It is not made, tested or supported by the Home Ass
 **Ein gemeinsamer Familienkalender mit Stundenplan für Home Assistant – fürs Wandtablet, Smartphone und den PC. Deine Termine bleiben in Home Assistant – kein Cloud-Konto nötig.**
 
 - Bis zu **10 Personen** mit eigener Farbe, dazu **Haushalt** für Termine ohne bestimmte Person und die Kategorie **🎂 Geburts- & Festtage** (automatisch ganztägig und jährlich, mit Alter).
-- Neuer Termin in Sekunden: **+** → **Für wen?** → fertig. Gemeinsame Termine erscheinen mehrfarbig.
+- Neuer Termin in Sekunden: **+** → **Für wen?** → fertig – oder in einer Zeile: *„Zahnarzt Max Di 15 Uhr“*, *„Volleyball Lena jeden Di und Do 17–18:30 Uhr @ Sporthalle“*. Gemeinsame Termine erscheinen mehrfarbig.
 - **Monat, Woche, Tag und Übersicht** (bis zu einem Jahr) sowie eine **Suche**. Woche und Tag zeigen eine einstellbare **Kernzeit** (Standard 6–20 Uhr) ohne Scrollen; frühere oder spätere Termine erweitern sie automatisch.
 - **Mehrere Tage markieren** und daraus einen mehrtägigen Termin anlegen.
 - Wiederholungen – auch alle 2 Wochen oder benutzerdefiniert (z. B. alle 2 Wochen Di + Do) –, einzelne Termine einer Serie ändern, Verschieben per Ziehen – auch in der Monatsansicht und in der Ganztags-Zeile auf einen anderen Tag –, Rückgängig, Geburtstage mit Alter.
@@ -108,6 +111,9 @@ This is a community project. It is not made, tested or supported by the Home Ass
 - **Hell- und Dunkelmodus** passend zum Theme.
 - **Drucken oder PDF:** Monat oder Woche als A4-Kalenderblatt (farbig oder schwarz-weiß). Drucken im Browser oder auf jedem Gerät ein PDF erstellen – es liegt unter *Medien › Familienkalender* und lässt sich per Push aufs Handy schicken.
 - **ICS-Import/-Export** und wöchentliche Sicherung.
+- **Kalender abonnieren** (nur lesen): Müllabfuhr, Schul- oder Vereinskalender, freigegebene Google- oder iCloud-Kalender über ihren ICS-/webcal-Link – automatisch aktuell, mit eigener Erinnerung.
+- **Sensoren für Automationen:** nächster Termin je Person, Termine heute/morgen, Schulbeginn und Schulschluss heute/morgen je Kind.
+- **Sprachassistent (Assist):** *„Was steht morgen an?“*, *„Wann hat Lena morgen Schluss?“*, *„Wann ist der nächste Elternabend?“* – auf Deutsch, Englisch und Ungarisch.
 - Sprachen: **Deutsch, Ungarisch, Englisch** – automatisch je Gerät.
 
 ### Stundenplan (neu in 2.0)
@@ -128,7 +134,7 @@ This is a community project. It is not made, tested or supported by the Home Ass
 
 ### Datenschutz & Internetzugriff
 
-Termine, Personen und Einstellungen bleiben ausschließlich in deinem Home Assistant. Ins Internet geht der Kalender **nur für die Schulferien**: Ist *Schulferien anzeigen* eingeschaltet, lädt er sie einmal täglich (und nach einem Neustart) von der öffentlichen [OpenHolidays API](https://www.openholidaysapi.org/) – für das laufende und die zwei folgenden Jahre. Übermittelt wird nur das Bundesland (z. B. `DE-BY`), keine Termine oder Namen. Die Daten werden zwischengespeichert, fehlt das Internet, bleiben die Ferien sichtbar. Feiertage werden offline berechnet. Wer ganz ohne Internet arbeiten möchte, schaltet *Schulferien anzeigen* unter **Einstellungen → Geräte & Dienste → Familienkalender → Konfigurieren → Feiertage & Schulferien** aus. Push-Nachrichten und Sprachansagen laufen über die in Home Assistant gewählten Dienste.
+Termine, Personen und Einstellungen bleiben ausschließlich in deinem Home Assistant. Ins Internet geht der Kalender – abgesehen von Kalendern, die du selbst abonnierst – **nur für die Schulferien**: Ist *Schulferien anzeigen* eingeschaltet, lädt er sie einmal täglich (und nach einem Neustart) von der öffentlichen [OpenHolidays API](https://www.openholidaysapi.org/) – für das laufende und die zwei folgenden Jahre. Übermittelt wird nur das Bundesland (z. B. `DE-BY`), keine Termine oder Namen. Die Daten werden zwischengespeichert, fehlt das Internet, bleiben die Ferien sichtbar. Feiertage werden offline berechnet. Wer ganz ohne Internet arbeiten möchte, schaltet *Schulferien anzeigen* unter **Einstellungen → Geräte & Dienste → Familienkalender → Konfigurieren → Feiertage & Schulferien** aus. Push-Nachrichten und Sprachansagen laufen über die in Home Assistant gewählten Dienste.
 
 Die ausführliche Bedienungsanleitung liegt unter [`docs/Familienkalender-Anleitung.pdf`](docs/Familienkalender-Anleitung.pdf).
 

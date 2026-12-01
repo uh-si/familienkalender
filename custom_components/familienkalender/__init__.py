@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from typing import Any
 from datetime import timedelta
 from pathlib import Path
 
@@ -19,19 +20,20 @@ from homeassistant.helpers.typing import ConfigType
 
 from .backup import IcsBackup
 from .const import (
-    CARD_FILE, DOMAIN, OPT_ASSUMPTION_BY, OPT_BACKUP, OPT_BACKUP_KEEP, OPT_SHOW_SCHOOL, OPT_STATE, OPT_TT, OPT_TT_REMIND,
-    SIGNAL_CHANGED, URL_BASE, VERSION,
+    CARD_FILE, DOMAIN, OPT_ASSIST, OPT_ASSUMPTION_BY, OPT_BACKUP, OPT_BACKUP_KEEP, OPT_SHOW_SCHOOL, OPT_STATE, OPT_SUBS,
+    OPT_TT, OPT_TT_REMIND, SIGNAL_CHANGED, URL_BASE, VERSION,
 )
 from .holidays_de import holidays_between
 from .data import CalendarData
 from .pdf import PdfView
 from .reminders import ReminderService
 from .school import SchoolHolidays
+from .subs import Subscriptions, normalize_subs
 from .timetable import Timetable
 from .websocket import async_register
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.CALENDAR]
+PLATFORMS = [Platform.CALENDAR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -42,6 +44,8 @@ class Runtime:
     reminders: ReminderService
     backup: IcsBackup
     timetable: Timetable | None = None
+    subs: Subscriptions | None = None
+    hub: Any = None
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -120,7 +124,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     backup = IcsBackup(hass, data, entry.options.get(OPT_BACKUP_KEEP, 8))
     timetable = Timetable(hass)
     await timetable.async_load()
-    entry.runtime_data = Runtime(data, school, reminders, backup, timetable)
+    # Abonnierte Kalender: zuerst aus dem Zwischenspeicher, abrufen im Hintergrund
+    subs = Subscriptions(hass, data, normalize_subs(entry.options.get(OPT_SUBS), data.user_ids))
+    await subs.async_load()
+    entry.runtime_data = Runtime(data, school, reminders, backup, timetable, subs)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     reminders.start()
@@ -135,6 +142,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         timetable.start(entry.options.get(OPT_TT_REMIND, "19:00"), _free, lambda: data.users)
         entry.async_on_unload(timetable.stop)
+    if subs.subs:
+        entry.async_create_background_task(hass, subs.async_refresh(), "familienkalender_abos")
+        subs.start()
+        entry.async_on_unload(subs.stop)
+    if entry.options.get(OPT_ASSIST, True):
+        from .assist import async_setup_assist
+
+        unload_assist = async_setup_assist(hass, entry, entry.runtime_data)
+        if unload_assist:
+            entry.async_on_unload(unload_assist)
     if entry.options.get(OPT_BACKUP, True):
         backup.start()
         entry.async_on_unload(backup.stop)

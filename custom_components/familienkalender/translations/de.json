@@ -44,6 +44,7 @@
           "berechtigungen": "Berechtigungen (wer darf lesen, schreiben, löschen)",
           "ansicht": "Ansicht (Kernzeit)",
           "stundenplan": "Stundenplan",
+          "abos": "Kalender abonnieren (Müllabfuhr, Schule, Verein …)",
           "feiertage": "Feiertage & Schulferien",
           "erinnerungen": "Erinnerungen",
           "wandtablet": "Wandtablet-Modus (pro Konto)",
@@ -127,7 +128,11 @@
           "tts_engine": "Sprachausgabe für Lautsprecher (leer = automatisch)",
           "quiet_start": "Ruhezeit ab",
           "quiet_end": "Ruhezeit bis",
-          "test": "Nach dem Speichern eine Testansage abspielen"
+          "test": "Nach dem Speichern eine Testansage abspielen",
+          "assist": "Fragen über Assist beantworten (z. B. „Was steht morgen an?“)"
+        },
+        "data_description": {
+          "assist": "Sätze und Beispiele stehen in der Anleitung (Kapitel „Sprachassistent“)."
         }
       },
       "stundenplan": {
@@ -155,11 +160,40 @@
           "day_start": "Standard 6. Liegt ein Termin früher, beginnt die Ansicht an diesem Tag automatisch früher.",
           "day_end": "Standard 20. Spätere Termine erweitern die Ansicht automatisch."
         }
+      },
+      "abos": {
+        "title": "Kalender abonnieren",
+        "description": "Abonnierte Kalender werden regelmäßig über einen Link (ICS/iCal) abgerufen und nur gelesen angezeigt – z. B. Müllabfuhr, Schul- oder Vereinskalender, ein freigegebener Google- oder iCloud-Kalender. Home Assistant holt die Daten dafür aus dem Internet; deine eigenen Termine verlassen Home Assistant nicht.\n\n{status}",
+        "data": {
+          "abo": "Abo wählen oder neu anlegen"
+        }
+      },
+      "abo": {
+        "title": "Abo",
+        "description": "Den Link findest du beim Anbieter meist unter „Kalender abonnieren“, „iCal“ oder „Geheime Adresse im iCal-Format“ (Google). Links mit webcal:// funktionieren auch.",
+        "data": {
+          "name": "Name",
+          "url": "Link (https:// oder webcal://)",
+          "user": "Anzeigen bei",
+          "hours": "Abrufen alle",
+          "reminders": "Erinnerung für diese Termine",
+          "active": "Abo aktiv",
+          "delete": "Dieses Abo löschen"
+        },
+        "data_description": {
+          "user": "In dieser Farbe erscheinen die Termine; die Erinnerungen gehen an diese Person.",
+          "reminders": "Zum Beispiel für die Müllabfuhr „1 Tag vorher“ (Uhrzeit wie bei ganztägigen Terminen unter Erinnerungen)."
+        }
       }
     },
     "error": {
       "name_fehlt": "Eine aktive Person braucht einen Namen.",
-      "day_range": "Das Ende der Kernzeit muss nach dem Beginn liegen."
+      "day_range": "Das Ende der Kernzeit muss nach dem Beginn liegen.",
+      "abo_url": "Bitte einen gültigen Link angeben (https:// oder webcal://).",
+      "abo_fetch": "Der Kalender konnte nicht abgerufen werden. Stimmt der Link und ist der Kalender öffentlich bzw. freigegeben?",
+      "abo_ics": "Unter diesem Link liegt kein Kalender im ICS-Format.",
+      "abo_big": "Der Kalender ist zu groß (max. 5 MB).",
+      "abo_name": "Bitte einen Namen angeben."
     }
   },
   "selector": {
@@ -217,6 +251,20 @@
         "fe_on": "🎂 Geburts- & Festtage ✓",
         "fe_off": "🎂 Geburts- & Festtage ✗"
       }
+    },
+    "abo": {
+      "options": {
+        "new": "➕ Neues Abo anlegen"
+      }
+    },
+    "abo_hours": {
+      "options": {
+        "1": "jede Stunde",
+        "3": "alle 3 Stunden",
+        "6": "alle 6 Stunden",
+        "12": "alle 12 Stunden",
+        "24": "einmal am Tag"
+      }
     }
   },
   "entity": {
@@ -232,6 +280,29 @@
       },
       "celebrations": {
         "name": "Geburts- & Festtage"
+      }
+    },
+    "sensor": {
+      "next_event": {
+        "name": "{person} nächster Termin"
+      },
+      "events_today": {
+        "name": "Termine heute"
+      },
+      "events_tomorrow": {
+        "name": "Termine morgen"
+      },
+      "school_start_today": {
+        "name": "{person} Schulbeginn heute"
+      },
+      "school_end_today": {
+        "name": "{person} Schulschluss heute"
+      },
+      "school_start_tomorrow": {
+        "name": "{person} Schulbeginn morgen"
+      },
+      "school_end_tomorrow": {
+        "name": "{person} Schulschluss morgen"
       }
     }
   },

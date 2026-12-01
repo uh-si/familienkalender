@@ -44,6 +44,7 @@
           "berechtigungen": "Jogosultságok (ki olvashat, írhat, törölhet)",
           "ansicht": "Nézet (alapidő)",
           "stundenplan": "Órarend",
+          "abos": "Naptár előfizetése (szemétszállítás, iskola, egyesület …)",
           "feiertage": "Ünnepnapok és iskolai szünetek",
           "erinnerungen": "Emlékeztetők",
           "wandtablet": "Fali tablet mód (fiókonként)",
@@ -127,7 +128,11 @@
           "tts_engine": "Szövegfelolvasó a hangszórókhoz (üres = automatikus)",
           "quiet_start": "Csendes időszak kezdete",
           "quiet_end": "Csendes időszak vége",
-          "test": "Mentés után próbabejelentés lejátszása"
+          "test": "Mentés után próbabejelentés lejátszása",
+          "assist": "Kérdések megválaszolása az Assisttal (pl. „Mi a program holnap?”)"
+        },
+        "data_description": {
+          "assist": "A mondatok és példák az útmutatóban találhatók („Hangasszisztens” fejezet)."
         }
       },
       "stundenplan": {
@@ -155,11 +160,40 @@
           "day_start": "Alapértelmezés: 6. Ha egy esemény korábban kezdődik, a nézet automatikusan korábban indul.",
           "day_end": "Alapértelmezés: 20. A későbbi események automatikusan kibővítik a nézetet."
         }
+      },
+      "abos": {
+        "title": "Naptár előfizetése",
+        "description": "Az előfizetett naptárakat a rendszer rendszeresen letölti egy linkről (ICS/iCal), és csak olvasható módon jeleníti meg – pl. szemétszállítás, iskolai vagy egyesületi naptár, megosztott Google- vagy iCloud-naptár. A Home Assistant ehhez az internetről tölti le az adatokat; a saját eseményeid nem hagyják el a Home Assistantot.\n\n{status}",
+        "data": {
+          "abo": "Előfizetés kiválasztása vagy új hozzáadása"
+        }
+      },
+      "abo": {
+        "title": "Előfizetés",
+        "description": "A linket a szolgáltatónál általában „Naptár előfizetése”, „iCal” vagy „Titkos cím iCal formátumban” (Google) néven találod. A webcal:// linkek is működnek.",
+        "data": {
+          "name": "Név",
+          "url": "Link (https:// vagy webcal://)",
+          "user": "Kinél jelenjen meg",
+          "hours": "Letöltés gyakorisága",
+          "reminders": "Emlékeztető ezekhez az eseményekhez",
+          "active": "Előfizetés aktív",
+          "delete": "Előfizetés törlése"
+        },
+        "data_description": {
+          "user": "Az események ebben a színben jelennek meg; az emlékeztetők ehhez a személyhez mennek.",
+          "reminders": "Például szemétszállításhoz „1 nappal előtte” (időpont az egész napos eseményeknél beállított szerint, Emlékeztetők alatt)."
+        }
       }
     },
     "error": {
       "name_fehlt": "Az aktív személynek nevet kell adni.",
-      "day_range": "Az alapidő végének a kezdete utánra kell esnie."
+      "day_range": "Az alapidő végének a kezdete utánra kell esnie.",
+      "abo_url": "Adj meg egy érvényes linket (https:// vagy webcal://).",
+      "abo_fetch": "A naptárat nem sikerült letölteni. Helyes a link, és nyilvános vagy megosztott a naptár?",
+      "abo_ics": "Ezen a linken nincs ICS formátumú naptár.",
+      "abo_big": "A naptár túl nagy (max. 5 MB).",
+      "abo_name": "Adj meg egy nevet."
     }
   },
   "selector": {
@@ -217,6 +251,20 @@
         "fe_on": "🎂 Születésnapok és ünnepek ✓",
         "fe_off": "🎂 Születésnapok és ünnepek ✗"
       }
+    },
+    "abo": {
+      "options": {
+        "new": "➕ Új előfizetés hozzáadása"
+      }
+    },
+    "abo_hours": {
+      "options": {
+        "1": "óránként",
+        "3": "3 óránként",
+        "6": "6 óránként",
+        "12": "12 óránként",
+        "24": "naponta egyszer"
+      }
     }
   },
   "entity": {
@@ -232,6 +280,29 @@
       },
       "celebrations": {
         "name": "Születésnapok és ünnepek"
+      }
+    },
+    "sensor": {
+      "next_event": {
+        "name": "{person} következő esemény"
+      },
+      "events_today": {
+        "name": "Mai események"
+      },
+      "events_tomorrow": {
+        "name": "Holnapi események"
+      },
+      "school_start_today": {
+        "name": "{person} tanítás kezdete ma"
+      },
+      "school_end_today": {
+        "name": "{person} tanítás vége ma"
+      },
+      "school_start_tomorrow": {
+        "name": "{person} tanítás kezdete holnap"
+      },
+      "school_end_tomorrow": {
+        "name": "{person} tanítás vége holnap"
       }
     }
   },

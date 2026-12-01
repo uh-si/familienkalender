@@ -44,6 +44,7 @@
           "berechtigungen": "Permissions (who may read, write, delete)",
           "ansicht": "View (core hours)",
           "stundenplan": "Timetable",
+          "abos": "Subscribe to calendars (waste collection, school, club …)",
           "feiertage": "Public & school holidays",
           "erinnerungen": "Reminders",
           "wandtablet": "Wall tablet mode (per account)",
@@ -127,7 +128,11 @@
           "tts_engine": "Text-to-speech for speakers (empty = automatic)",
           "quiet_start": "Quiet hours from",
           "quiet_end": "Quiet hours until",
-          "test": "Play a test announcement after saving"
+          "test": "Play a test announcement after saving",
+          "assist": "Answer questions via Assist (e.g. “What's on tomorrow?”)"
+        },
+        "data_description": {
+          "assist": "Sentences and examples are listed in the manual (chapter “Voice assistant”)."
         }
       },
       "stundenplan": {
@@ -155,11 +160,40 @@
           "day_start": "Default 6. If an event starts earlier, the view automatically starts earlier.",
           "day_end": "Default 20. Later events extend the view automatically."
         }
+      },
+      "abos": {
+        "title": "Subscribe to calendars",
+        "description": "Subscribed calendars are downloaded regularly from a link (ICS/iCal) and shown read-only – e.g. waste collection, school or club calendars, a shared Google or iCloud calendar. Home Assistant fetches them from the internet; your own events never leave Home Assistant.\n\n{status}",
+        "data": {
+          "abo": "Choose a subscription or add a new one"
+        }
+      },
+      "abo": {
+        "title": "Subscription",
+        "description": "Providers usually call the link “Subscribe”, “iCal” or “Secret address in iCal format” (Google). webcal:// links work too.",
+        "data": {
+          "name": "Name",
+          "url": "Link (https:// or webcal://)",
+          "user": "Show for",
+          "hours": "Download every",
+          "reminders": "Reminder for these events",
+          "active": "Subscription active",
+          "delete": "Delete this subscription"
+        },
+        "data_description": {
+          "user": "Events appear in this colour; reminders go to this person.",
+          "reminders": "For example “1 day before” for waste collection (time as set for all-day events under Reminders)."
+        }
       }
     },
     "error": {
       "name_fehlt": "An active person needs a name.",
-      "day_range": "The end of the core hours must be after the start."
+      "day_range": "The end of the core hours must be after the start.",
+      "abo_url": "Please enter a valid link (https:// or webcal://).",
+      "abo_fetch": "The calendar could not be downloaded. Is the link correct and the calendar public or shared?",
+      "abo_ics": "This link does not point to a calendar in ICS format.",
+      "abo_big": "The calendar is too large (max. 5 MB).",
+      "abo_name": "Please enter a name."
     }
   },
   "selector": {
@@ -217,6 +251,20 @@
         "fe_on": "🎂 Birthdays & occasions ✓",
         "fe_off": "🎂 Birthdays & occasions ✗"
       }
+    },
+    "abo": {
+      "options": {
+        "new": "➕ Add a new subscription"
+      }
+    },
+    "abo_hours": {
+      "options": {
+        "1": "every hour",
+        "3": "every 3 hours",
+        "6": "every 6 hours",
+        "12": "every 12 hours",
+        "24": "once a day"
+      }
     }
   },
   "entity": {
@@ -232,6 +280,29 @@
       },
       "celebrations": {
         "name": "Birthdays & occasions"
+      }
+    },
+    "sensor": {
+      "next_event": {
+        "name": "{person} next event"
+      },
+      "events_today": {
+        "name": "Events today"
+      },
+      "events_tomorrow": {
+        "name": "Events tomorrow"
+      },
+      "school_start_today": {
+        "name": "{person} school start today"
+      },
+      "school_end_today": {
+        "name": "{person} school end today"
+      },
+      "school_start_tomorrow": {
+        "name": "{person} school start tomorrow"
+      },
+      "school_end_tomorrow": {
+        "name": "{person} school end tomorrow"
       }
     }
   },

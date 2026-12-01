@@ -127,6 +127,20 @@ def _parse_duration(v: str) -> timedelta:
 
 def parse_ics(text: str, tz: tzinfo) -> list[dict[str, Any]]:
     """ICS-Text in Termin-Rohdaten (ohne Personen) umwandeln."""
+    out: list[dict[str, Any]] = []
+    for e in parse_vevents(text, tz):
+        out.extend(_to_raw(e, tz))
+        if len(out) > MAX_IMPORT:
+            raise IcsError(f"Die Datei enthält mehr als {MAX_IMPORT} Termine.", "ics_too_many")
+    return out
+
+
+def parse_vevents(text: str, tz: tzinfo) -> list[dict[str, Any]]:
+    """VEVENTs als Zwischenform: dtstart/dtend/duration, rrule (dict), exdates, title …
+
+    Einzeln geänderte Vorkommen (RECURRENCE-ID) sind bereits als eigene Einträge
+    enthalten und in der Serie als Ausnahme vermerkt; abgesagte fehlen.
+    """
     if "BEGIN:VCALENDAR" not in text.upper():
         raise IcsError("Das ist keine gültige ICS-Datei.")
     lines = _unfold(text)
@@ -197,14 +211,7 @@ def parse_ics(text: str, tz: tzinfo) -> list[dict[str, Any]]:
             o["ics_uid"] = f"{o.get('ics_uid')}#{o['recurrence_id'].isoformat()}"
             events.append(o)
 
-    out: list[dict[str, Any]] = []
-    for e in events:
-        if e.get("cancelled") or "dtstart" not in e:
-            continue
-        out.extend(_to_raw(e, tz))
-        if len(out) > MAX_IMPORT:
-            raise IcsError(f"Die Datei enthält mehr als {MAX_IMPORT} Termine.", "ics_too_many")
-    return out
+    return [e for e in events if not e.get("cancelled") and "dtstart" in e]
 
 
 def _to_raw(e: dict[str, Any], tz: tzinfo) -> list[dict[str, Any]]:

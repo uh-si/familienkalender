@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "2.2.1";
+const FK_CARD_VERSION = "2.3.0";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch ---------- */
 const I18N = {
@@ -29,12 +29,16 @@ const I18N = {
     occNote: "Nur dieser eine Termin wird geändert – die übrige Serie bleibt unverändert.", duplicate: "Duplizieren",
     undo: "Rückgängig", restored: "Wiederhergestellt", moved: "Termin verschoben", moveQ: "Wiederkehrenden Termin verschieben?",
     birthYear: "Geburtsjahr (optional – zeigt das Alter an)", turns: (n) => `wird ${n}`, dragHint: "Zum Verschieben gedrückt halten und ziehen", dragDayHint: "zum Verschieben auf einen anderen Tag ziehen",
+    subFrom: (n) => `Aus dem abonnierten Kalender „${n}“`, subRo: "Nur lesen – Änderungen bitte im Original-Kalender.", subTip: (n) => `Abo „${n}“ – nur lesen`,
     today: "Heute", jumpTitle: "Zu Datum springen", enterDate: "oder Datum eingeben:", month: "Monat", week: "Woche", day: "Tag", event: "Termin", newEvent: "Neuer Termin", editEvent: "Termin bearbeiten",
     prev: "Zurück", next: "Weiter", more: "Mehr", show: "Einblenden", hide: "Ausblenden",
     holidays: "Feiertage", ferien: "Ferien", readOnly: "Nur lesen", readOnlyTip: "Du kannst Termine ansehen, aber nicht ändern.",
     moreN: (n) => `+${n} weitere`, alldayShort: "ganzt.", alldayAgenda: "ganzer<br>Tag", alldayDetail: "ganztägig",
     noEvents: "Keine Termine", noEventsAdd: "Keine Termine – tippe auf ＋ für einen neuen.", recurring: "Wiederkehrend",
     whoTitle: "Für wen ist der Termin?", whoHint: "Tippe eine oder mehrere Personen an.", everyone: "Alle",
+    qaPh: "Schnell eintragen, z. B. Zahnarzt Max Di 15 Uhr", qaLabel: "Schnell-Eingabe", qaGo: "Übernehmen und prüfen",
+    qaOr: "oder Personen antippen", qaNoTitle: "Titel fehlt", qaNoWho: "Person wählen",
+    qaEx: "Beispiele: „Zahnarzt Max Di 15 Uhr“ · „Volleyball Lena jeden Di und Do 17–18:30 Uhr“ · „Oma Geburtstag 12.3.“ · „Gelber Sack alle 2 Wochen Fr Haushalt“ · „Elternabend Papa Mama 8.12. 19:30 @ Schule“",
     cancel: "Abbrechen", cont: "Weiter", save: "Speichern", del: "Löschen", edit: "Bearbeiten", close: "Schließen",
     seriesNote: "↻ Wiederkehrender Termin – Änderungen gelten für die ganze Serie.", titlePh: "Titel, z. B. Zahnarzt",
     forWho: "Für", allDay: "Ganztägig", start: "Beginn", end: "Ende", repeat: "Wiederholung",
@@ -120,12 +124,16 @@ const I18N = {
     occNote: "Only this one event will be changed – the rest of the series stays as it is.", duplicate: "Duplicate",
     undo: "Undo", restored: "Restored", moved: "Event moved", moveQ: "Move recurring event?",
     birthYear: "Year of birth (optional – shows the age)", turns: (n) => `turns ${n}`, dragHint: "Press and hold, then drag to move", dragDayHint: "drag to another day to move",
+    subFrom: (n) => `From the subscribed calendar “${n}”`, subRo: "Read-only – please change it in the original calendar.", subTip: (n) => `Subscription “${n}” – read-only`,
     today: "Today", jumpTitle: "Go to date", enterDate: "or enter a date:", month: "Month", week: "Week", day: "Day", event: "Event", newEvent: "New event", editEvent: "Edit event",
     prev: "Previous", next: "Next", more: "More", show: "Show", hide: "Hide",
     holidays: "Holidays", ferien: "School holidays", readOnly: "Read only", readOnlyTip: "You can view events but not change them.",
     moreN: (n) => `+${n} more`, alldayShort: "all day", alldayAgenda: "all<br>day", alldayDetail: "all day",
     noEvents: "No events", noEventsAdd: "No events – tap ＋ to add one.", recurring: "Recurring",
     whoTitle: "Who is this event for?", whoHint: "Tap one or more people.", everyone: "Everyone",
+    qaPh: "Quick add, e.g. Dentist Max Tue 3pm", qaLabel: "Quick add", qaGo: "Apply and check",
+    qaOr: "or tap people", qaNoTitle: "Title missing", qaNoWho: "Choose a person",
+    qaEx: "Examples: “Dentist Max Tue 3pm” · “Volleyball Lena every Tuesday and Thursday 5–6:30pm” · “Grandma birthday March 12” · “Bins every other week Friday household” · “Parents evening Papa Mama Dec 8 7:30pm @ School”",
     cancel: "Cancel", cont: "Next", save: "Save", del: "Delete", edit: "Edit", close: "Close",
     seriesNote: "↻ Recurring event – changes apply to the whole series.", titlePh: "Title, e.g. Dentist",
     forWho: "For", allDay: "All day", start: "Start", end: "End", repeat: "Repeat",
@@ -210,12 +218,16 @@ const I18N = {
     occNote: "Csak ez az egy esemény módosul – a sorozat többi része változatlan marad.", duplicate: "Duplikálás",
     undo: "Visszavonás", restored: "Visszaállítva", moved: "Esemény áthelyezve", moveQ: "Áthelyezed az ismétlődő eseményt?",
     birthYear: "Születési év (nem kötelező – mutatja az életkort)", turns: (n) => `${n} éves lesz`, dragHint: "Tartsd lenyomva, majd húzd az áthelyezéshez", dragDayHint: "húzd egy másik napra az áthelyezéshez",
+    subFrom: (n) => `Az előfizetett „${n}” naptárból`, subRo: "Csak olvasható – a módosítást az eredeti naptárban végezd.", subTip: (n) => `„${n}” előfizetés – csak olvasható`,
     today: "Ma", jumpTitle: "Ugrás dátumra", enterDate: "vagy add meg a dátumot:", month: "Hónap", week: "Hét", day: "Nap", event: "Esemény", newEvent: "Új esemény", editEvent: "Esemény szerkesztése",
     prev: "Előző", next: "Következő", more: "Továbbiak", show: "Megjelenítés", hide: "Elrejtés",
     holidays: "Ünnepnapok", ferien: "Iskolai szünet", readOnly: "Csak olvasás", readOnlyTip: "Az eseményeket megtekintheted, de nem módosíthatod.",
     moreN: (n) => `+${n} további`, alldayShort: "egész nap", alldayAgenda: "egész<br>nap", alldayDetail: "egész napos",
     noEvents: "Nincs esemény", noEventsAdd: "Nincs esemény – koppints a ＋ gombra új hozzáadásához.", recurring: "Ismétlődő",
     whoTitle: "Kinek szól az esemény?", whoHint: "Válassz ki egy vagy több személyt.", everyone: "Mindenki",
+    qaPh: "Gyors bevitel, pl. Fogorvos Max holnap 15 órakor", qaLabel: "Gyors bevitel", qaGo: "Átvétel és ellenőrzés",
+    qaOr: "vagy koppints a személyekre", qaNoTitle: "Hiányzik a cím", qaNoWho: "Válassz személyt",
+    qaEx: "Példák: „Fogorvos Max holnap 15 órakor” · „Röplabda Lena minden kedden és csütörtökön 17–18 óra” · „Nagyi születésnapja március 12” · „Szemét kéthetente pénteken Háztartás” · „Szülői értekezlet Papa Mama dec. 8 19:30 @ Iskola”",
     cancel: "Mégse", cont: "Tovább", save: "Mentés", del: "Törlés", edit: "Szerkesztés", close: "Bezárás",
     seriesNote: "↻ Ismétlődő esemény – a módosítások az egész sorozatra vonatkoznak.", titlePh: "Cím, pl. Fogorvos",
     forWho: "Kinek", allDay: "Egész napos", start: "Kezdés", end: "Befejezés", repeat: "Ismétlés",
@@ -381,6 +393,182 @@ const sod = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const sow = (d) => addDays(sod(d), -((d.getDay() + 6) % 7));
 const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/* ----- Schnell-Eingabe: „Zahnarzt Max Di 15 Uhr“ → Termin-Entwurf (de/en/hu) ----- */
+const QB = "(?<![\\p{L}\\p{N}])", QE = "(?![\\p{L}\\p{N}])";
+const QA = {
+  de: {
+    wd: [["montags", "montag", "mo"], ["dienstags", "dienstag", "di"], ["mittwochs", "mittwoch", "mi"], ["donnerstags", "donnerstag", "do"],
+      ["freitags", "freitag", "fr"], ["samstags", "samstag", "sonnabend", "sa"], ["sonntags", "sonntag", "so\\."]],
+    rel: [["übermorgen", 2], ["heute", 0], ["morgen", 1]],
+    mon: ["jan(?:uar)?", "feb(?:ruar)?", "m(?:ä|ae)rz?", "apr(?:il)?", "mai", "jun(?:i)?", "jul(?:i)?", "aug(?:ust)?", "sep(?:t(?:ember)?)?", "okt(?:ober)?", "nov(?:ember)?", "dez(?:ember)?"],
+    next: "(?:nächste[nrms]?|kommende[nrms]?)\\s+", on: "(?:am\\s+|ab\\s+)?",
+    rec: [["(?:alle\\s+(?:zwei|2)\\s+wochen|14-?tägig|zweiwöchentlich|jede\\s+zweite\\s+woche)", "weekly", 2], ["(?:täglich|jeden\\s+tag)", "daily", 1],
+      ["(?:wöchentlich|jede\\s+woche)", "weekly", 1], ["(?:monatlich|jeden\\s+monat)", "monthly", 1], ["(?:jährlich|jedes\\s+jahr)", "yearly", 1]],
+    recN: "alle\\s+(\\d{1,2})\\s+(tage?|wochen?|monate?|jahre?)", units: { t: "daily", w: "weekly", m: "monthly", j: "yearly" },
+    every: "(?:jeden|immer)\\s+", and: "(?:\\s*(?:,|und|&|\\+)\\s*)",
+    time: ["(?:um|ab|gegen|von)\\s+(\\d{1,2})(?:[:.](\\d{2}))?(?:\\s*uhr)?", "(\\d{1,2}):(\\d{2})(?:\\s*uhr)?", "(\\d{1,2})\\.(\\d{2})\\s*uhr", "(\\d{1,2})\\s*uhr"],
+    range: "(?:von\\s+|um\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?\\s*(?:uhr\\s*)?(?:-|–|bis)\\s*(\\d{1,2})(?:[:.](\\d{2}))?\\s*uhr",
+    range2: "(?:von\\s+)?(\\d{1,2}):(\\d{2})\\s*(?:-|–|bis)\\s*(\\d{1,2}):(\\d{2})(?:\\s*uhr)?",
+    dur: [["(?:für\\s+)?(\\d+(?:[.,]\\d)?)\\s*(?:std\\.?|stunden?|h)", 60], ["(?:für\\s+)?(\\d+)\\s*min(?:\\.|uten)?", 1]],
+    all: "(?:alle|familie|alle\\s+zusammen)", glue: ["am", "um", "für", "von", "bis", "ab", "im", "an", "jeden", "und", "mit", "bei", "-", "–", ",", "·"],
+    bday: /geburtstag/i,
+  },
+  en: {
+    wd: [["mondays", "monday", "mon"], ["tuesdays", "tuesday", "tues?"], ["wednesdays", "wednesday", "wed"], ["thursdays", "thursday", "thu(?:rs?)?"],
+      ["fridays", "friday", "fri"], ["saturdays", "saturday", "sat"], ["sundays", "sunday", "sun"]],
+    rel: [["day after tomorrow", 2], ["today", 0], ["tonight", 0], ["tomorrow", 1]],
+    mon: ["jan(?:uary)?", "feb(?:ruary)?", "mar(?:ch)?", "apr(?:il)?", "may", "june?", "july?", "aug(?:ust)?", "sep(?:t(?:ember)?)?", "oct(?:ober)?", "nov(?:ember)?", "dec(?:ember)?"],
+    next: "next\\s+", on: "(?:on\\s+)?",
+    rec: [["(?:every\\s+(?:other|2|two)\\s+weeks?|biweekly|fortnightly)", "weekly", 2], ["(?:daily|every\\s+day)", "daily", 1],
+      ["(?:weekly|every\\s+week)", "weekly", 1], ["(?:monthly|every\\s+month)", "monthly", 1], ["(?:yearly|annually|every\\s+year)", "yearly", 1]],
+    recN: "every\\s+(\\d{1,2})\\s+(days?|weeks?|months?|years?)", units: { d: "daily", w: "weekly", m: "monthly", y: "yearly" },
+    every: "(?:every|each)\\s+", and: "(?:\\s*(?:,|and|&|\\+)\\s*)",
+    time: ["(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)", "(?:at|from)\\s+(\\d{1,2})(?::(\\d{2}))?", "(\\d{1,2}):(\\d{2})"],
+    range: "(?:from\\s+)?(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)?\\s*(?:-|–|to|until)\\s*(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)",
+    range2: "(?:from\\s+)?(\\d{1,2}):(\\d{2})\\s*(?:-|–|to|until)\\s*(\\d{1,2}):(\\d{2})",
+    dur: [["(?:for\\s+)?(\\d+(?:\\.\\d)?)\\s*(?:hours?|hrs?|h)", 60], ["(?:for\\s+)?(\\d+)\\s*min(?:s|utes)?", 1]],
+    all: "(?:everyone|everybody|family|all\\s+of\\s+us)", glue: ["on", "at", "for", "from", "to", "in", "every", "and", "with", "-", "–", ",", "·"],
+    bday: /birthday/i,
+  },
+  hu: {
+    wd: [["hétfőn", "hétfő"], ["kedden", "kedd"], ["szerdán", "szerda"], ["csütörtökön", "csütörtök"], ["pénteken", "péntek"], ["szombaton", "szombat"], ["vasárnap"]],
+    rel: [["holnapután", 2], ["holnap", 1], ["ma", 0]],
+    mon: ["jan(?:uár)?", "feb(?:ruár)?", "márc(?:ius)?", "ápr(?:ilis)?", "máj(?:us)?", "jún(?:ius)?", "júl(?:ius)?", "aug(?:usztus)?", "szept(?:ember)?", "okt(?:óber)?", "nov(?:ember)?", "dec(?:ember)?"],
+    next: "jövő\\s+", on: "",
+    rec: [["(?:kéthetente|kéthetenként|2\\s+hetente|minden\\s+második\\s+héten)", "weekly", 2], ["(?:naponta|minden\\s+nap(?:on)?)", "daily", 1],
+      ["(?:hetente|minden\\s+héten)", "weekly", 1], ["(?:havonta|minden\\s+hónapban)", "monthly", 1], ["(?:évente|minden\\s+évben)", "yearly", 1]],
+    recN: "(\\d{1,2})\\s+(naponta|hetente|havonta|évente)", units: { n: "daily", h: "weekly", e: "yearly" },
+    every: "minden\\s+", and: "(?:\\s*(?:,|és|&|\\+)\\s*)",
+    time: ["(\\d{1,2})(?::(\\d{2}))?\\s*(?:órakor|óra|-kor|kor)", "(\\d{1,2}):(\\d{2})(?:-kor|-tól|-től)?"],
+    range: "(\\d{1,2})(?::(\\d{2}))?\\s*(?:-|–)\\s*(\\d{1,2})(?::(\\d{2}))?\\s*(?:óra|óráig|-ig)",
+    range2: "(\\d{1,2}):(\\d{2})\\s*(?:-|–)\\s*(\\d{1,2}):(\\d{2})",
+    dur: [["(\\d+(?:[.,]\\d)?)\\s*(?:órán\\s+át|órás|óra\\s+hosszat)", 60], ["(\\d+)\\s*perc(?:ig|es|en\\s+át)?", 1]],
+    all: "(?:mindenki|család|mindannyian)", glue: ["a", "az", "-", "–", ",", "·", "és"],
+    bday: /születésnap/i,
+  },
+};
+
+function fkQuick(text, lang, users, uname, now = new Date()) {
+  const L = QA[lang] || QA.de;
+  const today = sod(now);
+  let w = " " + String(text || "").replace(/\s+/g, " ") + " ";
+  const res = { users: [], all_day: false, date: null, date2: null, time: null, end: null, dur: null, rec: null, location: "" };
+  const take = (re, fn) => {
+    const rx = new RegExp(re, "iu");
+    const m = w.match(rx);
+    if (!m) return false;
+    if (fn(m) === false) return false;
+    w = w.slice(0, m.index) + " " + w.slice(m.index + m[0].length);
+    return true;
+  };
+  const wdRe = (i) => L.wd[i].join("|");
+  const allWd = L.wd.map((_, i) => `(?:${wdRe(i)})`).join("|");
+  const wdIdx = (str) => L.wd.findIndex((names) => new RegExp(`^(?:${names.join("|")})\\.?$`, "iu").test(str.trim()));
+  const nextWd = (i, force) => { let diff = (i - ((today.getDay() + 6) % 7) + 7) % 7; if (force && diff === 0) diff = 7; return addDays(today, diff); };
+  const fixYear = (d, explicit) => (!explicit && d < addDays(today, -1) ? new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()) : d);
+  // Ort: „@ Sporthalle“
+  take("\\s@\\s*([^@]+?)\\s*$", (m) => { res.location = m[1].trim(); });
+  // Wiederholung
+  for (const [re, freq, n] of L.rec) if (take(QB + re + QE, () => { res.rec = { freq, interval: n }; })) break;
+  if (!res.rec) take(QB + L.recN + QE, (m) => {
+    const u = Object.entries(L.units).find(([k]) => m[2].toLowerCase().startsWith(k));
+    res.rec = { freq: u ? u[1] : "weekly", interval: Math.max(1, Math.min(99, +m[1])) };
+  });
+  // „jeden Dienstag und Donnerstag“ / „montags“ / „every Monday“ / „minden hétfőn“
+  const byRe = `${QB}${L.every}((?:${allWd})\\.?(?:${L.and}(?:${allWd})\\.?)*)${QE}`;
+  const plural = lang === "hu" ? null : `${QB}((?:${L.wd.map((n) => n[0]).join("|")})(?:${L.and}(?:${L.wd.map((n) => n[0]).join("|")}))*)${QE}`;
+  const byday = (str) => str.split(new RegExp(L.and, "iu")).map(wdIdx).filter((i) => i >= 0);
+  if (!take(byRe, (m) => { const b = byday(m[1]); if (!b.length) return false; res.rec = { freq: "weekly", interval: res.rec?.interval || 1, byday: b }; })) {
+    if (plural) take(plural, (m) => { const b = byday(m[1]); if (!b.length) return false; res.rec = { freq: "weekly", interval: res.rec?.interval || 1, byday: b }; });
+  }
+  // Datum: Spanne „3.–5.12.“, dann einzelnes Datum
+  const ymdOk = (y, mo, d) => { const x = new Date(y, mo - 1, d); return x.getMonth() === mo - 1 && x.getDate() === d ? x : null; };
+  // „24.12.–2.1.“ (über Monats-/Jahresgrenze)
+  if (lang !== "hu") take(QB + "(\\d{1,2})\\.(\\d{1,2})\\.\\s*(?:-|–|bis)\\s*(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})?" + "(?![\\p{N}])", (m) => {
+    const y2 = m[5] ? (+m[5] < 100 ? 2000 + +m[5] : +m[5]) : null;
+    let a = ymdOk(y2 && +m[2] > +m[4] ? y2 - 1 : (y2 || today.getFullYear()), +m[2], +m[1]);
+    if (!a) return false;
+    a = fixYear(a, !!y2);
+    let b = ymdOk(a.getFullYear(), +m[4], +m[3]);
+    if (b && b < a) b = ymdOk(a.getFullYear() + 1, +m[4], +m[3]);
+    if (!b) return false;
+    res.date = a; res.date2 = b;
+  });
+  if (!res.date && lang !== "hu") take(QB + "(\\d{1,2})\\.?\\s*(?:-|–|bis)\\s*(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})?" + "(?![\\p{N}])", (m) => {
+    const y = m[4] ? (+m[4] < 100 ? 2000 + +m[4] : +m[4]) : today.getFullYear();
+    const a = ymdOk(y, +m[3], +m[1]), b = ymdOk(y, +m[3], +m[2]); if (!a || !b || b < a) return false;
+    res.date = fixYear(a, !!m[4]); res.date2 = addDays(res.date, Math.round((b - a) / 864e5));
+  });
+  if (!res.date) {
+    const monRe = L.mon.map((x) => `(?:${x})`).join("|");
+    const pats = lang === "hu"
+      ? [["(\\d{4})\\.\\s?(\\d{1,2})\\.\\s?(\\d{1,2})\\.?", (m) => ymdOk(+m[1], +m[2], +m[3]), true],
+        ["(\\d{1,2})\\.\\s?(\\d{1,2})\\.", (m) => ymdOk(today.getFullYear(), +m[1], +m[2]), false],
+        [`(${monRe})\\.?\\s*(\\d{1,2})\\.?(?:-?(?:[áé]n|jén|i))?`, (m) => ymdOk(today.getFullYear(), L.mon.findIndex((x) => new RegExp(`^(?:${x})$`, "iu").test(m[1])) + 1, +m[2]), false]]
+      : [["(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})?", (m) => ymdOk(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(), +m[2], +m[1]), null],
+        [`(\\d{1,2})(?:\\.|st|nd|rd|th)?\\s+(${monRe})\\.?`, (m) => ymdOk(today.getFullYear(), L.mon.findIndex((x) => new RegExp(`^(?:${x})$`, "iu").test(m[2])) + 1, +m[1]), false],
+        [`(${monRe})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?`, (m) => ymdOk(today.getFullYear(), L.mon.findIndex((x) => new RegExp(`^(?:${x})$`, "iu").test(m[1])) + 1, +m[2]), false],
+        ...(lang === "en" ? [["(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?", (m) => ymdOk(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(), +m[1], +m[2]), null]] : [])];
+    for (const [re, fn, explicit] of pats) {
+      if (take(QB + (lang === "de" || lang === "hu" ? L.on : "(?:on\\s+)?") + re + "(?![\\p{L}\\p{N}])", (m) => { const d = fn(m); if (!d) return false; res.date = fixYear(d, explicit === null ? !!m[3] : explicit); })) break;
+    }
+  }
+  if (!res.date) for (const [word, off] of L.rel) if (take(QB + word + QE, () => { res.date = addDays(today, off); })) break;
+  if (!res.date) take(`${QB}(${L.next})?${L.on}(${allWd})\\.?${QE}`, (m) => { const i = wdIdx(m[2]); if (i < 0) return false; res.date = nextWd(i, !!m[1]); });
+  // Uhrzeit (Spanne zuerst)
+  const toMin = (h, m, ap) => { let H = +h; if (ap) { ap = ap.toLowerCase(); if (ap === "pm" && H < 12) H += 12; if (ap === "am" && H === 12) H = 0; } return H <= 24 && +(m || 0) < 60 ? H * 60 + +(m || 0) : null; };
+  const okRange = (a, b) => a !== null && b !== null && b > a;
+  if (lang === "en") {
+    take(QB + L.range + QE, (m) => { const ap2 = m[6], ap1 = m[3] || ap2; const a = toMin(m[1], m[2], ap1), b = toMin(m[4], m[5], ap2); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
+  } else {
+    take(QB + L.range + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], m[4]); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
+  }
+  if (res.time === null) take(QB + L.range2 + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], m[4]); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
+  if (res.time === null) for (const re of L.time) if (take(QB + re + QE, (m) => { const t = toMin(m[1], m[2], lang === "en" ? m[3] : null); if (t === null || t >= 1440) return false; res.time = t; })) break;
+  for (const [re, f] of L.dur) if (take(QB + re + QE, (m) => { const v = parseFloat(m[1].replace(",", ".")) * f; if (!(v > 0 && v <= 24 * 60)) return false; res.dur = Math.round(v); })) break;
+  // Personen
+  if (take(QB + L.all + QE, () => { res.users = users.filter((u) => !u.household && !u.celebration).map((u) => u.id); })) {}
+  const words = () => w.split(/[\s,;:!?()]+/).filter(Boolean);
+  for (const u of users) {
+    const name = String(uname(u) || "").trim();
+    if (!name || res.users.includes(u.id)) continue;
+    const fold = (x) => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    const first = fold(name.split(/\s+/)[0]);
+    // auch mit Endung: „Lenas“, „Maxnak“, „Lenának“
+    const word = words().find((x) => { const lx = fold(x); return lx === first || (first.length >= 3 && lx.startsWith(first) && lx.length - first.length <= 4); });
+    if (word) {
+      res.users.push(u.id);
+      w = w.replace(new RegExp(`${QB}(?:für\\s+|for\\s+|bei\\s+)?${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${QE}`, "iu"), " ");
+    }
+  }
+  // Titel = Rest, Füllwörter am Rand weg
+  let t = w.replace(/\s+/g, " ").trim();
+  const glue = new RegExp(`^(?:(?:${L.glue.map((g) => g.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?:\\s+|$))+|(?:\\s+(?:${L.glue.map((g) => g.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")}))+$`, "iu");
+  for (let i = 0; i < 3; i++) t = t.replace(glue, "").trim();
+  t = t.replace(/^[,;·\-–\s]+|[,;·\-–\s]+$/g, "");
+  res.title = t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+  // Termin zusammensetzen
+  if (res.rec && res.rec.byday && !res.date) res.date = nextWd(res.rec.byday[0], false);
+  const birthday = L.bday.test(res.title) || res.users.includes("fe");
+  if (birthday && !res.rec) res.rec = { freq: "yearly", interval: 1 };
+  const out = { title: res.title, users: res.users, location: res.location, rec: res.rec, found: { date: !!res.date, time: res.time !== null } };
+  const day = res.date || null;
+  if (res.time === null && (day || birthday)) {
+    out.all_day = true; out.sd = day ? ymd(day) : null; out.ed = day ? ymd(res.date2 || day) : null;
+  } else {
+    out.all_day = false;
+    if (res.time !== null) {
+      const base = day || today;
+      const s = new Date(base); s.setHours(0, res.time, 0, 0);
+      const e = res.end !== null ? new Date(new Date(base).setHours(0, res.end, 0, 0)) : new Date(s.getTime() + (res.dur || 60) * 60000);
+      out.sd = ymd(s); out.st = hm(s); out.ed = ymd(e); out.et = hm(e);
+    } else {
+      out.sd = null; out.dur = res.dur;
+    }
+  }
+  return out;
+}
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const isoWeek = (d) => {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -679,6 +867,22 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .btn.pri:disabled { opacity:.4; cursor:default; }
 .btn.del { color:var(--fk-red); }
 .hint { font-size:14px; color:var(--secondary-text-color,#666); margin:0 0 14px; }
+.qa { margin:-2px 0 14px; }
+.qa-row { display:flex; gap:8px; }
+.qa-row .inp { flex:1; font-size:16px; }
+.qa-go { padding:0 14px; min-width:46px; }
+.qa-go svg { width:22px; height:22px; fill:currentColor; }
+.qa-prev { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; min-height:26px; font-size:13px; }
+.qa-prev .qt { font-size:14px; margin-right:4px; }
+.qa-prev .qc { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:12px; background:var(--fk-bg2, var(--secondary-background-color,#f1f1f1)); }
+.qa-prev .qc svg { width:14px; height:14px; fill:currentColor; opacity:.75; }
+.qa-prev .qc i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.qa-prev .qc.warn { color:var(--warning-color,#b26a00); }
+.qa-prev .qc.soft { opacity:.75; }
+.qa-ex { color:var(--secondary-text-color,#777); line-height:1.5; }
+.qa-or { display:flex; align-items:center; gap:10px; color:var(--secondary-text-color,#777); font-size:13px; margin:4px 0 10px; }
+.qa-or::before, .qa-or::after { content:""; flex:1; height:1px; background:var(--divider-color,#e0e0e0); }
+.detail .r.sub { color:var(--secondary-text-color,#666); }
 .who { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:10px; }
 .who button { border:2px solid transparent; border-radius:16px; padding:16px 12px; display:flex; flex-direction:column; align-items:center; gap:8px; font-size:15px; font-weight:500;
   background:var(--fk-bg2, var(--secondary-background-color,#f4f4f4)); position:relative; }
@@ -926,6 +1130,7 @@ const ICON = {
   send: "M2,21L23,12L2,3V10L17,12L2,14V21Z",
   pdf: "M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M10.92,12.31C10.68,11.54 10.15,9.08 11.55,9.04C12.95,9 12.03,12.16 12.03,12.16C12.42,13.65 14.05,14.72 14.05,14.72C14.55,14.57 17.4,14.24 17,15.72C16.57,17.2 13.5,15.81 13.5,15.81C11.55,15.95 10.09,16.47 10.09,16.47C8.96,18.58 7.64,19.5 7.1,18.61C6.43,17.5 9.23,16.07 9.23,16.07C10.68,13.72 10.9,12.35 10.92,12.31Z",
   open: "M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z",
+  link: "M3.9,12C3.9,10.29 5.29,8.9 7,8.9H11V7H7A5,5 0 0,0 2,12A5,5 0 0,0 7,17H11V15.1H7C5.29,15.1 3.9,13.71 3.9,12M8,13H16V11H8V13M17,7H13V8.9H17C18.71,8.9 20.1,10.29 20.1,12C20.1,13.71 18.71,15.1 17,15.1H13V17H17A5,5 0 0,0 22,12A5,5 0 0,0 17,7Z",
   edit: "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z",
 };
 const svg = (p) => `<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
@@ -1738,7 +1943,7 @@ class FamilienkalenderCard extends HTMLElement {
     const cols = this._colors(it.ev);
     const bg = this._gradient(cols);
     const fg = cols.length === 1 ? textOn(cols[0]) : "#fff";
-    return `<div class="bar ${it.cl ? "cl" : ""} ${it.cr ? "cr" : ""}" data-a="open" data-k="${esc(it.ev.key)}" title="${esc(it.ev.title)}${this._perm.write ? " – " + esc(T.dragDayHint) : ""}"
+    return `<div class="bar ${it.cl ? "cl" : ""} ${it.cr ? "cr" : ""}" data-a="open" data-k="${esc(it.ev.key)}" title="${esc(it.ev.title)}${it.ev.sub ? " – " + esc(T.subTip(it.ev.sub_name)) : this._perm.write ? " – " + esc(T.dragDayHint) : ""}"
       style="grid-column:${it.a + 1 + colOffset} / span ${it.b - it.a + 1};grid-row:${it.lane + 1};background:${bg};color:${fg};${cols.length > 1 ? "text-shadow:0 1px 2px rgba(0,0,0,.45);" : ""}">${this._title(it.ev)}</div>`;
   }
 
@@ -2006,7 +2211,7 @@ class FamilienkalenderCard extends HTMLElement {
       <div class="when">${when}</div>
       <div class="what"><div class="n">${title}</div>
         <div class="m">${tags}${ev.location ? `<span>· ${this._hl(ev.location, W)}</span>` : ""}${rec}</div></div>
-      ${trash && this._perm.delete ? `<button class="ag-del" data-a="ov-del" data-k="${esc(ev.key)}" title="${esc(T.del)}" aria-label="${esc(T.del)}">${svg(ICON.trash)}</button>` : ""}
+      ${trash && this._perm.delete && !ev.sub ? `<button class="ag-del" data-a="ov-del" data-k="${esc(ev.key)}" title="${esc(T.del)}" aria-label="${esc(T.del)}">${svg(ICON.trash)}</button>` : ""}
     </div>`;
   }
 
@@ -2067,10 +2272,11 @@ class FamilienkalenderCard extends HTMLElement {
         const c = this._colors(it.ev);
         const main = c[0];
         const short = height < 40;
-        return `<div class="tev" data-a="open" data-drag="${this._perm.write ? 1 : 0}" data-k="${esc(it.ev.key)}" title="${this._perm.write ? esc(T.dragHint) : ""}" style="top:${top}px;height:${height}px;left:calc(${(it.col / it.n) * 100}% + 2px);width:calc(${100 / it.n}% - 4px);background:${this._bg ? mixOn(main, 0.2, this._bg) : rgba(main, 0.2)};color:var(--primary-text-color)">
+        const mv = this._perm.write && !it.ev.sub;
+        return `<div class="tev" data-a="open" data-drag="${mv ? 1 : 0}" data-k="${esc(it.ev.key)}" title="${mv ? esc(T.dragHint) : (it.ev.sub ? esc(T.subTip(it.ev.sub_name)) : "")}" style="top:${top}px;height:${height}px;left:calc(${(it.col / it.n) * 100}% + 2px);width:calc(${100 / it.n}% - 4px);background:${this._bg ? mixOn(main, 0.2, this._bg) : rgba(main, 0.2)};color:var(--primary-text-color)">
           <div class="stripe" style="background:${this._gradient(c, "180deg")}"></div>
           ${short ? `<span class="n">${this._title(it.ev)}</span> <span class="t">${hm(it.ev._s)}</span>` : `<div class="n">${this._title(it.ev)}</div><div class="t">${hm(it.ev._s)} – ${hm(it.ev._e)}</div>${it.ev.location ? `<div class="t">${esc(it.ev.location)}</div>` : ""}`}
-          ${this._perm.write && !it.ev.all_day ? '<div class="rs" data-rs="1"></div>' : ""}
+          ${mv && !it.ev.all_day ? '<div class="rs" data-rs="1"></div>' : ""}
         </div>`;
       }).join("");
       const nowH = (Date.now() - ds) / 3600000;
@@ -2161,8 +2367,13 @@ class FamilienkalenderCard extends HTMLElement {
       title = T.whoTitle;
       const persons = this._persons();
       const allOn = persons.length > 1 && persons.every((u) => d.users.includes(u.id));
-      body = `<p class="hint">${T.whoHint}</p><div class="who">
-        ${this._users.map((u) => `<button class="${d.users.includes(u.id) ? "on" : ""}" style="color:${u.color}" data-a="pick" data-id="${esc(u.id)}">
+      const fine = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+      const qaUsers = d.qa && d.qa.trim() ? fkQuick(d.qa, LANG, this._users, (u) => this._uname(u)).users : [];
+      body = `<div class="qa"><div class="qa-row"><input class="inp" id="qa" value="${esc(d.qa || "")}" placeholder="${esc(T.qaPh)}" autocomplete="off" enterkeyhint="go" ${fine ? "data-autofocus" : ""} aria-label="${esc(T.qaLabel)}">
+        <button class="btn pri qa-go" data-a="qa-go" ${d.qa && d.qa.trim() ? "" : "disabled"} title="${esc(T.qaGo)}" aria-label="${esc(T.qaGo)}">${svg(ICON.next)}</button></div>
+        <div class="qa-prev" id="qa-prev">${this._qaPreview(d.qa)}</div></div>
+        <div class="qa-or"><span>${T.qaOr}</span></div><div class="who">
+        ${this._users.map((u) => `<button class="${d.users.includes(u.id) || qaUsers.includes(u.id) ? "on" : ""}" style="color:${u.color}" data-a="pick" data-id="${esc(u.id)}">
           <span class="ck" style="background:${u.color}">${svg(ICON.check)}</span>
           <span class="av" style="background:${u.color};color:${textOn(u.color)}">${this._avatar(u, 26)}</span>
           <span style="color:var(--primary-text-color)">${esc(this._uname(u))}</span></button>`).join("")}
@@ -2170,7 +2381,7 @@ class FamilienkalenderCard extends HTMLElement {
           <span class="ck" style="background:var(--primary-color)">${svg(ICON.check)}</span>
           <span class="av" style="color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)">${svg(ICON.people).replace("<svg", '<svg style="width:26px;height:26px;fill:#fff"')}</span><span>${T.everyone}</span></button>` : ""}
       </div>`;
-      foot = `<span class="sp"></span><button class="btn" data-a="close">${T.cancel}</button><button class="btn pri" data-a="who-next" ${d.users.length ? "" : "disabled"}>${T.cont}</button>`;
+      foot = `<span class="sp"></span><button class="btn" data-a="close">${T.cancel}</button><button class="btn pri" data-a="who-next" ${d.users.length || (d.qa && d.qa.trim()) ? "" : "disabled"}>${T.cont}</button>`;
     } else if (d.mode === "form") {
       const x = d.draft;
       title = d.uid ? T.editEvent : T.newEvent;
@@ -2220,8 +2431,11 @@ class FamilienkalenderCard extends HTMLElement {
         ${ev.reminders && ev.reminders.length ? `<div class="r">${svg(ICON.bell)}<div>${ev.reminders.map((m) => (ev.all_day && m === 0) ? T.remListDay : (T.remList[REMINDER_MIN.indexOf(m)] || `${m} min`)).join(", ")}</div></div>` : ""}
         ${ev.location ? `<div class="r">${svg(ICON.place)}<div>${esc(ev.location)}</div></div>` : ""}
         ${ev.description ? `<div class="r">${svg(ICON.note)}<div style="white-space:pre-wrap">${esc(ev.description)}</div></div>` : ""}
+        ${ev.sub ? `<div class="r sub">${svg(ICON.link)}<div>${T.subFrom(esc(ev.sub_name || ""))}<br><span class="hint">${T.subRo}</span></div></div>` : ""}
       </div>`;
-      foot = `${this._perm.delete ? `<button class="btn del" data-a="del">${T.del}</button>` : ""}<span class="sp"></span>${this._perm.write ? `<button class="btn" data-a="dup">${T.duplicate}</button><button class="btn pri" data-a="edit">${T.edit}</button>` : `<button class="btn" data-a="close">${T.close}</button>`}`;
+      foot = ev.sub
+        ? `<span class="sp"></span>${this._perm.write ? `<button class="btn" data-a="dup">${T.duplicate}</button>` : ""}<button class="btn pri" data-a="close">${T.close}</button>`
+        : `${this._perm.delete ? `<button class="btn del" data-a="del">${T.del}</button>` : ""}<span class="sp"></span>${this._perm.write ? `<button class="btn" data-a="dup">${T.duplicate}</button><button class="btn pri" data-a="edit">${T.edit}</button>` : `<button class="btn" data-a="close">${T.close}</button>`}`;
     } else if (d.mode === "scope") {
       // Wiederkehrender Termin: nur diesen oder die ganze Serie?
       title = d.drag ? T.moveQ : T.editQ;
@@ -2267,14 +2481,15 @@ class FamilienkalenderCard extends HTMLElement {
   async _ttLoad() {
     if (!this._ttOn()) return;
     try {
-      this._tt = await this._hass.callWS({ type: "familienkalender/tt_get" });
+      const tt = await this._hass.callWS({ type: "familienkalender/tt_get" });
+      this._tt = tt && Array.isArray(tt.plans) ? tt : { subjects: [], changes: [], ...(tt || {}), plans: [] };
       if (this._ttKidCfg) {
         const want = String(this._ttKidCfg).toLowerCase();
         const u = this._users.find((x) => x.id === this._ttKidCfg || String(x.name || "").toLowerCase() === want);
         if (u) this._ttKid = u.id;
         this._ttKidCfg = null;
       }
-    } catch (err) { this._tt = this._tt || { plans: [], subjects: [], changes: [] }; }
+    } catch (err) { this._tt = this._tt || { plans: [], subjects: [], changes: [] } }
     this._render();
   }
 
@@ -2421,7 +2636,7 @@ class FamilienkalenderCard extends HTMLElement {
     this._prevView = this._view === "school" ? this._prevView : this._view;
     this._view = "school"; this._menu = false; this._jump = null; this._search = null; this._ttEdit = false;
     this._date = this._ttStartDate(); this._ttDay = undefined;
-    if (!this._tt) this._ttLoad();
+    this._ttLoad(); // immer frisch laden – vorhandene Daten bleiben bis dahin sichtbar
     return this._load();
   }
 
@@ -2811,6 +3026,57 @@ class FamilienkalenderCard extends HTMLElement {
     d.sending = false; this._render();
   }
 
+  /* ----- Schnell-Eingabe ----- */
+  _qaPreview(text) {
+    if (!text || !text.trim()) return `<span class="qa-ex">${T.qaEx}</span>`;
+    const r = fkQuick(text, LANG, this._users, (u) => this._uname(u));
+    const d = this._dlg || {};
+    const ids = [...new Set([...(r.users || []), ...(d.users || [])])];
+    const chip = (ic, txt, cls = "") => `<span class="qc ${cls}">${ic ? svg(ic) : ""}${txt}</span>`;
+    const out = [r.title ? `<b class="qt">${esc(r.title)}</b>` : chip(null, T.qaNoTitle, "warn")];
+    const us = this._users.filter((u) => ids.includes(u.id));
+    out.push(us.length ? us.map((u) => `<span class="qc"><i style="background:${u.color}"></i>${esc(this._uname(u))}</span>`).join("") : chip(ICON.people, T.qaNoWho, "warn"));
+    const base = d.draft || this._newDraft();
+    const sd = r.sd || base.sd, day = parseYmd(sd);
+    const dtxt = T.shortDate(T.wd[(day.getDay() + 6) % 7], day.getDate(), T.monthsShort[day.getMonth()]);
+    if (r.all_day) {
+      const last = r.ed && r.ed !== sd ? parseYmd(r.ed) : null;
+      out.push(chip(ICON.clock, `${dtxt}${last ? " – " + T.shortDate(T.wd[(last.getDay() + 6) % 7], last.getDate(), T.monthsShort[last.getMonth()]) : ""} · ${T.alldayDetail}`));
+    } else {
+      const st = r.st || base.st, et = r.et || (r.dur ? hm(new Date(new Date(`${sd}T${st}`).getTime() + r.dur * 60000)) : base.et);
+      out.push(chip(ICON.clock, `${dtxt}, ${st}–${et}${T.uhr}`, r.sd ? "" : "soft"));
+    }
+    if (r.rec) out.push(chip(ICON.repeat, esc(recLabel({ ...r.rec, until: null }))));
+    if (r.location) out.push(chip(ICON.place, esc(r.location)));
+    return out.join("");
+  }
+
+  _qaApply() {
+    const d = this._dlg;
+    if (!d || d.mode !== "who") return;
+    const inp = this._portalRoot && this._portalRoot.getElementById("qa");
+    const text = ((inp ? inp.value : d.qa) || "").trim();
+    if (!text) return;
+    const r = fkQuick(text, LANG, this._users, (u) => this._uname(u));
+    const x = d.draft;
+    x.title = r.title || x.title;
+    x.users = [...new Set([...(r.users || []), ...d.users])];
+    if (r.location) x.location = r.location;
+    if (r.all_day) {
+      x.all_day = true;
+      if (r.sd) { x.sd = r.sd; x.ed = r.ed || r.sd; } else x.ed = x.sd;
+    } else if (r.sd) {
+      Object.assign(x, { all_day: false, sd: r.sd, st: r.st, ed: r.ed, et: r.et });
+    } else if (r.dur) {
+      const e = new Date(new Date(`${x.sd}T${x.st}`).getTime() + r.dur * 60000);
+      x.ed = ymd(e); x.et = hm(e);
+    }
+    if (r.rec) { x.freq = r.rec.freq; x.until = ""; Object.assign(x, this._recDraft({ ...r.rec, until: null }, x.sd)); }
+    if (x.users.includes(FE_ID) && !x.rmode) Object.assign(x, { all_day: true, rmode: "yearly", freq: "yearly", ed: x.sd });
+    this._dlg = { mode: "form", draft: x, quick: true }; this._focusNext = true;
+    return this._render();
+  }
+
   _newDraft(day, hour) {
     const r = day === undefined ? this._rangeDays() : null;
     if (r) {
@@ -2842,7 +3108,9 @@ class FamilienkalenderCard extends HTMLElement {
 
   _recDraft(rec, sd) {
     const mode = recMode(rec, sd);
-    return { rmode: mode, interval: rec && rec.interval > 1 ? rec.interval : 2, unit: rec ? rec.freq : "weekly",
+    // Benutzerdefiniert: echtes Intervall übernehmen (auch 1, z. B. „jede Woche Di und Do“); sonst 2 als Vorschlag
+    const n = rec ? Number(rec.interval) || 1 : 2;
+    return { rmode: mode, interval: mode === "custom" ? n : (n > 1 ? n : 2), unit: rec ? rec.freq : "weekly",
       byday: rec && rec.byday && rec.byday.length ? [...rec.byday] : [] };
   }
 
@@ -3071,7 +3339,7 @@ class FamilienkalenderCard extends HTMLElement {
   _dragDown(e, el) {
     if (e.button !== undefined && e.button !== 0) return;
     const ev = this._events.find((x) => x.key === el.dataset.k);
-    if (!ev || ev.all_day) return;
+    if (!ev || ev.all_day || ev.sub) return;
     const col = el.closest(".tg-col");
     const rect = col.getBoundingClientRect();
     const H = this._hourPx();
@@ -3153,6 +3421,7 @@ class FamilienkalenderCard extends HTMLElement {
   _ddDown(e, el) {
     if (e.button !== undefined && e.button !== 0) return;
     const ev = this._events.find((x) => x.key === el.dataset.k);
+    if (ev && ev.sub) return; // Abo: nur lesen
     const from = ev && this._ddDayAt(e.clientX, e.clientY);
     if (!from) return;
     const touch = e.pointerType === "touch";
@@ -3355,8 +3624,8 @@ class FamilienkalenderCard extends HTMLElement {
 
   _toast(msg, action = null) {
     this._toastMsg = msg; this._toastAct = action; this._render();
-    clearTimeout(this._tt);
-    this._tt = setTimeout(() => { this._toastMsg = null; this._toastAct = null; this._render(); }, action ? 7000 : 2600);
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => { this._toastMsg = null; this._toastAct = null; this._render(); }, action ? 7000 : 2600);
   }
 
   _saveFilter() {
@@ -3393,6 +3662,20 @@ class FamilienkalenderCard extends HTMLElement {
     const root = this._portalRoot;
     if (!root) return;
     root.querySelectorAll("[data-a]").forEach((el) => el.addEventListener("click", (e) => this._click(e, el)));
+    const qa = root.getElementById("qa");
+    if (qa) {
+      qa.addEventListener("input", () => {
+        const d = this._dlg; if (!d) return;
+        d.qa = qa.value;
+        const pv = root.getElementById("qa-prev"); if (pv) pv.innerHTML = this._qaPreview(d.qa);
+        const go = root.querySelector(".qa-go"); if (go) go.disabled = !d.qa.trim();
+        const nx = root.querySelector('[data-a="who-next"]'); if (nx) nx.disabled = !d.qa.trim() && !d.users.length;
+        // erkannte Personen in den Kacheln mit markieren
+        const found = d.qa.trim() ? fkQuick(d.qa, LANG, this._users, (u) => this._uname(u)).users : [];
+        root.querySelectorAll('.who [data-a="pick"]').forEach((b) => b.classList.toggle("on", d.users.includes(b.dataset.id) || found.includes(b.dataset.id)));
+      });
+      qa.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); this._qaApply(); } });
+    }
     const freq = root.getElementById("f-freq");
     if (freq) freq.addEventListener("change", () => {
       const x = this._dlg && this._dlg.draft, prev = x ? x.freq : "", prevMode = x ? x.rmode : "";
@@ -3485,7 +3768,9 @@ class FamilienkalenderCard extends HTMLElement {
       }
       case "pick": { const id = el.dataset.id; d.users = d.users.includes(id) ? d.users.filter((x) => x !== id) : [...d.users, id]; return this._render(); }
       case "pick-all": { const ps = this._persons(); d.users = ps.every((u) => d.users.includes(u.id)) ? d.users.filter((id) => !ps.some((u) => u.id === id)) : [...new Set([...d.users, ...ps.map((u) => u.id)])]; return this._render(); }
+      case "qa-go": return this._qaApply();
       case "who-next": {
+        if (d.qa && d.qa.trim()) return this._qaApply();
         d.draft.users = [...d.users];
         // Geburts-/Festtag: ganztägig und jährlich vorschlagen
         if (d.users.includes(FE_ID) && !d.draft.rmode) { Object.assign(d.draft, { all_day: true, rmode: "yearly", freq: "yearly", ed: d.draft.sd }); }
@@ -3522,7 +3807,7 @@ class FamilienkalenderCard extends HTMLElement {
         Object.assign(dr, this._recDraft(d.ev.recurrence, dr.sd));
         this._dlg = { mode: "form", draft: dr }; this._focusNext = true; return this._render();
       }
-      case "toast-act": { const act = this._toastAct; this._toastMsg = null; this._toastAct = null; clearTimeout(this._tt); this._render(); if (act) act.fn(); return; }
+      case "toast-act": { const act = this._toastAct; this._toastMsg = null; this._toastAct = null; clearTimeout(this._toastT); this._render(); if (act) act.fn(); return; }
       case "del": this._dlg = { mode: "del", ev: d.ev }; return this._render();
       case "ov-del": {
         e.stopPropagation(); // nicht zusätzlich den Termin öffnen

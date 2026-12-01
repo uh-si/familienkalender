@@ -1,6 +1,8 @@
 """Einrichtung und Einstellungen des Familienkalenders."""
 from __future__ import annotations
 
+import secrets
+from datetime import datetime
 from typing import Any
 
 import voluptuous as vol
@@ -8,6 +10,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers import selector as sel
+from homeassistant.util import dt as dt_util
 
 from .const import (
     DEFAULT_COLORS,
@@ -15,6 +18,8 @@ from .const import (
     LANGUAGES,
     MAX_USERS,
     OPT_ALLDAY_TIME,
+    OPT_ASSIST,
+    OPT_SUBS,
     OPT_BACKUP,
     OPT_BACKUP_KEEP,
     OPT_KIOSK,
@@ -45,6 +50,8 @@ from .const import (
 )
 from .announce import Announcer
 from .data import normalize_users
+from .subs import HOURS, SubError, async_fetch, expand_feed, normalize_subs, normalize_url
+from .ics import IcsError
 from .holidays_de import STATES
 from .i18n import CALENDAR_NAME
 
@@ -126,6 +133,7 @@ class FamilienkalenderConfigFlow(ConfigFlow, domain=DOMAIN):
 class FamilienkalenderOptionsFlow(OptionsFlow):
     def __init__(self) -> None:
         self._slot: str | None = None
+        self._abo: str | None = None
 
     @property
     def _o(self) -> dict[str, Any]:
@@ -133,8 +141,8 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init",
-                                    menu_options=["personen", "berechtigungen", "ansicht", "stundenplan", "wandtablet", "feiertage", "erinnerungen",
-                                                  "sprachansage", "sicherung"])
+                                    menu_options=["personen", "berechtigungen", "ansicht", "stundenplan", "abos", "wandtablet", "feiertage",
+                                                  "erinnerungen", "sprachansage", "sicherung"])
 
     # ----------------------------------------------------- Personen
     async def async_step_personen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -235,7 +243,7 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
     async def async_step_sprachansage(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._o
         if user_input is not None:
-            new = {**o, OPT_TTS_ENGINE: user_input.get(OPT_TTS_ENGINE) or None,
+            new = {**o, OPT_TTS_ENGINE: user_input.get(OPT_TTS_ENGINE) or None, OPT_ASSIST: bool(user_input.get(OPT_ASSIST, True)),
                    OPT_QUIET_START: str(user_input.get(OPT_QUIET_START) or "21:00")[:5],
                    OPT_QUIET_END: str(user_input.get(OPT_QUIET_END) or "07:00")[:5]}
             if user_input.get("test"):
@@ -252,7 +260,99 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         schema[vol.Required(OPT_QUIET_START, default=(o.get(OPT_QUIET_START, "21:00") + ":00")[:8])] = sel.TimeSelector()
         schema[vol.Required(OPT_QUIET_END, default=(o.get(OPT_QUIET_END, "07:00") + ":00")[:8])] = sel.TimeSelector()
         schema[vol.Optional("test", default=False)] = sel.BooleanSelector()
+        schema[vol.Required(OPT_ASSIST, default=bool(o.get(OPT_ASSIST, True)))] = sel.BooleanSelector()
         return self.async_show_form(step_id="sprachansage", data_schema=vol.Schema(schema))
+
+    # ----------------------------------------------------- Kalender abonnieren
+    def _user_options(self) -> list:
+        lang = (self.hass.config.language or "de")[:2]
+        users = normalize_users(self._o.get(OPT_USERS))
+        names = {u["id"]: u["name"] for u in users}
+        special = {"hh": {"de": "🏠 Haushalt", "en": "🏠 Household", "hu": "🏠 Háztartás"},
+                   "fe": {"de": "🎂 Geburts- & Festtage", "en": "🎂 Birthdays & occasions", "hu": "🎂 Születésnapok és ünnepek"}}
+        return [sel.SelectOptionDict(value=u["id"], label=names[u["id"]] or special.get(u["id"], {}).get(lang, special.get(u["id"], {}).get("de", u["id"])))
+                for u in users if u["active"]]
+
+    def _status_text(self) -> str:
+        lang = (self.hass.config.language or "de")[:2]
+        rt = getattr(self.config_entry, "runtime_data", None)
+        subs = getattr(rt, "subs", None)
+        if not subs or not subs.subs:
+            return {"de": "Noch kein Kalender abonniert.", "en": "No calendar subscribed yet.", "hu": "Még nincs előfizetett naptár."}.get(lang, "—")
+        lines = []
+        for st in subs.status():
+            try:
+                when = f"{dt_util.as_local(datetime.fromisoformat(st['fetched'])):%d.%m. %H:%M}"
+            except (TypeError, ValueError):
+                when = "—"
+            count = {"de": f"{st['count']} Termine", "en": f"{st['count']} events", "hu": f"{st['count']} esemény"}.get(lang, str(st["count"]))
+            if not st["active"]:
+                state = {"de": "aus", "en": "off", "hu": "ki"}.get(lang, "off")
+            elif st["ok"] is False:
+                state = {"de": "Abruf fehlgeschlagen – ", "en": "download failed – ", "hu": "letöltési hiba – "}.get(lang, "") + count
+            else:
+                state = count
+            lines.append(f"• {st['name']}: {state} ({when})")
+        return "\n".join(lines)
+
+    async def async_step_abos(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        subs = normalize_subs(self._o.get(OPT_SUBS), {u["id"] for u in normalize_users(self._o.get(OPT_USERS))})
+        if user_input is not None:
+            choice = user_input["abo"]
+            self._abo = None if choice == "new" else choice
+            return await self.async_step_abo()
+        options = [sel.SelectOptionDict(value=s["id"], label=f"🔗 {s['name']} {'✓' if s['active'] else '✗'}") for s in subs]
+        if len(subs) < 10:
+            options.append(sel.SelectOptionDict(value="new", label="+"))
+        return self.async_show_form(step_id="abos", data_schema=vol.Schema({
+            vol.Required("abo"): sel.SelectSelector(sel.SelectSelectorConfig(
+                options=options, translation_key="abo", mode=sel.SelectSelectorMode.LIST)),
+        }), description_placeholders={"status": self._status_text()})
+
+    async def async_step_abo(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        user_ids = {u["id"] for u in normalize_users(self._o.get(OPT_USERS))}
+        subs = normalize_subs(self._o.get(OPT_SUBS), user_ids)
+        cur = next((s for s in subs if s["id"] == self._abo), None)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if cur and user_input.get("delete"):
+                return self.async_create_entry(data={**self._o, OPT_SUBS: [s for s in subs if s["id"] != cur["id"]]})
+            sub = {"id": cur["id"] if cur else secrets.token_hex(4), "name": str(user_input.get("name") or "").strip()[:60],
+                   "url": str(user_input.get("url") or "").strip(), "user": user_input.get("user"),
+                   "hours": int(user_input.get("hours") or 6), "active": bool(user_input.get("active", True)),
+                   "reminders": [int(x) for x in user_input.get("reminders") or []]}
+            try:
+                sub["url"] = normalize_url(sub["url"])
+                if sub["active"] and (not cur or cur["url"] != sub["url"]):
+                    # Probe-Abruf: Adresse erreichbar und wirklich ein Kalender?
+                    text = await async_fetch(self.hass, sub["url"])
+                    await self.hass.async_add_executor_job(expand_feed, text, dt_util.get_default_time_zone(),
+                                                           {**sub, "user": sub["user"] or "hh"}, dt_util.now().date())
+            except SubError as err:
+                errors["url"] = err.code
+            except (IcsError, ValueError):
+                errors["url"] = "abo_ics"
+            if not sub["name"]:
+                errors["name"] = "abo_name"
+            if not errors:
+                new = [s for s in subs if s["id"] != sub["id"]] + [sub]
+                return self.async_create_entry(data={**self._o, OPT_SUBS: normalize_subs(new, user_ids)})
+        d = cur or {"name": "", "url": "", "user": "hh", "hours": 6, "active": True, "reminders": []}
+        if user_input:
+            d = {**d, **{k: v for k, v in user_input.items() if k in d}}
+        schema: dict = {
+            vol.Required("name", default=d["name"]): sel.TextSelector(),
+            vol.Required("url", default=d["url"]): sel.TextSelector(sel.TextSelectorConfig(type=sel.TextSelectorType.URL)),
+            vol.Required("user", default=d["user"]): sel.SelectSelector(sel.SelectSelectorConfig(
+                options=self._user_options(), mode=sel.SelectSelectorMode.DROPDOWN)),
+            vol.Required("hours", default=str(d["hours"])): sel.SelectSelector(sel.SelectSelectorConfig(
+                options=[str(h) for h in HOURS], translation_key="abo_hours", mode=sel.SelectSelectorMode.DROPDOWN)),
+            vol.Optional("reminders", default=[str(x) for x in d["reminders"]]): _reminder_selector(),
+            vol.Required("active", default=bool(d["active"])): sel.BooleanSelector(),
+        }
+        if cur:
+            schema[vol.Optional("delete", default=False)] = sel.BooleanSelector()
+        return self.async_show_form(step_id="abo", data_schema=vol.Schema(schema), errors=errors)
 
     # ----------------------------------------------------- ICS-Sicherung
     async def async_step_sicherung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
