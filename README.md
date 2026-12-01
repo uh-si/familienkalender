@@ -10,6 +10,8 @@
 
 ## Features
 
+![New in 2.3: quick add, voice assistant, calendar subscriptions, sensors](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/whats-new.png)
+
 - **Up to 10 people**, each with their own colour, plus a *Household* entry for events that belong to nobody in particular and a *🎂 Birthdays & occasions* category (all-day and yearly by default, with age). Only active people are shown.
 - **New event in seconds:** tap **+** → *For whom?* → done – or type it in one line: *“Dentist Max Tue 3pm”*, *“Volleyball Lena every Tuesday and Thursday 5–6:30pm @ Gym”*. Shared events for several people are shown in several colours.
 - **Month, week, day and agenda view** (agenda up to one year) and a **search** across title, location, notes and people. Week and day view show **core hours** (default 6–20, adjustable) that fit the screen without scrolling; earlier or later events extend the range automatically.
