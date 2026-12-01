@@ -142,4 +142,4 @@ Die ausführliche Bedienungsanleitung liegt unter [`docs/Familienkalender-Anleit
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) – (c) U. Hartung
