@@ -30,6 +30,7 @@ class SchoolHolidays:
         self.hass = hass
         self.state = state
         self._store = Store(hass, 1, STORAGE_KEY_SCHOOL, private=True)
+        self.failures = 0  # Fehlversuche nacheinander (für den Hinweis unter „Reparaturen“)
         self.items: list[dict[str, str]] = []
         self.last_update: str | None = None
 
@@ -73,7 +74,9 @@ class SchoolHolidays:
                         found[parsed["id"]] = parsed
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             _LOGGER.info("Schulferien konnten nicht aktualisiert werden (%s) – nutze gespeicherte Daten", err)
+            self.failures += 1
             return False
+        self.failures = 0
 
         # Ältere, bereits bekannte Ferien (Vorjahr) behalten
         keep_from = date(year - 1, 1, 1).isoformat()

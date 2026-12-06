@@ -145,7 +145,7 @@
         },
         "data_description": {
           "timetable": "Megjeleníti az órarendet a kártyán. Kikapcsolva a mentett órarendek megmaradnak.",
-          "timetable_blocks": "Minden gyerek tanítási idejét halvány blokként mutatja a naptárban – szünidőben és ünnepnapokon nem.",
+          "timetable_blocks": "Minden gyerek tanítási idejét keskeny, saját színű csíkként mutatja a napi oszlop szélén – szünidőben és ünnepnapokon nem.",
           "timetable_remind_time": "Azt, hogy ki kapja az emlékeztetőt, az adott órarendben választod ki. Csak akkor érkezik, ha másnap van tanítás."
         }
       },
@@ -309,6 +309,16 @@
   "device": {
     "familienkalender": {
       "name": "Családi naptár"
+    }
+  },
+  "issues": {
+    "abo_failed": {
+      "title": "A(z) „{name}” naptár-előfizetés nem tölthető le",
+      "description": "A(z) „{name}” előfizetett naptárat többször egymás után nem sikerült letölteni. Továbbra is a legutóbb letöltött {count} esemény látható (állapot: {since}).\n\nEllenőrizd a Családi tervező beállításaiban (Naptár előfizetése), hogy a link még helyes-e – egyes szolgáltatók évváltáskor megváltoztatják. Az értesítés magától eltűnik, amint a letöltés ismét sikerül."
+    },
+    "school_failed": {
+      "title": "Az iskolai szünetek nem frissülnek",
+      "description": "Az iskolai szüneteket több mint egy hete nem sikerült letölteni az internetről (utolsó állapot: {since}). Továbbra is a mentett szünetek láthatók.\n\nA szolgáltatás általában csak átmenetileg nem érhető el. Ha nincs szükséged iskolai szünetekre, kapcsold ki őket a Családi tervező beállításaiban (Ünnepnapok és iskolai szünetek). Az értesítés magától eltűnik, amint a letöltés ismét sikerül."
     }
   }
 }

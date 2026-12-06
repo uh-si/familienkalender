@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "2.4.1";
+const FK_CARD_VERSION = "2.5.0";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch ---------- */
 const I18N = {
@@ -1093,8 +1093,8 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .tt-empty h3 { color:var(--primary-text-color,#222); margin:8px 0 6px; font-size:19px; }
 .tt-empty p { max-width:460px; margin:0 auto 16px; line-height:1.45; }
 .tt-empty .btn svg { width:18px; height:18px; fill:currentColor; vertical-align:-4px; margin-right:6px; }
-.ttblk { position:absolute; pointer-events:none; border-left:3px solid; border-radius:4px; box-sizing:border-box; }
-.ttblk span { position:absolute; top:3px; left:5px; right:4px; font-size:10.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.9; }
+.ttstripe { position:absolute; width:4px; border-radius:2px; opacity:.7; }
+.ttstripe::after { content:""; position:absolute; top:0; bottom:0; left:-2px; right:-2px; } /* etwas breiter zum Darüberfahren */
 .dlg-wide { width:min(680px, 100%); }
 .tt-link { padding:8px 4px; display:inline-flex; align-items:center; gap:6px; margin-top:4px; }
 .tt-link svg { width:18px; height:18px; fill:currentColor; }
@@ -2288,7 +2288,7 @@ class FamilienkalenderCard extends HTMLElement {
         const main = c[0];
         const short = height < 40;
         const mv = this._perm.write && !it.ev.sub;
-        return `<div class="tev" data-a="open" data-drag="${mv ? 1 : 0}" data-k="${esc(it.ev.key)}" title="${mv ? esc(T.dragHint) : (it.ev.sub ? esc(T.subTip(it.ev.sub_name)) : "")}" style="top:${top}px;height:${height}px;left:calc(${(it.col / it.n) * 100}% + 2px);width:calc(${100 / it.n}% - 4px);background:${this._bg ? mixOn(main, 0.2, this._bg) : rgba(main, 0.2)};color:var(--primary-text-color)">
+        return `<div class="tev" data-a="open" data-drag="${mv ? 1 : 0}" data-k="${esc(it.ev.key)}" title="${mv ? esc(T.dragHint) : (it.ev.sub ? esc(T.subTip(it.ev.sub_name)) : "")}" style="top:${top}px;height:${height}px;left:calc(var(--ttg, 0px) + (100% - var(--ttg, 0px)) * ${it.col / it.n} + 2px);width:calc((100% - var(--ttg, 0px)) / ${it.n} - 4px);background:${this._bg ? mixOn(main, 0.2, this._bg) : rgba(main, 0.2)};color:var(--primary-text-color)">
           <div class="stripe" style="background:${this._gradient(c, "180deg")}"></div>
           ${short ? `<span class="n">${this._title(it.ev)}</span> <span class="t">${hm(it.ev._s)}</span>` : `<div class="n">${this._title(it.ev)}</div><div class="t">${hm(it.ev._s)} – ${hm(it.ev._e)}</div>${it.ev.location ? `<div class="t">${esc(it.ev.location)}</div>` : ""}`}
           ${mv && !it.ev.all_day ? '<div class="rs" data-rs="1"></div>' : ""}
@@ -2296,7 +2296,8 @@ class FamilienkalenderCard extends HTMLElement {
       }).join("");
       const nowH = (Date.now() - ds) / 3600000;
       const now = sameDay(day, today) && nowH >= A && nowH <= B ? `<div class="now" style="top:${nowH * H - off}px"></div>` : "";
-      body += `<div class="tg-col ${fer ? "ferien" : ""} ${wd >= 5 ? "we" : ""}" data-a="slot" data-d="${ymd(day)}" style="height:${(B - A) * H}px;${this._perm.write ? "" : "cursor:default"}">${this._ttBlocks(day)}${blocks}${now}</div>`;
+      const sp = this._ttSpans(day);
+      body += `<div class="tg-col ${fer ? "ferien" : ""} ${wd >= 5 ? "we" : ""}" data-a="slot" data-d="${ymd(day)}" style="height:${(B - A) * H}px;--ttg:${sp.length ? sp.length * 6 + 2 : 0}px;${this._perm.write ? "" : "cursor:default"}">${this._ttBlocks(day, sp)}${blocks}${now}</div>`;
     }
     const ab = this._weekBars(start, days, 6);
     all = all.replace('<div class="tg-all" style="', `<div class="tg-all" style="min-height:${Math.max(28, ab.lanes * 22 + 8)}px;`);
@@ -2638,16 +2639,18 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   /* Schulzeit als dezenter Block in Wochen-/Tagesansicht */
-  _ttBlocks(day) {
-    if (!this._ttOn() || !this._ttCfg.blocks || !this._tt || this._ttFree(day)) return "";
-    const H = this._hourPx();
-    const spans = this._ttPlans().filter((p) => !this._hidden.has(p.user)).map((p) => {
+  _ttSpans(day) {
+    if (!this._ttOn() || !this._ttCfg.blocks || !this._tt || this._ttFree(day)) return [];
+    return this._ttPlans().filter((p) => !this._hidden.has(p.user)).map((p) => {
       const ls = this._ttLessons(p, day).filter((l) => l.kind !== "cancel");
       return ls.length ? { u: this._user(p.user), a: ttMin(ls[0].start), b: ttMin(ls[ls.length - 1].end) } : null;
     }).filter(Boolean);
-    const off = (this._tgA || 0) * H;
-    return spans.map((s, i) => `<div class="ttblk" style="top:${(s.a / 60) * H - off}px;height:${((s.b - s.a) / 60) * H}px;left:${(i / spans.length) * 100}%;width:${100 / spans.length}%;border-color:${s.u.color};background:repeating-linear-gradient(135deg, ${rgba(s.u.color, 0.08)} 0 7px, ${rgba(s.u.color, 0.03)} 7px 14px)">
-      <span style="color:${s.u.color}">${esc(this._uname(s.u))} · ${T.ttSchoolLbl} ${ttHm(s.a)}–${ttHm(s.b)}</span></div>`).join("");
+  }
+
+  // Schulzeit als schmaler Streifen am linken Rand der Tagesspalte (je Kind einer)
+  _ttBlocks(day, spans = this._ttSpans(day)) {
+    const H = this._hourPx(), off = (this._tgA || 0) * H;
+    return spans.map((s, i) => `<div class="ttstripe" title="${esc(this._uname(s.u))} · ${T.ttSchoolLbl} ${ttHm(s.a)}–${ttHm(s.b)}" style="top:${(s.a / 60) * H - off}px;height:${((s.b - s.a) / 60) * H}px;left:${2 + i * 6}px;background:${s.u.color}"></div>`).join("");
   }
 
   _ttEnter() {

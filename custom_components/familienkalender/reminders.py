@@ -101,11 +101,16 @@ class ReminderService:
         last, self._last = self._last, now
         if now - last > timedelta(hours=2):
             last = now - timedelta(minutes=2)  # nach langer Pause keine Flut alter Erinnerungen
-        due: list[tuple[Occurrence, int]] = []
-        for o in self.data.occurrences(last - timedelta(days=1), now + LOOKAHEAD):
-            for m in o.event.get("reminders") or []:
-                if last < self._fire_times(o, m) <= now:
-                    due.append((o, m))
+        # Erinnerungszeitpunkte nur bei Änderungen bzw. einmal am Tag neu berechnen
+        key = (self.data.version, now.date())
+        if key != getattr(self, "_fkey", None):
+            fires = []
+            for o in self.data.occurrences(now - timedelta(days=2), now + LOOKAHEAD):
+                for m in o.event.get("reminders") or []:
+                    fires.append((self._fire_times(o, m), o, m))
+            fires.sort(key=lambda x: x[0])
+            self._fires, self._fkey = fires, key
+        due: list[tuple[Occurrence, int]] = [(o, m) for t, o, m in self._fires if last < t <= now]
         for o, m in due:
             self.hass.async_create_task(self._send(o, m))
 

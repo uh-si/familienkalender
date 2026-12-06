@@ -5,6 +5,8 @@ Familienkalender-Karte, damit die Berechtigungen immer gelten.
 """
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import date, datetime, timedelta
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
@@ -64,7 +66,7 @@ class _Base(CalendarEntity):
 
     @callback
     def _changed(self, _payload=None) -> None:
-        self._refresh()
+        self._refresh(force=True)
         self.async_write_ha_state()
 
     @callback
@@ -74,11 +76,18 @@ class _Base(CalendarEntity):
         if old != self._event:
             self.async_write_ha_state()
 
+    def _cache_key(self, now: datetime) -> Any:
+        return now.date()
+
     @callback
-    def _refresh(self) -> None:
+    def _refresh(self, force: bool = False) -> None:
+        """Nächsten Termin bestimmen. Die Liste wird nur bei Änderungen bzw. einmal am Tag neu berechnet."""
         now = dt_util.now()
-        events = self._collect(now - timedelta(days=1), now + timedelta(days=60))
-        cur = [e for e in events if _end(e) > now]
+        key = self._cache_key(now)
+        if force or key != getattr(self, "_ckey", None):
+            self._clist = self._collect(now - timedelta(days=1), now + timedelta(days=60))
+            self._ckey = key
+        cur = [e for e in self._clist if _end(e) > now]
         self._event = cur[0] if cur else None
 
     def _collect(self, start: datetime, end: datetime) -> list[CalendarEvent]:
@@ -121,6 +130,9 @@ class PersonCalendar(_Base):
             self._attr_name = user["id"]
         self._attr_unique_id = f"{entry.entry_id}_{user['id']}"
         self._attr_icon = "mdi:cake-variant" if user.get("celebration") else "mdi:account-clock"
+
+    def _cache_key(self, now: datetime) -> Any:
+        return (now.date(), self.entry.runtime_data.data.version)
 
     def _collect(self, start: datetime, end: datetime) -> list[CalendarEvent]:
         data = self.entry.runtime_data.data

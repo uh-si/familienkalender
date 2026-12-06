@@ -14,12 +14,10 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    DEFAULT_COLORS,
     CELEBRATION_ID,
     CELEBRATION_NAMES,
     HOUSEHOLD_ID,
     HOUSEHOLD_NAMES,
-    MAX_USERS,
     OPT_USERS,
     SIGNAL_CHANGED,
     STORAGE_KEY_EVENTS,
@@ -81,7 +79,9 @@ class CalendarData:
                                  minor_version=STORAGE_MINOR_EVENTS, private=True, atomic_writes=True)
         self.events: dict[str, dict[str, Any]] = {}
         # Termine aus abonnierten Kalendern (nur lesen, nicht gespeichert)
-        self.extra: dict[str, dict[str, Any]] = {}
+        self._extra: dict[str, dict[str, Any]] = {}
+        # Änderungszähler: Kalender-Entitäten und Erinnerungen rechnen nur bei Änderungen neu
+        self.version = 0
 
     @property
     def tz(self) -> tzinfo:
@@ -143,7 +143,17 @@ class CalendarData:
         }
 
     @callback
+    @property
+    def extra(self) -> dict[str, dict[str, Any]]:
+        return self._extra
+
+    @extra.setter
+    def extra(self, value: dict[str, dict[str, Any]]) -> None:
+        self._extra = value
+        self.version += 1
+
     def _save(self) -> None:
+        self.version += 1
         self._store.async_delay_save(lambda: {"events": self.events}, 1.0)
         async_dispatcher_send(self.hass, SIGNAL_CHANGED, {"changed": True})
 

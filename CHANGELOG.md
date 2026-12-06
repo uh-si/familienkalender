@@ -1,5 +1,15 @@
 # Changelog / Änderungsprotokoll
 
+## 2.5.0 – 06.12.2026
+
+### Geändert
+- Schulzeit in Wochen- und Tagesansicht als schmaler Streifen in der Farbe des Kindes am Rand der Tagesspalte statt als schraffierte Fläche – Termine bleiben voll lesbar. Am PC zeigt das Darüberfahren mit der Maus die genaue Zeit.
+- Weniger Rechenlast: Kalender-Entitäten und Erinnerungen rechnen nur noch bei Änderungen bzw. einmal am Tag neu statt jede Minute (spürbar mit großen Abos).
+
+### Neu
+- Diagnose herunterladen (Geräte & Dienste → Familienplaner → ⋮) für Fehlermeldungen – nur technische Angaben, keine Termin-Inhalte, Namen oder Links.
+- Hinweise unter Einstellungen → Reparaturen, wenn ein Kalender-Abo mehrmals nicht geladen werden kann oder die Schulferien seit über einer Woche nicht aktualisiert wurden.
+
 ## 2.4.1 – 06.12.2026
 
 ### Geändert

@@ -3,20 +3,22 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any
-from datetime import timedelta
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
 from .backup import IcsBackup
 from .const import (
@@ -157,8 +159,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.async_on_unload(backup.stop)
 
     async def _update_school(_now=None) -> None:
-        if entry.options.get(OPT_SHOW_SCHOOL, True) and await school.async_update():
+        if not entry.options.get(OPT_SHOW_SCHOOL, True):
+            ir.async_delete_issue(hass, DOMAIN, "school_failed")
+            return
+        if await school.async_update():
             async_dispatcher_send(hass, SIGNAL_CHANGED, {"changed": True})
+        _school_issue(hass, school)
 
     # Im Hintergrund laden, damit der Start nicht vom Internet abhängt
     entry.async_create_background_task(hass, _update_school(), "familienkalender_schulferien")
@@ -168,6 +174,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Offene Karten neu laden lassen (z. B. nach Änderung der Personen)
     async_dispatcher_send(hass, SIGNAL_CHANGED, {"config_changed": True})
     return True
+
+
+def _school_issue(hass: HomeAssistant, school: SchoolHolidays) -> None:
+    """Schulferien seit über einer Woche nicht aktualisiert → Hinweis unter „Reparaturen“."""
+    try:
+        last = datetime.fromisoformat(school.last_update) if school.last_update else None
+    except (TypeError, ValueError):
+        last = None
+    stale = last is None or dt_util.utcnow() - dt_util.as_utc(last) > timedelta(days=7)
+    if school.failures and stale:
+        ir.async_create_issue(
+            hass, DOMAIN, "school_failed", is_fixable=False, is_persistent=False,
+            severity=ir.IssueSeverity.WARNING, translation_key="school_failed",
+            translation_placeholders={"since": dt_util.as_local(last).strftime("%d.%m.%Y") if last else "–"},
+        )
+    elif not school.failures:
+        ir.async_delete_issue(hass, DOMAIN, "school_failed")
 
 
 async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:

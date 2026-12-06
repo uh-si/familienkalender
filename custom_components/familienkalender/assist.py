@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, datetime, timedelta
-from typing import Any, Callable
+from typing import Callable
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util

@@ -145,7 +145,7 @@
         },
         "data_description": {
           "timetable": "Shows the timetable in the card. When switched off, saved timetables are kept.",
-          "timetable_blocks": "Shows each child's school hours as a subtle block in the calendar – not on school or public holidays.",
+          "timetable_blocks": "Shows each child's school hours as a narrow stripe in their colour at the edge of the day column – not on school or public holidays.",
           "timetable_remind_time": "Who gets the reminder is chosen in each timetable. It is only sent if there are lessons the next day."
         }
       },
@@ -309,6 +309,16 @@
   "device": {
     "familienkalender": {
       "name": "Family calendar"
+    }
+  },
+  "issues": {
+    "abo_failed": {
+      "title": "Calendar subscription “{name}” cannot be downloaded",
+      "description": "The subscribed calendar “{name}” could not be downloaded several times in a row. The {count} events downloaded last are still shown (as of {since}).\n\nPlease check under Family planner → Configure → Subscribe to calendars whether the link is still correct – some providers change it at the turn of the year. This notice disappears on its own once downloading works again."
+    },
+    "school_failed": {
+      "title": "School holidays are no longer updated",
+      "description": "The school holidays could not be downloaded for more than a week (last update: {since}). The stored holidays are still shown.\n\nUsually the service is only temporarily unavailable. If you don't need school holidays, switch them off under Family planner → Configure → Public & school holidays. This notice disappears on its own once downloading works again."
     }
   }
 }

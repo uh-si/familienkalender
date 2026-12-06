@@ -92,7 +92,7 @@ Updates are offered under **Settings → Updates**. Your events and timetables a
 
 ## Support
 
-Please report problems and ideas in the [issue tracker](https://github.com/uh-si/familienkalender/issues).
+Please report problems and ideas in the [issue tracker](https://github.com/uh-si/familienkalender/issues). For problems, please attach the diagnostics file (*Settings → Devices & services → Familienplaner → ⋮ → Download diagnostics*) – it contains only technical information, no events, names or links.
 
 This is a community project. It is not made, tested or supported by the Home Assistant project.
 

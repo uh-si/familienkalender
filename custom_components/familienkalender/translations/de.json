@@ -145,7 +145,7 @@
         },
         "data_description": {
           "timetable": "Blendet den Stundenplan in der Karte ein. Ausgeschaltet bleiben gespeicherte Pläne erhalten.",
-          "timetable_blocks": "Zeigt die Unterrichtszeit jedes Kindes als dezenten Block im Kalender – an Ferien- und Feiertagen nicht.",
+          "timetable_blocks": "Zeigt die Unterrichtszeit jedes Kindes als schmalen Streifen in seiner Farbe am Rand der Tagesspalte – an Ferien- und Feiertagen nicht.",
           "timetable_remind_time": "Wer die Erinnerung bekommt, wählst du im jeweiligen Stundenplan. Sie kommt nur, wenn am nächsten Tag Unterricht ist."
         }
       },
@@ -309,6 +309,16 @@
   "device": {
     "familienkalender": {
       "name": "Familienkalender"
+    }
+  },
+  "issues": {
+    "abo_failed": {
+      "title": "Kalender-Abo „{name}“ lässt sich nicht laden",
+      "description": "Das abonnierte Kalender „{name}“ konnte mehrmals hintereinander nicht abgerufen werden. Angezeigt werden weiter die zuletzt geladenen {count} Termine (Stand: {since}).\n\nBitte prüfe unter Familienplaner → Konfigurieren → Kalender abonnieren, ob der Link noch stimmt – manche Anbieter ändern ihn zum Jahreswechsel. Der Hinweis verschwindet von selbst, sobald der Abruf wieder klappt."
+    },
+    "school_failed": {
+      "title": "Schulferien werden nicht mehr aktualisiert",
+      "description": "Die Schulferien konnten seit über einer Woche nicht aus dem Internet geladen werden (letzter Stand: {since}). Angezeigt werden weiter die gespeicherten Ferien.\n\nMeist ist der Dienst nur vorübergehend nicht erreichbar. Wer keine Schulferien braucht, schaltet sie unter Familienplaner → Konfigurieren → Feiertage & Schulferien aus. Der Hinweis verschwindet von selbst, sobald der Abruf wieder klappt."
     }
   }
 }

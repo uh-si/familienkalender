@@ -21,11 +21,12 @@ import aiohttp
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import REMINDER_CHOICES, SIGNAL_CHANGED
+from .const import DOMAIN, REMINDER_CHOICES, SIGNAL_CHANGED
 from .ics import IcsError, parse_vevents
 from .model import EventError, clean_event
 from .rrule import expand_dates, parse_until
@@ -35,6 +36,7 @@ STORAGE_KEY_SUBS = "familienkalender.abos"
 MAX_SUBS = 10
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PER_SUB = 3000
+FAILS_FOR_ISSUE = 3   # so viele Fehlversuche nacheinander → Hinweis unter „Reparaturen“
 DAYS_BACK = 31
 DAYS_AHEAD = 400
 HOURS = (1, 3, 6, 12, 24)
@@ -176,6 +178,11 @@ class Subscriptions:
         ids = {s["id"] for s in self.subs}
         self.cache = {k: v for k, v in (raw.get("cache") or {}).items() if k in ids and isinstance(v, dict)}
         self._apply()
+        # Hinweise zu gelöschten oder ausgeschalteten Abos entfernen
+        active = {s["id"] for s in self.subs if s["active"]}
+        for (domain, issue_id) in list(ir.async_get(self.hass).issues):
+            if domain == DOMAIN and issue_id.startswith("abo_") and issue_id[4:] not in active:
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
 
     def status(self) -> list[dict[str, Any]]:
         out = []
@@ -221,24 +228,46 @@ class Subscriptions:
                     continue
                 prev = self.cache.get(s["id"]) or {}
                 entry: dict[str, Any] = {"fetched": now.isoformat(timespec="seconds"), "ok": True, "error": None,
-                                         "events": prev.get("events") or []}
+                                         "events": prev.get("events") or [], "fails": 0,
+                                         "last_ok": prev.get("last_ok")}
                 try:
                     text = await async_fetch(self.hass, s["url"])
                     events = await self.hass.async_add_executor_job(
                         expand_feed, text, self.data.tz, s, dt_util.now().date())
                     entry["events"] = events
+                    entry["last_ok"] = entry["fetched"]
                 except (SubError, IcsError, ValueError) as err:
-                    entry.update({"ok": False, "error": getattr(err, "code", "abo_ics")})
+                    entry.update({"ok": False, "error": getattr(err, "code", "abo_ics"), "fails": int(prev.get("fails") or 0) + 1})
                     _LOGGER.info("Familienkalender: Abo „%s“ konnte nicht geladen werden (%s) – nutze gespeicherte Termine",
                                  s["name"], err)
                 if entry["events"] != prev.get("events"):
                     changed = True
                 self.cache[s["id"]] = entry
+                self._issue(s, entry)
             await self._store.async_save({"cache": self.cache})
             self._apply()
             if changed:
                 async_dispatcher_send(self.hass, SIGNAL_CHANGED, {"changed": True})
             return changed
+
+    @callback
+    def _issue(self, s: dict, entry: dict) -> None:
+        """Mehrfach fehlgeschlagen → Hinweis unter Einstellungen → Reparaturen; bei Erfolg wieder weg."""
+        issue_id = f"abo_{s['id']}"
+        if entry["ok"] or entry.get("fails", 0) < FAILS_FOR_ISSUE:
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+            return
+        last = entry.get("last_ok")
+        try:
+            since = dt_util.as_local(datetime.fromisoformat(last)).strftime("%d.%m.%Y %H:%M") if last else "–"
+        except ValueError:
+            since = "–"
+        ir.async_create_issue(
+            self.hass, DOMAIN, issue_id, is_fixable=False, is_persistent=False,
+            severity=ir.IssueSeverity.WARNING, translation_key="abo_failed",
+            translation_placeholders={"name": s["name"], "since": since,
+                                      "count": str(len(entry.get("events") or []))},
+        )
 
     @callback
     def start(self) -> None:
