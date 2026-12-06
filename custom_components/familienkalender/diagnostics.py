@@ -25,7 +25,12 @@ SAFE_OPTIONS = (OPT_STATE, OPT_SHOW_HOLIDAYS, OPT_SHOW_SCHOOL, OPT_TT, OPT_TT_BL
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
-    rt = entry.runtime_data
+    rt = getattr(entry, "runtime_data", None)
+    if rt is None:
+        # Integration nicht geladen (z. B. nach einem Fehler) – gerade dann soll die Diagnose funktionieren
+        return {"version": VERSION, "home_assistant": HA_VERSION, "language": hass.config.language,
+                "loaded": False, "state": str(getattr(entry, "state", "")), "reason": getattr(entry, "reason", None),
+                "options_set": sorted(entry.options)}
     data = rt.data
     o = entry.options
     users = data.users
@@ -63,4 +68,5 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
                       "plan_days": [p.get("days") for p in tt.plans] if tt else [],
                       "ab_weeks": [bool(p.get("ab")) for p in tt.plans] if tt else []},
         "sensors_active": rt.hub is not None,
+        "loaded": True,
     }

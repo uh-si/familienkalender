@@ -40,6 +40,13 @@ jobs:
             echo "::error::Manifest-Version $V passt nicht zum Release-Tag $TAG"; exit 1
           fi
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Tests (ohne Erfolg keine ZIP)
+        run: if [ -x test/run_tests.sh ]; then test/run_tests.sh; else echo "Keine Tests in diesem Stand"; fi
+
       - name: ZIP bauen (Inhalt des Integrations-Ordners)
         run: |
           set -e

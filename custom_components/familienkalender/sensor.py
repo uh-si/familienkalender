@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, SIGNAL_CHANGED, VERSION
 from .model import Occurrence
 from .query import Query
+from .safety import guarded, on_unload
 
 SCHOOL_KINDS = ("school_start_today", "school_end_today", "school_start_tomorrow", "school_end_tomorrow")
 
@@ -49,13 +50,22 @@ class Hub:
 
     def listen(self, cb: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(cb)
-        return lambda: self._listeners.remove(cb)
+
+        def _remove() -> None:
+            if cb in self._listeners:
+                self._listeners.remove(cb)
+        return _remove
 
     @callback
     def start(self) -> Callable[[], None]:
         unsubs = [async_dispatcher_connect(self.hass, SIGNAL_CHANGED, self._changed),
                   async_track_time_interval(self.hass, self._tick, timedelta(minutes=1))]
-        return lambda: [u() for u in unsubs]
+
+        def _stop() -> None:
+            # Muss None zurückgeben (siehe safety.py)
+            for u in unsubs:
+                u()
+        return _stop
 
     @callback
     def _changed(self, payload=None) -> None:
@@ -112,7 +122,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
     hub.on_plans = _plans
     hub.refresh(force=True)
-    entry.async_on_unload(hub.start())
+    on_unload(entry, hub.start(), "Sensoren")
     async_add_entities(ents)
 
 
@@ -130,7 +140,7 @@ class _Base(SensorEntity):
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        self.async_on_remove(self.hub.listen(self._update))
+        self.async_on_remove(guarded(self.hub.listen(self._update), "Sensor"))
 
     @callback
     def _update(self) -> None:

@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "2.5.1";
+const FK_CARD_VERSION = "2.5.2";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch ---------- */
 const I18N = {
@@ -1658,6 +1658,7 @@ class FamilienkalenderCard extends HTMLElement {
     this._ro.observe(this);
     if (this._hass && this._loaded && !this._unsub) this._subscribe();
     if (this._loaded) { this._kioskSetup(); this._render(); }
+    else if (this._hass && this._error) { this._retries = 0; this._init(); }
   }
   disconnectedCallback() {
     this._ro && this._ro.disconnect();
@@ -1666,6 +1667,7 @@ class FamilienkalenderCard extends HTMLElement {
     if (this._touchBlock) { window.removeEventListener("touchmove", this._touchBlock); this._touchBlock = null; }
     if (this._outside) { window.removeEventListener("click", this._outside, true); this._outside = null; }
     if (this._unsub) { this._unsub.then((u) => u && u()).catch(() => {}); this._unsub = null; }
+    clearTimeout(this._retryT);
   }
 
   async _init() {
@@ -1683,8 +1685,16 @@ class FamilienkalenderCard extends HTMLElement {
     } catch (e) {
       this._error = "notSetup";
       this._render();
+      // Die Integration lädt evtl. gerade neu (nach „Konfigurieren“) oder Home Assistant startet:
+      // selbstständig erneut versuchen – erst alle 2 s, dann seltener (höchstens alle 30 s).
+      clearTimeout(this._retryT);
+      this._retries = (this._retries || 0) + 1;
+      this._retryT = setTimeout(() => { if (this.isConnected && !this._loaded) this._init(); }, Math.min(30000, 2000 * this._retries));
       return;
     }
+    clearTimeout(this._retryT);
+    this._retries = 0;
+    this._error = null;
     this._loaded = true;
     this._ttLoad();
     this._subscribe();

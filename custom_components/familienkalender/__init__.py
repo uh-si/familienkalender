@@ -29,6 +29,7 @@ from .holidays_de import holidays_between
 from .data import CalendarData
 from .pdf import PdfView
 from .reminders import ReminderService
+from .safety import on_unload, optional, optional_async
 from .school import SchoolHolidays
 from .subs import Subscriptions, normalize_subs
 from .timetable import Timetable
@@ -111,29 +112,41 @@ async def _async_remove_resource(hass: HomeAssistant) -> None:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Integration einrichten.
+
+    Termine und Stundenplan sind Pflicht (ohne sie startet die Integration bewusst nicht, damit
+    nie leere Daten über gespeicherte geschrieben werden). Alles andere ist eine Nebenfunktion:
+    Schlägt sie fehl, wird das protokolliert und der Kalender läuft ohne sie weiter. Aufräum-
+    Funktionen laufen immer über ``safety.on_unload`` – so kann das Neuladen nach einer
+    Einstellungsänderung nicht mehr hängen bleiben.
+    """
     # Erst eintragen, wenn Home Assistant vollständig gestartet ist (Dashboards sind dann bereit)
     async def _register_when_started(_hass: HomeAssistant) -> None:
         await _async_register_resource(hass)
 
-    entry.async_on_unload(async_at_started(hass, _register_when_started))
+    on_unload(entry, optional("Dashboard-Ressource", async_at_started, hass, _register_when_started), "Dashboard-Ressource")
+
+    # --- Pflicht: gespeicherte Daten
     data = CalendarData(hass, dict(entry.options))
     await data.async_load()
-
-    school = SchoolHolidays(hass, entry.options.get(OPT_STATE, "BY"))
-    await school.async_load()
-
-    reminders = ReminderService(hass, data)
-    backup = IcsBackup(hass, data, entry.options.get(OPT_BACKUP_KEEP, 8))
     timetable = Timetable(hass)
     await timetable.async_load()
-    # Abonnierte Kalender: zuerst aus dem Zwischenspeicher, abrufen im Hintergrund
-    subs = Subscriptions(hass, data, normalize_subs(entry.options.get(OPT_SUBS), data.user_ids))
-    await subs.async_load()
+
+    # --- Nebenfunktionen: Zwischenspeicher dürfen fehlen
+    school = SchoolHolidays(hass, entry.options.get(OPT_STATE, "BY"))
+    await optional_async("Schulferien laden", school.async_load)
+    reminders = ReminderService(hass, data)
+    backup = IcsBackup(hass, data, entry.options.get(OPT_BACKUP_KEEP, 8))
+    subs = optional("Kalender-Abos", Subscriptions, hass, data, normalize_subs(entry.options.get(OPT_SUBS), data.user_ids))
+    if subs is None:
+        subs = Subscriptions(hass, data, [])
+    await optional_async("Kalender-Abos laden", subs.async_load)
     entry.runtime_data = Runtime(data, school, reminders, backup, timetable, subs)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    reminders.start()
-    entry.async_on_unload(reminders.stop)
+
+    optional("Erinnerungen", reminders.start)
+    on_unload(entry, reminders.stop, "Erinnerungen")
     if entry.options.get(OPT_TT, True):
         state, assume = entry.options.get(OPT_STATE, "BY"), entry.options.get(OPT_ASSUMPTION_BY, True)
 
@@ -142,34 +155,37 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             nxt = day + timedelta(days=1)
             return bool(holidays_between(day, nxt, state, assume)) or bool(school.between(day, nxt))
 
-        timetable.start(entry.options.get(OPT_TT_REMIND, "19:00"), _free, lambda: data.users)
-        entry.async_on_unload(timetable.stop)
+        optional("Stundenplan-Erinnerung", timetable.start, entry.options.get(OPT_TT_REMIND, "19:00"), _free, lambda: data.users)
+        on_unload(entry, timetable.stop, "Stundenplan-Erinnerung")
     if subs.subs:
-        entry.async_create_background_task(hass, subs.async_refresh(), "familienkalender_abos")
-        subs.start()
-        entry.async_on_unload(subs.stop)
+        entry.async_create_background_task(
+            hass, optional_async("Kalender-Abos abrufen", subs.async_refresh), "familienkalender_abos")
+        optional("Kalender-Abos (Zeitplan)", subs.start)
+        on_unload(entry, subs.stop, "Kalender-Abos")
     if entry.options.get(OPT_ASSIST, True):
         from .assist import async_setup_assist
 
-        unload_assist = async_setup_assist(hass, entry, entry.runtime_data)
-        if unload_assist:
-            entry.async_on_unload(unload_assist)
+        on_unload(entry, optional("Sprachfragen (Assist)", async_setup_assist, hass, entry, entry.runtime_data),
+                  "Sprachfragen (Assist)")
     if entry.options.get(OPT_BACKUP, True):
-        backup.start()
-        entry.async_on_unload(backup.stop)
+        optional("Automatische Sicherung", backup.start)
+        on_unload(entry, backup.stop, "Automatische Sicherung")
 
     async def _update_school(_now=None) -> None:
-        if not entry.options.get(OPT_SHOW_SCHOOL, True):
-            ir.async_delete_issue(hass, DOMAIN, "school_failed")
-            return
-        if await school.async_update():
-            async_dispatcher_send(hass, SIGNAL_CHANGED, {"changed": True})
-        _school_issue(hass, school)
+        try:
+            if not entry.options.get(OPT_SHOW_SCHOOL, True):
+                ir.async_delete_issue(hass, DOMAIN, "school_failed")
+                return
+            if await school.async_update():
+                async_dispatcher_send(hass, SIGNAL_CHANGED, {"changed": True})
+            _school_issue(hass, school)
+        except Exception:  # noqa: BLE001 – Schulferien sind eine Nebenfunktion
+            _LOGGER.exception("Familienkalender: Schulferien konnten nicht aktualisiert werden")
 
     # Im Hintergrund laden, damit der Start nicht vom Internet abhängt
     entry.async_create_background_task(hass, _update_school(), "familienkalender_schulferien")
-    entry.async_on_unload(async_track_time_interval(hass, _update_school, timedelta(hours=24)))
-    entry.async_on_unload(entry.add_update_listener(_options_updated))
+    on_unload(entry, async_track_time_interval(hass, _update_school, timedelta(hours=24)), "Schulferien (Zeitplan)")
+    on_unload(entry, entry.add_update_listener(_options_updated), "Einstellungen")
 
     # Offene Karten neu laden lassen (z. B. nach Änderung der Personen)
     async_dispatcher_send(hass, SIGNAL_CHANGED, {"config_changed": True})
@@ -199,8 +215,13 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if ok:
-        await entry.runtime_data.data.async_flush()
+    rt = getattr(entry, "runtime_data", None)
+    if rt is not None:
+        # Ausstehende Änderungen immer sichern – auch wenn eine Plattform nicht sauber entladen wurde
+        try:
+            await rt.data.async_flush()
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Familienkalender: Termine konnten beim Entladen nicht gespeichert werden")
     return ok
 
 

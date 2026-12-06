@@ -1,5 +1,16 @@
 # Changelog / Änderungsprotokoll
 
+## 2.5.2 – 07.12.2026
+
+### Behoben
+- Nach dem Ändern einer Einstellung unter „Konfigurieren“ reagierte die Integration nicht mehr, bis Home Assistant neu gestartet wurde (Fehler seit 2.3.0: die Sensoren meldeten sich beim Neuladen falsch ab). Termine und Einstellungen waren nicht betroffen.
+- Diagnose herunterladen funktioniert jetzt auch, wenn die Integration nicht geladen ist.
+
+### Neu – Schutz vor Folgefehlern
+- Fehler in Nebenfunktionen (Abos, Assist, Erinnerungen, Sicherung, Schulferien, Sensoren) legen den Kalender nicht mehr lahm – weder beim Start noch beim Neuladen. Termine und Stundenplan laufen weiter, der Fehler steht im Protokoll.
+- Die Karte verbindet sich nach einem Neuladen der Integration oder einem Neustart von Home Assistant von selbst wieder.
+- Neue automatische Prüfungen (Ordner `test/`, Workflow „Tests“): Einrichten, Neuladen mit jeder Einstellung und Entladen werden wie in Home Assistant durchgespielt; alle genutzten Home-Assistant-Schnittstellen werden mit dem Quellcode der neuesten Home-Assistant-Version abgeglichen – bei jeder Änderung und jede Woche.
+
 ## 2.5.1 – 06.12.2026
 
 ### Behoben

@@ -1,0 +1,51 @@
+name: Tests
+
+# Prüft bei jeder Änderung und jede Woche:
+# 1. Backend-Tests inkl. Lebenszyklus: Einrichten, Neuladen mit jeder Einstellung, Entladen –
+#    so wie Home Assistant es macht (keine hängende Integration nach „Konfigurieren“).
+# 2. Abgleich aller genutzten Home-Assistant-Schnittstellen mit dem Quellcode der neuesten
+#    Home-Assistant-Version (warnt, bevor ein HA-Update etwas kaputt macht).
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Backend- und Lebenszyklus-Tests
+        run: test/run_tests.sh
+
+  ha-api:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Quellcode der neuesten Home-Assistant-Version holen
+        run: |
+          TAG=$(gh api repos/home-assistant/core/releases/latest --jq .tag_name)
+          echo "Home Assistant $TAG"
+          git clone -q --depth 1 --branch "$TAG" --filter=blob:none --sparse https://github.com/home-assistant/core.git "$RUNNER_TEMP/ha"
+          cd "$RUNNER_TEMP/ha"
+          git sparse-checkout set --no-cone '/homeassistant/*.py' '/homeassistant/helpers/' '/homeassistant/util/' \
+            '/homeassistant/auth/' '/homeassistant/components/__init__.py' \
+            $(for c in calendar sensor repairs diagnostics http websocket_api conversation frontend lovelace; do echo "/homeassistant/components/$c/"; done)
+      - name: Schnittstellen abgleichen
+        env:
+          HA_SRC: ${{ runner.temp }}/ha
+        run: python test/ha_api_check.py

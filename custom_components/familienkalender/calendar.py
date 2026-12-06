@@ -22,6 +22,7 @@ from .const import DOMAIN, OPT_SHOW_HOLIDAYS, OPT_SHOW_SCHOOL, OPT_STATE, OPT_AS
 from .holidays_de import holidays_between
 from .i18n import tr_name
 from .model import Occurrence
+from .safety import guarded
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -60,8 +61,8 @@ class _Base(CalendarEntity):
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_CHANGED, self._changed))
-        self.async_on_remove(async_track_time_interval(self.hass, self._tick, timedelta(minutes=1)))
+        self.async_on_remove(guarded(async_dispatcher_connect(self.hass, SIGNAL_CHANGED, self._changed), "Kalender"))
+        self.async_on_remove(guarded(async_track_time_interval(self.hass, self._tick, timedelta(minutes=1)), "Kalender"))
         self._refresh()
 
     @callback
