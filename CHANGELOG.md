@@ -1,5 +1,10 @@
 # Changelog / Änderungsprotokoll
 
+## 2.5.1 – 06.12.2026
+
+### Behoben
+- 2.5.0 ließ sich in Home Assistant nicht laden („Invalid config“ / „Unable to import component“). Ursache war ein Programmierfehler in der Datenverwaltung. Termine und Einstellungen waren davon nicht betroffen.
+
 ## 2.5.0 – 06.12.2026
 
 ### Geändert

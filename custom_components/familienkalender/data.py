@@ -142,7 +142,6 @@ class CalendarData:
             "series_uid": str(ev["series_uid"])[:64] if ev.get("series_uid") else None,
         }
 
-    @callback
     @property
     def extra(self) -> dict[str, dict[str, Any]]:
         return self._extra
@@ -152,6 +151,7 @@ class CalendarData:
         self._extra = value
         self.version += 1
 
+    @callback
     def _save(self) -> None:
         self.version += 1
         self._store.async_delay_save(lambda: {"events": self.events}, 1.0)
