@@ -1,0 +1,52 @@
+name: Release-ZIP
+
+# Hängt bei jedem veröffentlichten Release die Datei familienkalender.zip an.
+# Der Marketplace installiert daraus und zählt darüber die Downloads.
+# Bei Bedarf manuell für ein bestehendes Release starten: Actions → Release-ZIP → Run workflow.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release-Tag, an das die ZIP angehängt werden soll (z. B. 2.4.1)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Code des Releases holen
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Prüfen
+        run: |
+          set -e
+          D=custom_components/familienkalender
+          for f in manifest.json __init__.py const.py frontend/familienkalender-card.js translations/de.json translations/en.json translations/hu.json; do
+            test -f "$D/$f" || { echo "::error::Datei fehlt: $D/$f"; exit 1; }
+          done
+          V=$(python3 -c "import json; print(json.load(open('$D/manifest.json'))['version'])")
+          if [ "$V" != "$TAG" ]; then
+            echo "::error::Manifest-Version $V passt nicht zum Release-Tag $TAG"; exit 1
+          fi
+
+      - name: ZIP bauen (Inhalt des Integrations-Ordners)
+        run: |
+          set -e
+          cd custom_components/familienkalender
+          find . -name __pycache__ -prune -exec rm -rf {} +
+          zip -r -X "$GITHUB_WORKSPACE/familienkalender.zip" .
+          unzip -l "$GITHUB_WORKSPACE/familienkalender.zip" | tail -1
+
+      - name: An das Release anhängen
+        run: gh release upload "$TAG" familienkalender.zip --clobber --repo "$GITHUB_REPOSITORY"

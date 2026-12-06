@@ -1,5 +1,10 @@
 # Changelog / Änderungsprotokoll
 
+## 2.4.1 – 06.12.2026
+
+### Geändert
+- Jedes Release enthält jetzt die Datei `familienkalender.zip`. Der Marketplace installiert daraus und kann so anzeigen, wie oft der Kalender heruntergeladen wurde. Am Kalender selbst ändert sich nichts.
+
 ## 2.4.0 – 01.12.2026
 
 ### Geändert
