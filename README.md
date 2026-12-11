@@ -1,5 +1,7 @@
 # Familienplaner – Kalender & Stundenplan
 
+[![Downloads](https://img.shields.io/github/downloads/uh-si/familienkalender/total?label=Downloads&color=0288d1)](https://github.com/uh-si/familienkalender/releases) [![Version](https://img.shields.io/github/v/release/uh-si/familienkalender?label=Version&color=43a047)](https://github.com/uh-si/familienkalender/releases/latest)
+
 **Ein gemeinsamer Familienkalender mit Stundenplan für Home Assistant – fürs Wandtablet, Smartphone und den PC. Deine Termine bleiben in Home Assistant – kein Cloud-Konto nötig.**
 
 **[➜ In deinem Home Assistant Marketplace öffnen](https://my.home-assistant.io/redirect/marketplace_repository/?owner=uh-si&repository=familienkalender&category=integration)**
