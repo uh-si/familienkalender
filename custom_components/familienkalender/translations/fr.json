@@ -1,0 +1,331 @@
+{
+  "title": "Planificateur familial – calendrier et emploi du temps",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer le calendrier familial",
+        "description": "Choisissez votre Land allemand ou, hors d'Allemagne, votre pays. Il détermine les jours fériés. Les vacances scolaires ne sont disponibles que pour les Länder allemands.",
+        "data": {
+          "state": "Pays / Land",
+          "show_holidays": "Afficher les jours fériés",
+          "show_school_holidays": "Afficher les vacances scolaires (mises à jour automatiquement)"
+        },
+        "data_description": {
+          "show_school_holidays": "Télécharge les vacances scolaires une fois par jour depuis Internet via l'API OpenHolidays (seul le Land est transmis, jamais vos événements). Si l'option est désactivée, le calendrier n'accède pas à Internet ; les jours fériés sont toujours calculés hors ligne. Les vacances scolaires ne sont disponibles que pour les Länder allemands."
+        }
+      },
+      "personen": {
+        "title": "Personnes",
+        "description": "Saisissez jusqu'à 10 personnes. Les champs laissés vides restent libres : vous pourrez ajouter des personnes plus tard sous « Configurer », où vous définissez aussi les couleurs, la langue et les notifications.",
+        "data": {
+          "name_1": "Personne 1",
+          "name_2": "Personne 2",
+          "name_3": "Personne 3",
+          "name_4": "Personne 4",
+          "name_5": "Personne 5",
+          "name_6": "Personne 6",
+          "name_7": "Personne 7",
+          "name_8": "Personne 8",
+          "name_9": "Personne 9",
+          "name_10": "Personne 10"
+        }
+      }
+    },
+    "error": {
+      "keine_person": "Veuillez saisir au moins une personne."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Planificateur familial – calendrier et emploi du temps",
+        "menu_options": {
+          "personen": "Personnes (nom, couleur, active, notification push, langue)",
+          "berechtigungen": "Autorisations (qui peut consulter, modifier, supprimer)",
+          "ansicht": "Affichage (plage horaire principale)",
+          "stundenplan": "Emploi du temps",
+          "abos": "S'abonner à des calendriers (collecte des déchets, école, club…)",
+          "feiertage": "Jours fériés et vacances scolaires",
+          "erinnerungen": "Rappels",
+          "wandtablet": "Mode tablette murale (par compte)",
+          "sicherung": "Sauvegarde automatique (ICS)",
+          "sprachansage": "Annonces vocales (enceintes et Alexa)"
+        }
+      },
+      "personen": {
+        "title": "Choisir une personne",
+        "description": "Quelle personne voulez-vous modifier ? (✓ = active, ✗ = inactive, — = libre) L'entrée 🏠 Foyer sert aux événements sans personne précise (p. ex. les poubelles, les artisans).",
+        "data": {
+          "slot": "Personne"
+        }
+      },
+      "person": {
+        "title": "Modifier la personne {slot}",
+        "description": "Seules les personnes actives sont affichées dans le calendrier. Pour les rappels push, choisissez le service de notification du téléphone (p. ex. notify.mobile_app_…). En plus du message push, le rappel peut être annoncé à voix haute, sur des enceintes (lecteurs multimédias) ou sur Alexa. Pour Alexa, choisissez l'entité « … Announce » de l'intégration « Alexa Devices » (ou notify.alexa_media_… pour « Alexa Media Player »).",
+        "data": {
+          "name": "Nom",
+          "color": "Couleur",
+          "active": "Active",
+          "notify": "Envoyer la notification push à",
+          "lang": "Langue des notifications push",
+          "speak_media": "Annonce vocale sur les enceintes (lecteurs multimédias)",
+          "speak_alexa": "Annonce vocale sur Alexa (Echo)"
+        }
+      },
+      "berechtigungen": {
+        "title": "Autorisations",
+        "description": "Définissez ce que chaque compte Home Assistant peut faire dans le calendrier. Les administrateurs ont toujours tous les droits et ne sont pas listés. « Par défaut » s'applique aux comptes ajoutés plus tard.",
+        "data": {
+          "default_permission": "Par défaut pour les nouveaux comptes"
+        }
+      },
+      "feiertage": {
+        "title": "Jours fériés et vacances scolaires",
+        "data": {
+          "state": "Pays / Land",
+          "show_holidays": "Afficher les jours fériés",
+          "show_school_holidays": "Afficher les vacances scolaires",
+          "assumption_by": "Assomption comme jour férié (Bavière uniquement, s'applique dans les communes à majorité catholique)"
+        },
+        "data_description": {
+          "show_school_holidays": "Télécharge les vacances scolaires une fois par jour depuis Internet via l'API OpenHolidays (seul le Land est transmis, jamais vos événements). Si l'option est désactivée, le calendrier n'accède pas à Internet ; les jours fériés sont toujours calculés hors ligne. Les vacances scolaires ne sont disponibles que pour les Länder allemands."
+        }
+      },
+      "erinnerungen": {
+        "title": "Rappels",
+        "description": "Ces rappels sont présélectionnés pour les nouveaux événements. Pour les événements sur toute la journée, le rappel est envoyé à l'heure définie ici.",
+        "data": {
+          "default_reminders": "Rappels par défaut",
+          "allday_reminder_time": "Heure pour les événements sur toute la journée"
+        }
+      },
+      "wandtablet": {
+        "title": "Mode tablette murale",
+        "description": "Quels comptes Home Assistant doivent utiliser le mode tablette murale ? Le calendrier revient alors à « Aujourd'hui » après un moment sans interaction, affiche une grande horloge et s'assombrit la nuit.",
+        "data": {
+          "kiosk_timeout": "Retour à « Aujourd'hui » après (minutes sans interaction)",
+          "kiosk_night": "Assombrir la nuit",
+          "kiosk_night_start": "Assombrir à partir de",
+          "kiosk_night_end": "Assombrir jusqu'à",
+          "kiosk_solid": "Couleurs opaques (contre les défauts d'affichage)"
+        },
+        "data_description": {
+          "kiosk_solid": "À activer uniquement si de petits cadres plus clairs apparaissent sur la tablette murale (certaines tablettes Android/Fully Kiosk). La carte utilise alors des couleurs opaques ; un fond de thème transparent n'est plus visible sur la tablette."
+        }
+      },
+      "sicherung": {
+        "title": "Sauvegarde automatique",
+        "description": "Une fois par semaine, tous les événements sont enregistrés dans un fichier ICS dans /config/familienkalender_backup/ics/ (en plus de la sauvegarde habituelle de Home Assistant).",
+        "data": {
+          "ics_backup": "Sauvegarde hebdomadaire",
+          "ics_backup_keep": "Nombre de sauvegardes conservées"
+        }
+      },
+      "sprachansage": {
+        "title": "Annonces vocales",
+        "description": "Les rappels sont aussi annoncés à voix haute si des enceintes ou des appareils Alexa sont définis pour une personne (Configurer → Personnes). Aucune annonce pendant les heures de silence.",
+        "data": {
+          "tts_engine": "Synthèse vocale pour les enceintes (vide = automatique)",
+          "quiet_start": "Heures de silence à partir de",
+          "quiet_end": "Heures de silence jusqu'à",
+          "test": "Diffuser une annonce de test après l'enregistrement",
+          "assist": "Répondre aux questions via Assist (p. ex. « Qu'est-ce qu'on a demain ? »)"
+        },
+        "data_description": {
+          "assist": "Les phrases et les exemples figurent dans le manuel (chapitre « Assistant vocal »)."
+        }
+      },
+      "stundenplan": {
+        "title": "Emploi du temps",
+        "description": "Les emplois du temps se créent directement dans la carte du calendrier (icône 🎓 en haut). Ici, vous choisissez si et comment la fonction s'affiche.",
+        "data": {
+          "timetable": "Afficher la fonction emploi du temps",
+          "timetable_blocks": "Afficher les heures de cours dans les vues semaine et jour",
+          "timetable_remind_time": "Heure du rappel de la veille"
+        },
+        "data_description": {
+          "timetable": "Affiche l'emploi du temps dans la carte. Si l'option est désactivée, les emplois du temps enregistrés sont conservés.",
+          "timetable_blocks": "Affiche les heures de cours de chaque enfant sous forme d'une fine bande de sa couleur au bord de la colonne du jour – pas pendant les vacances ni les jours fériés.",
+          "timetable_remind_time": "Le destinataire du rappel se choisit dans chaque emploi du temps. Il n'est envoyé que s'il y a cours le lendemain."
+        }
+      },
+      "ansicht": {
+        "title": "Affichage",
+        "description": "Quelles heures les vues semaine et jour affichent-elles ? La plage tient à l'écran sans défilement.",
+        "data": {
+          "day_start": "Plage principale à partir de (heure)",
+          "day_end": "Plage principale jusqu'à (heure)"
+        },
+        "data_description": {
+          "day_start": "6 par défaut. Si un événement commence plus tôt, l'affichage commence automatiquement plus tôt.",
+          "day_end": "20 par défaut. Les événements plus tardifs étendent automatiquement l'affichage."
+        }
+      },
+      "abos": {
+        "title": "S'abonner à des calendriers",
+        "description": "Les calendriers abonnés sont téléchargés régulièrement depuis un lien (ICS/iCal) et affichés en lecture seule – p. ex. collecte des déchets, calendrier de l'école ou du club, calendrier Google ou iCloud partagé. Home Assistant les récupère sur Internet ; vos propres événements ne quittent jamais Home Assistant.\n\n{status}",
+        "data": {
+          "abo": "Choisissez un abonnement ou ajoutez-en un"
+        }
+      },
+      "abo": {
+        "title": "Abonnement",
+        "description": "Les fournisseurs appellent généralement ce lien « S'abonner », « iCal » ou « Adresse secrète au format iCal » (Google). Les liens webcal:// fonctionnent aussi.",
+        "data": {
+          "name": "Nom",
+          "url": "Lien (https:// ou webcal://)",
+          "user": "Afficher pour",
+          "hours": "Fréquence de téléchargement",
+          "reminders": "Rappel pour ces événements",
+          "active": "Abonnement actif",
+          "delete": "Supprimer cet abonnement"
+        },
+        "data_description": {
+          "user": "Les événements apparaissent dans cette couleur ; les rappels sont envoyés à cette personne.",
+          "reminders": "Par exemple « 1 jour avant » pour la collecte des déchets (à l'heure définie pour les événements sur toute la journée sous Rappels)."
+        }
+      }
+    },
+    "error": {
+      "name_fehlt": "Une personne active doit avoir un nom.",
+      "day_range": "La fin de la plage principale doit être après le début.",
+      "abo_url": "Veuillez saisir un lien valide (https:// ou webcal://).",
+      "abo_fetch": "Le calendrier n'a pas pu être téléchargé. Le lien est-il correct et le calendrier est-il public ou partagé ?",
+      "abo_ics": "Ce lien ne mène pas à un calendrier au format ICS.",
+      "abo_big": "Le calendrier est trop volumineux (5 Mo max.).",
+      "abo_name": "Veuillez saisir un nom."
+    }
+  },
+  "selector": {
+    "permission": {
+      "options": {
+        "read": "Lecture seule",
+        "write": "Modifier (créer et changer)",
+        "full": "Modifier et supprimer"
+      }
+    },
+    "language": {
+      "options": {
+        "de": "Allemand",
+        "en": "Anglais",
+        "hu": "Hongrois",
+        "es": "Espagnol",
+        "fr": "Français",
+        "it": "Italien"
+      }
+    },
+    "reminder": {
+      "options": {
+        "0": "Au début / le jour même",
+        "5": "5 minutes avant",
+        "15": "15 minutes avant",
+        "30": "30 minutes avant",
+        "60": "1 heure avant",
+        "120": "2 heures avant",
+        "1440": "1 jour avant",
+        "2880": "2 jours avant",
+        "10080": "1 semaine avant"
+      }
+    },
+    "state": {
+      "options": {
+        "bw": "Allemagne – Bade-Wurtemberg",
+        "by": "Allemagne – Bavière",
+        "be": "Allemagne – Berlin",
+        "bb": "Allemagne – Brandebourg",
+        "hb": "Allemagne – Brême",
+        "hh": "Allemagne – Hambourg",
+        "he": "Allemagne – Hesse",
+        "mv": "Allemagne – Mecklembourg-Poméranie-Occidentale",
+        "ni": "Allemagne – Basse-Saxe",
+        "nw": "Allemagne – Rhénanie-du-Nord-Westphalie",
+        "rp": "Allemagne – Rhénanie-Palatinat",
+        "sl": "Allemagne – Sarre",
+        "sn": "Allemagne – Saxe",
+        "st": "Allemagne – Saxe-Anhalt",
+        "sh": "Allemagne – Schleswig-Holstein",
+        "th": "Allemagne – Thuringe",
+        "es": "Espagne",
+        "fr": "France",
+        "it": "Italie",
+        "hu": "Hongrie"
+      }
+    },
+    "slot": {
+      "options": {
+        "hh_on": "🏠 Foyer ✓",
+        "hh_off": "🏠 Foyer ✗",
+        "fe_on": "🎂 Anniversaires et fêtes ✓",
+        "fe_off": "🎂 Anniversaires et fêtes ✗"
+      }
+    },
+    "abo": {
+      "options": {
+        "new": "➕ Ajouter un nouvel abonnement"
+      }
+    },
+    "abo_hours": {
+      "options": {
+        "1": "toutes les heures",
+        "3": "toutes les 3 heures",
+        "6": "toutes les 6 heures",
+        "12": "toutes les 12 heures",
+        "24": "une fois par jour"
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "holidays": {
+        "name": "Jours fériés"
+      },
+      "school_holidays": {
+        "name": "Vacances scolaires"
+      },
+      "household": {
+        "name": "Foyer"
+      },
+      "celebrations": {
+        "name": "Anniversaires et fêtes"
+      }
+    },
+    "sensor": {
+      "next_event": {
+        "name": "{person} : prochain événement"
+      },
+      "events_today": {
+        "name": "Événements du jour"
+      },
+      "events_tomorrow": {
+        "name": "Événements de demain"
+      },
+      "school_start_today": {
+        "name": "{person} : début des cours aujourd'hui"
+      },
+      "school_end_today": {
+        "name": "{person} : fin des cours aujourd'hui"
+      },
+      "school_start_tomorrow": {
+        "name": "{person} : début des cours demain"
+      },
+      "school_end_tomorrow": {
+        "name": "{person} : fin des cours demain"
+      }
+    }
+  },
+  "device": {
+    "familienkalender": {
+      "name": "Calendrier familial"
+    }
+  },
+  "issues": {
+    "abo_failed": {
+      "title": "Impossible de télécharger l'abonnement « {name} »",
+      "description": "Le calendrier abonné « {name} » n'a pas pu être téléchargé plusieurs fois de suite. Les {count} événements téléchargés en dernier restent affichés (état : {since}).\n\nVérifiez sous Planificateur familial → Configurer → S'abonner à des calendriers si le lien est toujours correct – certains fournisseurs le changent en début d'année. Ce message disparaît de lui-même dès que le téléchargement fonctionne à nouveau."
+    },
+    "school_failed": {
+      "title": "Les vacances scolaires ne sont plus mises à jour",
+      "description": "Les vacances scolaires n'ont pas pu être téléchargées depuis plus d'une semaine (dernier état : {since}). Les vacances enregistrées restent affichées.\n\nEn général, le service n'est indisponible que temporairement. Si vous n'avez pas besoin des vacances scolaires, désactivez-les sous Planificateur familial → Configurer → Jours fériés et vacances scolaires. Ce message disparaît de lui-même dès que le téléchargement fonctionne à nouveau."
+    }
+  }
+}

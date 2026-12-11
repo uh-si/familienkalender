@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "familienkalender"
-VERSION = "2.6.0"
+VERSION = "3.0.0"
 MAX_USERS = 10
 
 URL_BASE = "/familienkalender_static"
@@ -46,15 +46,16 @@ OPT_ASSIST = "assist"                # Fragen über Assist beantworten
 
 HOUSEHOLD_ID = "hh"
 HOUSEHOLD_COLOR = "#78909c"
-HOUSEHOLD_NAMES = {"de": "Haushalt", "en": "Household", "hu": "Háztartás"}
+HOUSEHOLD_NAMES = {"de": "Haushalt", "en": "Household", "hu": "Háztartás", "es": "Hogar", "fr": "Foyer", "it": "Casa"}
 CELEBRATION_ID = "fe"
 CELEBRATION_COLOR = "#fbc02d"
-CELEBRATION_NAMES = {"de": "Geburts- & Festtage", "en": "Birthdays & occasions", "hu": "Születésnapok és ünnepek"}
+CELEBRATION_NAMES = {"de": "Geburts- & Festtage", "en": "Birthdays & occasions", "hu": "Születésnapok és ünnepek",
+                     "es": "Cumpleaños y celebraciones", "fr": "Anniversaires et fêtes", "it": "Compleanni e ricorrenze"}
 
 PERM_READ = "read"
 PERM_WRITE = "write"
 PERM_FULL = "full"
-LANGUAGES = ("de", "hu", "en")
+LANGUAGES = ("de", "hu", "en", "es", "fr", "it")
 
 PERMISSION_LABELS = {
     PERM_READ: "Nur lesen",

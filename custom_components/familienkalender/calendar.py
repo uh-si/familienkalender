@@ -19,7 +19,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, OPT_SHOW_HOLIDAYS, OPT_SHOW_SCHOOL, OPT_STATE, OPT_ASSUMPTION_BY, SIGNAL_CHANGED, VERSION
-from .holidays_de import holidays_between
+from .holidays_de import holidays_between, is_germany
 from .i18n import tr_name
 from .model import Occurrence
 from .safety import guarded
@@ -30,8 +30,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     ents: list[CalendarEntity] = [PersonCalendar(entry, u) for u in rt.data.users if u["active"]]
     if entry.options.get(OPT_SHOW_HOLIDAYS, True):
         ents.append(HolidayCalendar(entry))
-    if entry.options.get(OPT_SHOW_SCHOOL, True):
-        ents.append(SchoolCalendar(entry))
+    if entry.options.get(OPT_SHOW_SCHOOL, True) and is_germany(entry.options.get(OPT_STATE, "BY")):
+        ents.append(SchoolCalendar(entry))  # Schulferien nur für deutsche Bundesländer
     async_add_entities(ents)
 
 

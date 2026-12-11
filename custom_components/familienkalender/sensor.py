@@ -19,7 +19,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, SIGNAL_CHANGED, VERSION
+from .const import DOMAIN, LANGUAGES, SIGNAL_CHANGED, VERSION
 from .model import Occurrence
 from .query import Query
 from .safety import guarded, on_unload
@@ -29,7 +29,7 @@ SCHOOL_KINDS = ("school_start_today", "school_end_today", "school_start_tomorrow
 
 def _lang(hass) -> str:
     lang = str(getattr(getattr(hass, "config", None), "language", None) or "de")[:2]
-    return lang if lang in ("de", "en", "hu") else "en"
+    return lang if lang in LANGUAGES else "en"
 
 
 class Hub:

@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")" || exit 1
 find .. -name __pycache__ -prune -exec rm -rf {} +
 rc=0
-for t in test_core test_backend test_features test_timetable test_resource test_pdf test_lifecycle check_translations; do
+for t in test_core test_backend test_features test_timetable test_resource test_pdf test_lifecycle check_translations test_languages test_names hassil_check; do
   echo "::group::$t"
   if python3 "$t.py"; then echo "::endgroup::"; else echo "::endgroup::"; echo "::error::$t fehlgeschlagen"; rc=1; fi
 done

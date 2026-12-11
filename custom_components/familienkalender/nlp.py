@@ -1,4 +1,4 @@
-"""Personen und Zeitangaben aus gesprochenen Fragen lesen (Deutsch, Englisch, Ungarisch).
+"""Personen und Zeitangaben aus gesprochenen Fragen lesen (de, en, hu, es, fr, it).
 
 Reines Python, keine Home-Assistant-Abhängigkeit.
 """
@@ -13,16 +13,27 @@ WEEKDAYS = {
     "de": [["montag"], ["dienstag"], ["mittwoch"], ["donnerstag"], ["freitag"], ["samstag", "sonnabend"], ["sonntag"]],
     "en": [["monday"], ["tuesday"], ["wednesday"], ["thursday"], ["friday"], ["saturday"], ["sunday"]],
     "hu": [["hetfo"], ["kedd"], ["szerda"], ["csutortok"], ["pentek"], ["szombat"], ["vasarnap"]],
+    "es": [["lunes"], ["martes"], ["miercoles"], ["jueves"], ["viernes"], ["sabado"], ["domingo"]],
+    "fr": [["lundi"], ["mardi"], ["mercredi"], ["jeudi"], ["vendredi"], ["samedi"], ["dimanche"]],
+    "it": [["lunedi"], ["martedi"], ["mercoledi"], ["giovedi"], ["venerdi"], ["sabato"], ["domenica"]],
 }
 MONTHS = {
     "de": ["januar", "februar", "marz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"],
     "en": ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"],
     "hu": ["januar", "februar", "marcius", "aprilis", "majus", "junius", "julius", "augusztus", "szeptember", "oktober", "november", "december"],
+    "es": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+    "fr": ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"],
+    "it": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
 }
+# Eindeutiger Monatsanfang: fr „juin“/„juillet“, es/it „marzo“ vs. „martes“/„martedì“ – erst der 4. Buchstabe trennt
+MONTH_STEM = {"fr": 4, "es": 4, "it": 4}
 REL = {
     "de": {"heute": 0, "morgen": 1, "ubermorgen": 2},
     "en": {"today": 0, "tonight": 0, "tomorrow": 1},
     "hu": {"ma": 0, "ma este": 0, "holnap": 1, "holnaputan": 2},
+    "es": {"hoy": 0, "esta noche": 0, "esta manana": 0, "esta tarde": 0, "manana": 1, "pasado manana": 2},
+    "fr": {"aujourd hui": 0, "ce soir": 0, "demain": 1, "apres demain": 2},
+    "it": {"oggi": 0, "stasera": 0, "domani": 1, "dopodomani": 2},
 }
 WEEK = {
     "de": {"this": ["diese woche", "dieser woche"], "next": ["nachste woche", "nachsten woche", "kommende woche"],
@@ -30,13 +41,29 @@ WEEK = {
     "en": {"this": ["this week"], "next": ["next week"], "weekend": ["weekend"]},
     "hu": {"this": ["a heten", "ezen a heten", "ezen a het"], "next": ["jovo heten", "jovo het", "kovetkezo heten"],
            "weekend": ["hetvegen", "hetvege"]},
+    "es": {"this": ["esta semana"], "next": ["la proxima semana", "proxima semana", "la semana que viene", "semana que viene"],
+           "weekend": ["fin de semana", "finde"]},
+    "fr": {"this": ["cette semaine"], "next": ["la semaine prochaine", "semaine prochaine"], "weekend": ["week end", "weekend"]},
+    "it": {"this": ["questa settimana"], "next": ["la prossima settimana", "prossima settimana", "la settimana prossima", "settimana prossima"],
+           "weekend": ["fine settimana", "weekend"]},
 }
+# „nächster Montag“ in den anderen Sprachen (Wochentag als {d})
+NEXT_WD = {"de": ["nachsten {d}"], "en": ["next {d}"], "es": ["proximo {d}", "{d} que viene", "{d} proximo"],
+           "fr": ["{d} prochain"], "it": ["{d} prossimo", "prossimo {d}"]}
 # Wörter für „alle/wir“ – keine bestimmte Person
-ALL_WORDS = {"wir", "uns", "ich", "mich", "mir", "we", "us", "i", "me", "mi", "nekunk", "nekem", "en", "familie", "family", "csalad"}
+ALL_WORDS = {"wir", "uns", "ich", "mich", "mir", "we", "us", "i", "me", "mi", "nekunk", "nekem", "en", "familie", "family", "csalad",
+             "nosotros", "nos", "yo", "familia", "nous", "je", "moi", "on", "famille", "noi", "ci", "io", "famiglia"}
 
 
 def detect_lang(text: str, fallback: str = "de") -> str:
-    t = f" {fold(text)} "
+    t = f" {_norm(text)} "
+    # Zuerst die romanischen Sprachen mit eindeutigen Wörtern (Ungarisch „mi“/„ma“ kommt dort auch vor)
+    if re.search(r" (qu|quand|quel|quelle|quels|demain|aujourd|ecole|prochain|prochaine|est ce|il y a|rendez vous)\b", t):
+        return "fr"
+    if re.search(r" (cosa|quando|domani|oggi|dopodomani|scuola|prossimo|prossima|che ora|c e|impegni|appuntamento)\b", t):
+        return "it"
+    if re.search(r" (que|cuando|cual|hay|hoy|manana|colegio|clases|proximo|proxima|cita|cumpleanos)\b", t):
+        return "es"
     if re.search(r" (mi|mikor|milyen|hany|lesz|van|holnap|ma|programja|orarend|tanitas|iskola)\b", t):
         return "hu"
     if re.search(r" (what|when|which|does|do|is|today|tomorrow|school|next)\b", t):
@@ -46,9 +73,15 @@ def detect_lang(text: str, fallback: str = "de") -> str:
     return fallback
 
 
+def _norm(text: str) -> str:
+    """Kleinschreibung ohne Akzente; Apostroph, Bindestrich und Satzzeichen werden zu Leerzeichen
+    („aujourd'hui ?“ → „aujourd hui“). Punkt und Schrägstrich bleiben (Datum „3.12.“ / „3/12“)."""
+    return re.sub(r"\s+", " ", re.sub(r"['’\-?!¿¡,;:\"«»“”„()]", " ", fold(text))).strip()
+
+
 def parse_when(text: str, lang: str, today: date) -> tuple[date, date, str] | None:
     """Zeitraum aus der Frage: (start, ende_exklusiv, art) – art: day | week | weekend."""
-    t = f" {fold(text)} "
+    t = f" {_norm(text)} "
     for phrase, off in sorted(REL.get(lang, {}).items(), key=lambda x: -len(x[0])):
         if f" {phrase} " in t:
             d = today + timedelta(days=off)
@@ -65,7 +98,7 @@ def parse_when(text: str, lang: str, today: date) -> tuple[date, date, str] | No
             sat += timedelta(days=7)
         return max(today, sat), sat + timedelta(days=2), "weekend"
     # Datum „3.12.“ / „3. Dezember“ / „december 3“ / „3 december“
-    m = re.search(r"\b(\d{1,2})\.\s?(\d{1,2})\.?(\d{2,4})?\b", t)
+    m = re.search(r"\b(\d{1,2})[./]\s?(\d{1,2})(?:[./](\d{2,4}))?\b", t)
     d: date | None = None
     if m:
         try:
@@ -77,7 +110,8 @@ def parse_when(text: str, lang: str, today: date) -> tuple[date, date, str] | No
             d = None
     if d is None:
         for i, mon in enumerate(MONTHS.get(lang, [])):
-            for pat in (rf"\b(\d{{1,2}})\.?\s+{mon[:3]}[a-z]*\.?", rf"\b{mon[:3]}[a-z]*\.?\s+(\d{{1,2}})\b"):
+            stem = mon[:MONTH_STEM.get(lang, 3)]
+            for pat in (rf"\b(\d{{1,2}})(?:er|º|o)?\.?\s+(?:de\s+)?{stem}[a-z]*\.?", rf"\b{stem}[a-z]*\.?\s+(\d{{1,2}})\b"):
                 mm = re.search(pat, t)
                 if mm:
                     try:
@@ -98,7 +132,7 @@ def parse_when(text: str, lang: str, today: date) -> tuple[date, date, str] | No
             stem = n[:4] if lang == "hu" else n
             if any(wd == n or (lang != "en" and wd.startswith(stem) and len(wd) <= len(n) + 3) for wd in words):
                 diff = (i - today.weekday()) % 7
-                if lang == "de" and f" nachsten {n}" in t or lang == "en" and f" next {n}" in t:
+                if any(f" {pat.format(d=n)} " in t for pat in NEXT_WD.get(lang, [])):
                     diff = diff or 7
                 dd = today + timedelta(days=diff)
                 return dd, dd + timedelta(days=1), "day"

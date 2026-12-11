@@ -49,7 +49,21 @@ MSG = {
     "hu": {"title": lambda who, wd: f"🎒 Holnap ({wd}): {who}", "wd": ["H", "K", "Sze", "Cs", "P", "Szo", "V"],
            "time": lambda a, b: f"Iskola {a}–{b}", "cancel": lambda n, s: f"{n}. óra: {s} elmarad",
            "sub": lambda n, s: f"{n}. óra helyettesítés: {s}", "none": "A terv szerint nincs tanítás.", "free": "szabad"},
+    "es": {"title": lambda who, wd: f"🎒 Mañana ({wd}): {who}", "wd": ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
+           "time": lambda a, b: f"Clases de {a} a {b}", "cancel": lambda n, s: f"{n}.ª hora ({s}): no hay clase",
+           "sub": lambda n, s: f"{n}.ª hora: sustitución – {s}", "none": "Según el horario no hay clases.", "free": "libre"},
+    "fr": {"title": lambda who, wd: f"🎒 Demain ({wd})\u00a0: {who}", "wd": ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."],
+           "time": lambda a, b: f"Cours de {a} à {b}", "cancel": lambda n, s: f"{_fr_ord(n)} heure ({s})\u00a0: cours annulé",
+           "sub": lambda n, s: f"{_fr_ord(n)} heure\u00a0: remplacement – {s}", "none": "Pas de cours selon l'emploi du temps.", "free": "libre"},
+    "it": {"title": lambda who, wd: f"🎒 Domani ({wd}): {who}", "wd": ["lun", "mar", "mer", "gio", "ven", "sab", "dom"],
+           "time": lambda a, b: f"Lezioni dalle {a} alle {b}", "cancel": lambda n, s: f"{n}ª ora ({s}): lezione annullata",
+           "sub": lambda n, s: f"{n}ª ora: supplenza – {s}", "none": "Nessuna lezione secondo l'orario.", "free": "libero"},
 }
+
+
+def _fr_ord(n: int) -> str:
+    """Französische Ordnungszahl für „heure“ (weiblich): 1re, 2e, 3e …"""
+    return "1re" if n == 1 else f"{n}e"
 
 
 class TimetableError(Exception):

@@ -13,6 +13,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    LANGUAGES,
     DOMAIN,
     OPT_ASSUMPTION_BY,
     OPT_DEFAULT_PERMISSION,
@@ -36,7 +37,7 @@ from .const import (
     PERM_WRITE,
     SIGNAL_CHANGED,
 )
-from .holidays_de import holidays_between
+from .holidays_de import holidays_between, is_germany
 from .ics import IcsError, build_ics, parse_ics
 from .model import EventError, occurrence_payload
 from .timetable import TimetableError
@@ -130,6 +131,7 @@ async def ws_config(hass, connection, msg):
             "permissions": {"write": level in (PERM_WRITE, PERM_FULL), "delete": level == PERM_FULL,
                             "admin": bool(connection.user and connection.user.is_admin)},
             "state": entry.options.get(OPT_STATE),
+            "school": bool(o.get(OPT_SHOW_SCHOOL, True)) and is_germany(o.get(OPT_STATE, "BY")),
             "timetable": {"enabled": bool(o.get(OPT_TT, True)), "blocks": bool(o.get(OPT_TT_BLOCKS, True))},
             "view": {"day_start": int(o.get(OPT_DAY_START, 6)), "day_end": int(o.get(OPT_DAY_END, 20))},
         })
@@ -283,7 +285,7 @@ async def ws_import(hass, connection, msg):
 @websocket_api.websocket_command({
     vol.Required("type"): "familienkalender/export",
     vol.Optional("users"): vol.All([str], vol.Length(max=10)),
-    vol.Optional("lang", default="de"): vol.In(["de", "en", "hu"]),
+    vol.Optional("lang", default="de"): vol.In(list(LANGUAGES)),
 })
 @websocket_api.async_response
 async def ws_export(hass, connection, msg):

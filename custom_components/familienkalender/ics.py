@@ -282,7 +282,7 @@ def _fold(line: str) -> str:
     return "\r\n".join(out)
 
 
-FOR_LABEL = {"de": "Für", "en": "For", "hu": "Kinek"}
+FOR_LABEL = {"de": "Für", "en": "For", "hu": "Kinek", "es": "Para", "fr": "Pour", "it": "Per"}
 
 
 def build_ics(events: list[dict[str, Any]], user_names: dict[str, str], tz: tzinfo, lang: str = "de") -> str:

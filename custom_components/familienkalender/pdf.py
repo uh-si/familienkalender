@@ -36,6 +36,9 @@ PUSH_TEXT = {
     "de": ("📄 Kalenderblatt", "{label} – tippe zum Öffnen."),
     "en": ("📄 Calendar sheet", "{label} – tap to open."),
     "hu": ("📄 Naptárlap", "{label} – koppints a megnyitáshoz."),
+    "es": ("📄 Hoja del calendario", "{label} – toca para abrirla."),
+    "fr": ("📄 Feuille de calendrier", "{label} – touchez pour l'ouvrir."),
+    "it": ("📄 Foglio del calendario", "{label} – tocca per aprirlo."),
 }
 
 

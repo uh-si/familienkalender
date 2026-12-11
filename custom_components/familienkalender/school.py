@@ -19,6 +19,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import STORAGE_KEY_SCHOOL
+from .holidays_de import is_germany
 
 _LOGGER = logging.getLogger(__name__)
 API = "https://openholidaysapi.org/SchoolHolidays"
@@ -48,8 +49,17 @@ class SchoolHolidays:
         except (KeyError, TypeError, ValueError):
             return False
 
+    @property
+    def supported(self) -> bool:
+        """Schulferien gibt es nur für deutsche Bundesländer (bei ES/FR/IT/HU: keine)."""
+        return is_germany(self.state)
+
     async def async_update(self) -> bool:
         """Neu laden. Gibt True zurück, wenn sich etwas geändert hat."""
+        if not self.supported:
+            changed = bool(self.items)
+            self.items, self.failures = [], 0
+            return changed
         session = async_get_clientsession(self.hass)
         year = dt_util.now().year
         found: dict[str, dict[str, str]] = {}
@@ -107,6 +117,8 @@ class SchoolHolidays:
 
     def between(self, start: date, end: date) -> list[dict[str, str]]:
         """Ferien, die [start, end) berühren (Ende inklusive)."""
+        if not self.supported:
+            return []
         s, e = start.isoformat(), (end - timedelta(days=1)).isoformat()
         return [{"start": i["start"], "end": i["end"], "name": i["name"]} for i in self.items
                 if i["start"] <= e and i["end"] >= s]

@@ -292,10 +292,13 @@ async def main():
             check(f"Einstellung {key}={val}: geladen", (entry.state, entry.reason), (ConfigEntryState.LOADED, None))
         check(f"Einstellung {key}: keine Lecks", snapshot(hass), base)
     for opts, label in (({**BASE, OPT_SUBS: []}, "Abos entfernt"), (BASE, "Abo wieder da"),
-                        ({**BASE, OPT_DAY_START: 7, OPT_DAY_END: 19}, "Kernzeit"), ({**BASE, OPT_STATE: "NW"}, "Bundesland"),
+                        ({**BASE, OPT_DAY_START: 7, OPT_DAY_END: 19}, "Kernzeit"), ({**BASE, OPT_STATE: "NW"}, "Bundesland"), ({**BASE, OPT_STATE: "ES"}, "Spanien"), ({**BASE, OPT_STATE: "HU"}, "Ungarn"),
                         (BASE, "zurück")):
         await hass.config_entries.update(entry, opts)
         check(f"{label}: geladen", (entry.state, entry.reason), (ConfigEntryState.LOADED, None))
+        if label in ("Spanien", "Ungarn"):
+            cal_ids = [getattr(e, "_attr_unique_id", "") for e in hass.config_entries.ents.get("calendar", [])]
+            check(f"{label}: kein Schulferien-Kalender", any("schul" in str(x) or "school" in str(x) for x in cal_ids), False)
     check("Nach allen Änderungen: keine Lecks", snapshot(hass), base)
 
     # mehrfaches Neuladen hintereinander

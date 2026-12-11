@@ -3,9 +3,13 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "2.6.0";
+const FK_CARD_VERSION = "3.0.0";
 
-/* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch ---------- */
+/* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch, Spanisch, Französisch, Italienisch ---------- */
+const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
+const frDay = (d) => (d === 1 ? "1er" : String(d));          // „1er décembre“
+const itDay = (d) => (d === 1 ? "1º" : String(d));           // „1º dicembre“
+const itAl = (d) => (d === 8 || d === 11 ? "all'" : "al ");  // „fino all'8“, „fino all'11“, sonst „fino al 3“
 const I18N = {
   de: {
     wd: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
@@ -318,45 +322,367 @@ const I18N = {
       no_push: "Ennél a személynél nincs beállítva push-értesítés.", push_failed: "A küldés nem sikerült – be van állítva a társalkalmazás?",
     },
   },
+  es: {
+    wd: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
+    wdLong: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+    months: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+    monthsShort: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
+    monthTitle: (m, y) => `${cap1(m)} de ${y}`,
+    longDate: (wd, d, m, y) => `${wd}, ${d} de ${m} de ${y}`,
+    shortDate: (wd, d, ms) => `${wd} ${d} ${ms}`,
+    dayTitle: (d, m) => `${d} de ${m}`,
+    span: (a, b, y) => `${cap1(a)} – ${b} ${y}`,
+    kw: (n) => `Sem. ${n}`,
+    list: "Resumen", listMonths: ["1 mes", "3 meses", "6 meses", "1 año"], listEmpty: "No hay eventos en este periodo.",
+    nEvents: (n) => n === 1 ? "1 evento" : `${n} eventos`, listUntil: (d) => `hasta el ${d.getDate()} ${I18N.es.monthsShort[d.getMonth()]}`,
+    search: "Buscar", searchPh: "Buscar eventos…", searchClose: "Cerrar búsqueda", searchMin: "Escribe al menos 2 caracteres.",
+    searchScope: "Busca en el título, el lugar, las notas y las personas, 12 meses hacia atrás y hacia delante.",
+    upcoming: "Próximos eventos", past: "Eventos pasados", noHits: "No hay resultados.", searching: "Buscando…",
+    rangeN: (n) => n === 1 ? "1 día seleccionado" : `${n} días seleccionados`, rangeClear: "Quitar selección",
+    uhr: "", locale: "es-ES", q: (t) => `«${t}»`,
+    household: "Hogar", celebration: "Cumpleaños y celebraciones", editQ: "¿Qué quieres modificar?", editOnly: "Solo este evento", editSeries: "Toda la serie",
+    occNote: "Solo se modificará este evento; el resto de la serie no cambia.", duplicate: "Duplicar",
+    undo: "Deshacer", restored: "Restaurado", moved: "Evento movido", moveQ: "¿Mover el evento periódico?",
+    birthYear: "Año de nacimiento (opcional; muestra la edad)", turns: (n) => n === 1 ? "cumple 1 año" : `cumple ${n} años`, dragHint: "Mantén pulsado y arrastra para mover", dragDayHint: "arrastra a otro día para mover",
+    subFrom: (n) => `Del calendario suscrito «${n}»`, subRo: "Solo lectura: haz los cambios en el calendario original.", subTip: (n) => `Suscripción «${n}», solo lectura`,
+    today: "Hoy", jumpTitle: "Ir a una fecha", enterDate: "o introduce una fecha:", month: "Mes", week: "Semana", day: "Día", event: "Evento", newEvent: "Nuevo evento", editEvent: "Editar evento",
+    prev: "Anterior", next: "Siguiente", more: "Más", show: "Mostrar", hide: "Ocultar",
+    holidays: "Festivos", ferien: "Vacaciones escolares", readOnly: "Solo lectura", readOnlyTip: "Puedes ver los eventos, pero no modificarlos.",
+    moreN: (n) => `+${n} más`, alldayShort: "todo el día", alldayAgenda: "todo<br>el día", alldayDetail: "todo el día",
+    noEvents: "No hay eventos", noEventsAdd: "No hay eventos: toca ＋ para añadir uno.", recurring: "Periódico",
+    confOne: (who, day, t, title, span, sub) => `<b>Coincidencia:</b> ${who.length ? who.join(" y ") + (who.length > 1 ? " ya tienen" : " ya tiene") : "Ya hay"} «${title}» el ${day.toLowerCase()} a las ${t} (${span}${sub ? `, suscripción «${sub}»` : ""}).`,
+    confMore: (n) => n === 1 ? "Además, 1 coincidencia más en la serie." : `Además, ${n} coincidencias más en la serie.`,
+    confN: (n) => `${n} coincidencias con otros eventos.`, confBack: "Volver", confSave: "Guardar de todos modos",
+    whoTitle: "¿Para quién es el evento?", whoHint: "Toca una o varias personas.", everyone: "Todos",
+    qaPh: "Entrada rápida, p. ej. Dentista Max martes 15:00", qaLabel: "Entrada rápida", qaGo: "Aplicar y revisar",
+    qaOr: "o toca las personas", qaNoTitle: "Falta el título", qaNoWho: "Elige una persona",
+    qaEx: "Ejemplos: «Dentista Max martes a las 15» · «Voleibol Lena todos los martes y jueves de 17 a 18:30» · «Cumpleaños de la abuela 12 de marzo» · «Basura cada dos semanas el viernes Hogar» · «Reunión de padres Papá Mamá 8 de diciembre a las 19:30 @ Colegio»",
+    cancel: "Cancelar", cont: "Siguiente", save: "Guardar", del: "Eliminar", edit: "Editar", close: "Cerrar",
+    seriesNote: "↻ Evento periódico: los cambios se aplican a toda la serie.", titlePh: "Título, p. ej. Dentista",
+    forWho: "Para", allDay: "Todo el día", start: "Inicio", end: "Fin", repeat: "Repetir",
+    untilTip: "Termina el (vacío = sin fin)", untilHint: "A la derecha: la repetición termina el (vacío = sin fin)",
+    freqs: ["Nunca", "Cada día", "Cada semana", "Cada mes", "Cada año"],
+    rmodes: ["Nunca", "Cada día", "Cada semana", "Cada 2 semanas", "Cada mes", "Cada año", "Personalizado…"],
+    everyPre: "Cada", units: { daily: "días", weekly: "semanas", monthly: "meses", yearly: "años" },
+    every: (n, f) => `Cada ${n} ${({ daily: "días", weekly: "semanas", monthly: "meses", yearly: "años" })[f]}`, onDays: "Estos días",
+    reminder: "Recordatorio (push)", rem: ["Al empezar", "5 min", "15 min", "30 min", "1 hora", "2 horas", "1 día", "2 días", "1 semana"], remOnDay: "El mismo día",
+    remList: ["al empezar", "5 min antes", "15 min antes", "30 min antes", "1 hora antes", "2 horas antes", "1 día antes", "2 días antes", "1 semana antes"], remListDay: "el mismo día",
+    until: (d) => `hasta el ${d.getDate()} de ${I18N.es.months[d.getMonth()]} de ${d.getFullYear()}`,
+    location: "Lugar", notes: "Notas", optional: "opcional",
+    bulkBtn: (n) => `Eliminar los ${n}`, bulkHits: (n) => n === 1 ? "1 resultado" : `${n} resultados`, bulkQ: (n) => `¿Eliminar ${n} eventos?`,
+    bulkInfo: (q) => `Se eliminarán todos los resultados de la búsqueda «${q}».`, bulkRange: (a, b) => `Periodo: ${a} – ${b}`,
+    bulkSeries: (n) => n === 1 ? "Incluye 1 evento periódico: se eliminará con todas sus repeticiones." : `Incluye ${n} eventos periódicos: se eliminarán con todas sus repeticiones.`,
+    bulkSkip: (n) => n === 1 ? "1 evento suscrito se mantiene (solo lectura)." : `${n} eventos suscritos se mantienen (solo lectura).`,
+    bulkUndoHint: "Justo después puedes recuperarlo todo con «Deshacer».", bulkDo: (n) => `Eliminar ${n} eventos`,
+    bulkDone: (n) => n === 1 ? "1 evento eliminado" : `${n} eventos eliminados`,
+    delQ: "¿Eliminar el evento?", delRec: (t) => `«${t}» es un evento periódico.`, delFinal: (t) => `«${t}» se eliminará definitivamente.`,
+    onlyThis: "Solo este", wholeSeries: "Toda la serie",
+    importTitle: "Importar eventos", importHint: "Elige un archivo .ics (p. ej., de Google, Outlook o Calendario de Apple) y para quién son los eventos.",
+    importBtn: "Importar", importing: "Importando…", importMenu: "Importar eventos (ICS)", exportMenu: "Exportar eventos (ICS)",
+    exportTitle: "Exportar eventos", exportHint: "Crea un archivo .ics que puedes importar en otros calendarios.", exportFrom: "Eventos de", download: "Descargar",
+    printMenu: "Imprimir / PDF", printTitle: "Imprimir hoja de calendario", printPeople: "Personas", printColor: "Color",
+    printColors: ["Color", "Blanco y negro"], printBtn: "Imprimir", pdfBtn: "Crear PDF", pdfBusy: "Creando PDF…",
+    printLoading: "Creando vista previa…", pdfDone: "PDF guardado", pdfOpen: "Abrir PDF", pdfAgain: "Otra hoja",
+    pdfSendTo: (n) => `Enviar a ${n}`, pdfSent: (n) => `Enviado a ${n}`, pdfNoPush: "Para enviarlo a un móvil, configura un servicio de notificaciones para una persona en los ajustes.",
+    pdfStored: "Guardado en Home Assistant en Multimedia › Familienkalender. Se conservan las 10 últimas hojas.",
+    pdfFail: "No se ha podido crear el PDF", sendFail: "Error al enviar", printedOn: (d) => `Impreso el ${d}`,
+    sheetWeek: (s, e) => s.getFullYear() !== e.getFullYear() ? `${s.getDate()} de ${I18N.es.months[s.getMonth()]} de ${s.getFullYear()} – ${e.getDate()} de ${I18N.es.months[e.getMonth()]} de ${e.getFullYear()}`
+      : s.getMonth() !== e.getMonth() ? `${s.getDate()} de ${I18N.es.months[s.getMonth()]} – ${e.getDate()} de ${I18N.es.months[e.getMonth()]} de ${e.getFullYear()}`
+      : `${s.getDate()}–${e.getDate()} de ${I18N.es.months[e.getMonth()]} de ${e.getFullYear()}`,
+    sheetDay: (d) => `${d.getDate()} ${I18N.es.monthsShort[d.getMonth()]}`,
+    tt: "Horario", ttEmpty: "Todavía no hay ningún horario.", ttEmptyHint: "Crea un horario para cada niño, con sus propias horas de clase y, si hace falta, semanas A/B. Las vacaciones escolares y los festivos se reconocen automáticamente.",
+    ttCreate: "Crear horario", ttEdit: "Editar", ttDone: "Listo", ttSettings: "Horas y ajustes", ttSubjects: "Asignaturas",
+    ttEditHint: "Toca una clase para modificarla.", ttWeekN: (k) => `Semana ${k}`, ttBreak: (m) => `Recreo · ${m} min`, ttFree: "sin clase",
+    ttCancel: "no hay clase", ttSub: "Sustitución", ttSchoolLbl: "colegio", ttNewTitle: "Nuevo horario", ttFor: "¿Para quién?",
+    ttLabel: "Etiqueta (opcional)", ttLabelPh: "p. ej. 1.º ESO · Colegio San José", ttGrid: "Horas de clase",
+    ttGridStd: "Horario habitual (desde las 8:00, 45 minutos)", ttGridCopy: (n) => `Igual que ${n}`, ttGridHint: "Las horas y el número de clases se pueden ajustar después en «Horas y ajustes».",
+    ttAB: "Semanas A/B (las clases cambian cada semana)", ttSat: "También hay clase los sábados",
+    ttCellTitle: (wd, n, w) => `${wd}, ${n}.ª hora${w ? ` · ${w}` : ""}`, ttSubjName: "Asignatura", ttNone: "Sin clase",
+    ttEditSubjects: "Editar asignaturas", ttRoom: "Aula", ttTeacher: "Profesor/a", ttBoth: "Igual en las semanas A y B", ttPeriod: (n) => `${n}.ª hora`,
+    ttAsPlanned: "Según el horario", ttSetCancel: "No hay clase", ttSetSub: "Sustitución / otra asignatura", ttChangeHint: "Solo se aplica a este día; el horario no cambia.",
+    ttSubjHint: "Color, nombre, abreviatura y una nota para el recordatorio de la tarde anterior (p. ej., «Traer la ropa de deporte»).", ttColor: "Color",
+    ttSubjShort: "Abrev.", ttSubjNotePh: "Nota (opcional)", ttAddSubj: "Añadir asignatura", ttAddPeriod: "Añadir clase", ttThisWeek: "Semana actual",
+    ttRemind: "Recordatorio de la tarde anterior para", ttRemindHint: "Notificación push la tarde antes de cada día de clase con el horario, las clases canceladas y las notas de las asignaturas. La hora se define en Configurar → Horario escolar.",
+    ttDelete: "Eliminar horario", ttDeleteQ: "¿Seguro? Vuelve a tocar", ttSaveFail: "Error al guardar", ttCreated: "Horario creado: ahora añade las clases",
+    ttDeleted: "Horario eliminado", ttSheetTitle: (n) => `Horario de ${n}`, ttSlug: "Horario", ttMoreSheets: (n) => n === 1 ? "+ 1 hoja más" : `+ ${n} hojas más`, ttPrintWho: "Horarios",
+    ttDefaultSubjects: [["Lengua", "Len", "#e53935"], ["Matemáticas", "Mat", "#1e88e5"], ["Inglés", "Ing", "#8e24aa"], ["Educación Física", "EF", "#43a047", "Traer la ropa de deporte"],
+      ["Ciencias Naturales", "CN", "#7cb342"], ["Ciencias Sociales", "CS", "#8d6e63"], ["Plástica", "Plá", "#fb8c00"], ["Música", "Mús", "#f06292"], ["Religión / Valores", "Rel", "#5c6bc0"],
+      ["Tecnología", "Tec", "#546e7a"], ["Francés", "Fra", "#3949ab"], ["Alemán", "Ale", "#f9a825"], ["Biología y Geología", "ByG", "#00897b"],
+      ["Física y Química", "FyQ", "#00acc1"], ["Geografía e Historia", "GeH", "#26a69a"], ["Informática", "Inf", "#6d4c41"]],
+    errTitle: "Introduce un título.", errPerson: "Elige al menos una persona.", errDate: "Elige una fecha.", errFile: "Elige un archivo.",
+    created: "Evento creado", saved: "Evento guardado", deleted: "Evento eliminado", imported: (n) => n === 1 ? "1 evento importado" : `${n} eventos importados`,
+    loadFail: "No se han podido cargar los eventos", saveFail: "Error al guardar", deleteFail: "Error al eliminar", importFail: "Error al importar", exportFail: "Error al exportar",
+    notSetup: "La integración «Familienkalender» no está configurada o no está disponible.",
+    srv: {
+      unauthorized: "No tienes permiso para hacer esto. Ponte en contacto con el administrador.", title: "Introduce un título.",
+      person: "Elige al menos una persona.", date: "Fecha u hora no válida.", recurrence: "Ajuste de repetición no válido.",
+      recurrence_end: "La repetición termina antes del primer evento.", gone: "Este evento ya no existe.", range: "Intervalo de tiempo no válido.",
+      not_setup: "El calendario familiar no está configurado.", ics_invalid: "No es un archivo ICS válido.",
+      ics_too_big: "El archivo es demasiado grande (máx. 3 MB).", ics_too_many: "El archivo contiene demasiados eventos.", invalid: "Entrada no válida.",
+      birth_year: "Año de nacimiento no válido.",
+      tt_invalid: "Datos del horario no válidos.", tt_time: "Revisa las horas de clase: cada clase necesita inicio y fin, sin solaparse.", tt_exists: "Esta persona ya tiene un horario.",
+      pdf_invalid: "El PDF no es válido.", pdf_too_big: "El PDF es demasiado grande.", pdf_gone: "Esta hoja ya no existe: vuelve a crearla.",
+      no_push: "No hay ninguna notificación push configurada para esta persona.", push_failed: "Error al enviar: ¿está configurada la aplicación complementaria?",
+    },
+  },
+  fr: {
+    wd: ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."],
+    wdLong: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    months: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    monthsShort: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+    monthTitle: (m, y) => `${cap1(m)} ${y}`,
+    longDate: (wd, d, m, y) => `${wd} ${frDay(d)} ${m} ${y}`,
+    shortDate: (wd, d, ms) => `${wd} ${frDay(d)} ${ms}`,
+    dayTitle: (d, m) => `${frDay(d)} ${m}`,
+    span: (a, b, y) => `${cap1(a)} – ${b} ${y}`,
+    kw: (n) => `Sem. ${n}`,
+    list: "Planning", listMonths: ["1 mois", "3 mois", "6 mois", "1 an"], listEmpty: "Aucun événement sur cette période.",
+    nEvents: (n) => n < 2 ? `${n} événement` : `${n} événements`, listUntil: (d) => `jusqu'au ${frDay(d.getDate())} ${I18N.fr.monthsShort[d.getMonth()]}`,
+    search: "Rechercher", searchPh: "Rechercher des événements…", searchClose: "Fermer la recherche", searchMin: "Saisissez au moins 2 caractères.",
+    searchScope: "Recherche dans le titre, le lieu, les notes et les personnes, 12 mois en arrière et en avant.",
+    upcoming: "Événements à venir", past: "Événements passés", noHits: "Aucun résultat.", searching: "Recherche…",
+    rangeN: (n) => n < 2 ? `${n} jour sélectionné` : `${n} jours sélectionnés`, rangeClear: "Annuler la sélection",
+    uhr: "", locale: "fr-FR", q: (t) => `« ${t} »`,
+    household: "Foyer", celebration: "Anniversaires et fêtes", editQ: "Que voulez-vous modifier ?", editOnly: "Cet événement uniquement", editSeries: "Toute la série",
+    occNote: "Seul cet événement sera modifié ; le reste de la série ne change pas.", duplicate: "Dupliquer",
+    undo: "Annuler", restored: "Restauré", moved: "Événement déplacé", moveQ: "Déplacer l'événement récurrent ?",
+    birthYear: "Année de naissance (facultatif, affiche l'âge)", turns: (n) => n < 2 ? `aura ${n} an` : `aura ${n} ans`, dragHint: "Maintenez appuyé puis faites glisser pour déplacer", dragDayHint: "faites glisser vers un autre jour pour déplacer",
+    subFrom: (n) => `Du calendrier abonné « ${n} »`, subRo: "Lecture seule : modifiez-le dans le calendrier d'origine.", subTip: (n) => `Abonnement « ${n} » – lecture seule`,
+    today: "Aujourd'hui", jumpTitle: "Aller à une date", enterDate: "ou saisissez une date :", month: "Mois", week: "Semaine", day: "Jour", event: "Événement", newEvent: "Nouvel événement", editEvent: "Modifier l'événement",
+    prev: "Précédent", next: "Suivant", more: "Plus", show: "Afficher", hide: "Masquer",
+    holidays: "Jours fériés", ferien: "Vacances scolaires", readOnly: "Lecture seule", readOnlyTip: "Vous pouvez voir les événements, mais pas les modifier.",
+    moreN: (n) => `+${n} autre${n > 1 ? "s" : ""}`, alldayShort: "journée", alldayAgenda: "toute la<br>journée", alldayDetail: "toute la journée",
+    noEvents: "Aucun événement", noEventsAdd: "Aucun événement – touchez ＋ pour en ajouter un.", recurring: "Récurrent",
+    confOne: (who, day, t, title, span, sub) => `<b>Chevauchement :</b> ${who.length ? who.join(" et ") + (who.length > 1 ? " ont déjà" : " a déjà") : "Il y a déjà"} « ${title} » le ${day.toLowerCase()} à ${t} (${span}${sub ? `, abonnement « ${sub} »` : ""}).`,
+    confMore: (n) => n === 1 ? "Et 1 autre chevauchement dans la série." : `Et ${n} autres chevauchements dans la série.`,
+    confN: (n) => `${n} chevauchements avec d'autres événements.`, confBack: "Retour", confSave: "Enregistrer quand même",
+    whoTitle: "Pour qui est cet événement ?", whoHint: "Touchez une ou plusieurs personnes.", everyone: "Tout le monde",
+    qaPh: "Saisie rapide, p. ex. Dentiste Max mardi 15h", qaLabel: "Saisie rapide", qaGo: "Appliquer et vérifier",
+    qaOr: "ou touchez les personnes", qaNoTitle: "Titre manquant", qaNoWho: "Choisissez une personne",
+    qaEx: "Exemples : « Dentiste Max mardi 15h » · « Volley Lena tous les mardis et jeudis de 17h à 18h30 » · « Anniversaire de Mamie 12 mars » · « Poubelles toutes les deux semaines vendredi Foyer » · « Réunion parents Papa Maman 8 décembre 19h30 @ École »",
+    cancel: "Annuler", cont: "Suivant", save: "Enregistrer", del: "Supprimer", edit: "Modifier", close: "Fermer",
+    seriesNote: "↻ Événement récurrent : les modifications s'appliquent à toute la série.", titlePh: "Titre, p. ex. Dentiste",
+    forWho: "Pour", allDay: "Toute la journée", start: "Début", end: "Fin", repeat: "Répéter",
+    untilTip: "Se termine le (vide = sans fin)", untilHint: "À droite : la répétition se termine le (vide = sans fin)",
+    freqs: ["Jamais", "Tous les jours", "Toutes les semaines", "Tous les mois", "Tous les ans"],
+    rmodes: ["Jamais", "Tous les jours", "Toutes les semaines", "Toutes les 2 semaines", "Tous les mois", "Tous les ans", "Personnalisé…"],
+    everyPre: "Tous les", units: { daily: "jours", weekly: "semaines", monthly: "mois", yearly: "ans" },
+    every: (n, f) => f === "weekly" ? `Toutes les ${n} semaines` : `Tous les ${n} ${({ daily: "jours", monthly: "mois", yearly: "ans" })[f]}`, onDays: "Ces jours-là",
+    reminder: "Rappel (push)", rem: ["Au début", "5 min", "15 min", "30 min", "1 heure", "2 heures", "1 jour", "2 jours", "1 semaine"], remOnDay: "Le jour même",
+    remList: ["au début", "5 min avant", "15 min avant", "30 min avant", "1 heure avant", "2 heures avant", "1 jour avant", "2 jours avant", "1 semaine avant"], remListDay: "le jour même",
+    until: (d) => `jusqu'au ${frDay(d.getDate())} ${I18N.fr.months[d.getMonth()]} ${d.getFullYear()}`,
+    location: "Lieu", notes: "Notes", optional: "facultatif",
+    bulkBtn: (n) => `Supprimer les ${n}`, bulkHits: (n) => n < 2 ? `${n} résultat` : `${n} résultats`, bulkQ: (n) => `Supprimer ${n} événements ?`,
+    bulkInfo: (q) => `Tous les résultats de la recherche « ${q} » seront supprimés.`, bulkRange: (a, b) => `Période : ${a} – ${b}`,
+    bulkSeries: (n) => n === 1 ? "Dont 1 événement récurrent : il sera supprimé avec toutes ses répétitions." : `Dont ${n} événements récurrents : ils seront supprimés avec toutes leurs répétitions.`,
+    bulkSkip: (n) => n === 1 ? "1 événement d'abonnement est conservé (lecture seule)." : `${n} événements d'abonnement sont conservés (lecture seule).`,
+    bulkUndoHint: "Juste après, vous pouvez tout récupérer avec « Annuler ».", bulkDo: (n) => `Supprimer ${n} événements`,
+    bulkDone: (n) => n < 2 ? `${n} événement supprimé` : `${n} événements supprimés`,
+    delQ: "Supprimer l'événement ?", delRec: (t) => `« ${t} » est un événement récurrent.`, delFinal: (t) => `« ${t} » sera supprimé définitivement.`,
+    onlyThis: "Celui-ci uniquement", wholeSeries: "Toute la série",
+    importTitle: "Importer des événements", importHint: "Choisissez un fichier .ics (p. ex. de Google, Outlook ou Calendrier Apple) et pour qui sont les événements.",
+    importBtn: "Importer", importing: "Importation…", importMenu: "Importer des événements (ICS)", exportMenu: "Exporter des événements (ICS)",
+    exportTitle: "Exporter des événements", exportHint: "Crée un fichier .ics que vous pouvez importer dans d'autres calendriers.", exportFrom: "Événements de", download: "Télécharger",
+    printMenu: "Imprimer / PDF", printTitle: "Imprimer une feuille de calendrier", printPeople: "Personnes", printColor: "Couleur",
+    printColors: ["Couleur", "Noir et blanc"], printBtn: "Imprimer", pdfBtn: "Créer un PDF", pdfBusy: "Création du PDF…",
+    printLoading: "Création de l'aperçu…", pdfDone: "PDF enregistré", pdfOpen: "Ouvrir le PDF", pdfAgain: "Une autre feuille",
+    pdfSendTo: (n) => `Envoyer à ${n}`, pdfSent: (n) => `Envoyé à ${n}`, pdfNoPush: "Pour l'envoyer sur un téléphone, définissez un service de notification pour une personne dans les paramètres.",
+    pdfStored: "Enregistré dans Home Assistant sous Médias › Familienkalender. Les 10 dernières feuilles sont conservées.",
+    pdfFail: "Impossible de créer le PDF", sendFail: "Échec de l'envoi", printedOn: (d) => `Imprimé le ${d}`,
+    sheetWeek: (s, e) => s.getFullYear() !== e.getFullYear() ? `${frDay(s.getDate())} ${I18N.fr.months[s.getMonth()]} ${s.getFullYear()} – ${frDay(e.getDate())} ${I18N.fr.months[e.getMonth()]} ${e.getFullYear()}`
+      : s.getMonth() !== e.getMonth() ? `${frDay(s.getDate())} ${I18N.fr.months[s.getMonth()]} – ${frDay(e.getDate())} ${I18N.fr.months[e.getMonth()]} ${e.getFullYear()}`
+      : `${frDay(s.getDate())}–${e.getDate()} ${I18N.fr.months[e.getMonth()]} ${e.getFullYear()}`,
+    sheetDay: (d) => `${frDay(d.getDate())} ${I18N.fr.monthsShort[d.getMonth()]}`,
+    tt: "Emploi du temps", ttEmpty: "Pas encore d'emploi du temps.", ttEmptyHint: "Créez un emploi du temps pour chaque enfant, avec ses propres horaires et, si besoin, des semaines A/B. Les vacances scolaires et les jours fériés sont reconnus automatiquement.",
+    ttCreate: "Créer un emploi du temps", ttEdit: "Modifier", ttDone: "Terminé", ttSettings: "Horaires et réglages", ttSubjects: "Matières",
+    ttEditHint: "Touchez un cours pour le modifier.", ttWeekN: (k) => `Semaine ${k}`, ttBreak: (m) => `Récréation · ${m} min`, ttFree: "pas de cours",
+    ttCancel: "annulé", ttSub: "Remplacement", ttSchoolLbl: "école", ttNewTitle: "Nouvel emploi du temps", ttFor: "Pour qui ?",
+    ttLabel: "Libellé (facultatif)", ttLabelPh: "p. ex. 6e B · Collège Jean-Moulin", ttGrid: "Horaires des cours",
+    ttGridStd: "Horaires habituels (à partir de 8 h, 45 minutes)", ttGridCopy: (n) => `Comme ${n}`, ttGridHint: "Vous pourrez ajuster les horaires et le nombre de cours plus tard sous « Horaires et réglages ».",
+    ttAB: "Semaines A/B (les cours changent chaque semaine)", ttSat: "Cours aussi le samedi",
+    ttCellTitle: (wd, n, w) => `${wd}, ${n === 1 ? "1re" : `${n}e`} heure${w ? ` · ${w}` : ""}`, ttSubjName: "Matière", ttNone: "Pas de cours",
+    ttEditSubjects: "Modifier les matières", ttRoom: "Salle", ttTeacher: "Enseignant", ttBoth: "Identique en semaines A et B", ttPeriod: (n) => `${n === 1 ? "1re" : `${n}e`} heure`,
+    ttAsPlanned: "Comme prévu", ttSetCancel: "Annulé", ttSetSub: "Remplacement / autre matière", ttChangeHint: "S'applique uniquement à ce jour ; l'emploi du temps lui-même ne change pas.".replace(" ;", " ;"),
+    ttSubjHint: "Couleur, nom, abréviation et une note pour le rappel de la veille (p. ex. « Prendre ses affaires de sport »).", ttColor: "Couleur",
+    ttSubjShort: "Abrév.", ttSubjNotePh: "Note (facultatif)", ttAddSubj: "Ajouter une matière", ttAddPeriod: "Ajouter un cours", ttThisWeek: "Semaine en cours",
+    ttRemind: "Rappel de la veille pour", ttRemindHint: "Notification push la veille de chaque jour d'école avec les horaires, les cours annulés et les notes des matières. L'heure se règle sous Configurer → Emploi du temps.",
+    ttDelete: "Supprimer l'emploi du temps", ttDeleteQ: "Vraiment supprimer ? Touchez à nouveau", ttSaveFail: "Échec de l'enregistrement", ttCreated: "Emploi du temps créé – ajoutez maintenant les cours",
+    ttDeleted: "Emploi du temps supprimé", ttSheetTitle: (n) => `Emploi du temps de ${n}`, ttSlug: "Emploi-du-temps", ttMoreSheets: (n) => n === 1 ? "+ 1 autre feuille" : `+ ${n} autres feuilles`, ttPrintWho: "Emplois du temps",
+    ttDefaultSubjects: [["Français", "Fr", "#e53935"], ["Mathématiques", "Ma", "#1e88e5"], ["Anglais", "An", "#8e24aa"], ["EPS", "EPS", "#43a047", "Prendre ses affaires de sport"],
+      ["SVT", "SVT", "#7cb342"], ["Histoire-géographie", "HG", "#8d6e63"], ["Arts plastiques", "AP", "#fb8c00"], ["Éducation musicale", "Mu", "#f06292"], ["EMC", "EMC", "#5c6bc0"],
+      ["Technologie", "Te", "#546e7a"], ["Espagnol", "Es", "#3949ab"], ["Allemand", "Al", "#f9a825"], ["Physique-chimie", "PC", "#00897b"],
+      ["Sciences", "Sc", "#00acc1"], ["Latin", "La", "#26a69a"], ["Informatique", "In", "#6d4c41"]],
+    errTitle: "Veuillez saisir un titre.", errPerson: "Veuillez choisir au moins une personne.", errDate: "Veuillez choisir une date.", errFile: "Veuillez choisir un fichier.",
+    created: "Événement créé", saved: "Événement enregistré", deleted: "Événement supprimé", imported: (n) => n < 2 ? `${n} événement importé` : `${n} événements importés`,
+    loadFail: "Impossible de charger les événements", saveFail: "Échec de l'enregistrement", deleteFail: "Échec de la suppression", importFail: "Échec de l'importation", exportFail: "Échec de l'exportation",
+    notSetup: "L'intégration « Familienkalender » n'est pas configurée ou n'est pas accessible.",
+    srv: {
+      unauthorized: "Vous n'avez pas l'autorisation de faire cela. Contactez l'administrateur.", title: "Veuillez saisir un titre.",
+      person: "Veuillez choisir au moins une personne.", date: "Date ou heure non valide.", recurrence: "Réglage de répétition non valide.",
+      recurrence_end: "La répétition se termine avant le premier événement.", gone: "Cet événement n'existe plus.", range: "Période non valide.",
+      not_setup: "Le calendrier familial n'est pas configuré.", ics_invalid: "Ce n'est pas un fichier ICS valide.",
+      ics_too_big: "Le fichier est trop volumineux (3 Mo max.).", ics_too_many: "Le fichier contient trop d'événements.", invalid: "Saisie non valide.",
+      birth_year: "Année de naissance non valide.",
+      tt_invalid: "Données d'emploi du temps non valides.", tt_time: "Vérifiez les horaires : chaque cours doit avoir un début et une fin, sans chevauchement.", tt_exists: "Cette personne a déjà un emploi du temps.",
+      pdf_invalid: "Le PDF n'est pas valide.", pdf_too_big: "Le PDF est trop volumineux.", pdf_gone: "Cette feuille n'existe plus – veuillez la recréer.",
+      no_push: "Aucune notification push n'est définie pour cette personne.", push_failed: "Échec de l'envoi – l'application compagnon est-elle configurée ?",
+    },
+  },
+  it: {
+    wd: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"],
+    wdLong: ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"],
+    months: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+    monthsShort: ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
+    monthTitle: (m, y) => `${cap1(m)} ${y}`,
+    longDate: (wd, d, m, y) => `${wd} ${itDay(d)} ${m} ${y}`,
+    shortDate: (wd, d, ms) => `${wd} ${d} ${ms}`,
+    dayTitle: (d, m) => `${itDay(d)} ${m}`,
+    span: (a, b, y) => `${cap1(a)} – ${b} ${y}`,
+    kw: (n) => `Sett. ${n}`,
+    list: "Agenda", listMonths: ["1 mese", "3 mesi", "6 mesi", "1 anno"], listEmpty: "Nessun evento in questo periodo.",
+    nEvents: (n) => n === 1 ? "1 evento" : `${n} eventi`, listUntil: (d) => `fino ${itAl(d.getDate())}${d.getDate()} ${I18N.it.monthsShort[d.getMonth()]}`,
+    search: "Cerca", searchPh: "Cerca eventi…", searchClose: "Chiudi la ricerca", searchMin: "Inserisci almeno 2 caratteri.",
+    searchScope: "Cerca nel titolo, nel luogo, nelle note e nelle persone, 12 mesi indietro e avanti.",
+    upcoming: "Prossimi eventi", past: "Eventi passati", noHits: "Nessun risultato.", searching: "Ricerca in corso…",
+    rangeN: (n) => n === 1 ? "1 giorno selezionato" : `${n} giorni selezionati`, rangeClear: "Annulla selezione",
+    uhr: "", locale: "it-IT", q: (t) => `«${t}»`,
+    household: "Casa", celebration: "Compleanni e ricorrenze", editQ: "Cosa vuoi modificare?", editOnly: "Solo questo evento", editSeries: "Tutta la serie",
+    occNote: "Verrà modificato solo questo evento; il resto della serie resta invariato.", duplicate: "Duplica",
+    undo: "Annulla", restored: "Ripristinato", moved: "Evento spostato", moveQ: "Spostare l'evento ricorrente?",
+    birthYear: "Anno di nascita (facoltativo, mostra l'età)", turns: (n) => n === 1 ? "compie 1 anno" : `compie ${n} anni`, dragHint: "Tieni premuto e trascina per spostare", dragDayHint: "trascina su un altro giorno per spostare",
+    subFrom: (n) => `Dal calendario in abbonamento «${n}»`, subRo: "Sola lettura: modificalo nel calendario originale.", subTip: (n) => `Abbonamento «${n}», sola lettura`,
+    today: "Oggi", jumpTitle: "Vai a una data", enterDate: "oppure inserisci una data:", month: "Mese", week: "Settimana", day: "Giorno", event: "Evento", newEvent: "Nuovo evento", editEvent: "Modifica evento",
+    prev: "Indietro", next: "Avanti", more: "Altro", show: "Mostra", hide: "Nascondi",
+    holidays: "Festività", ferien: "Vacanze scolastiche", readOnly: "Sola lettura", readOnlyTip: "Puoi vedere gli eventi, ma non modificarli.",
+    moreN: (n) => n === 1 ? "+1 altro" : `+${n} altri`, alldayShort: "tutto il giorno", alldayAgenda: "tutto il<br>giorno", alldayDetail: "tutto il giorno",
+    noEvents: "Nessun evento", noEventsAdd: "Nessun evento: tocca ＋ per aggiungerne uno.", recurring: "Ricorrente",
+    confOne: (who, day, t, title, span, sub) => `<b>Sovrapposizione:</b> ${who.length ? who.join(" e ") + (who.length > 1 ? " hanno già" : " ha già") : "C'è già"} «${title}» ${day.toLowerCase()} alle ${t} (${span}${sub ? `, abbonamento «${sub}»` : ""}).`,
+    confMore: (n) => n === 1 ? "Inoltre 1 altra sovrapposizione nella serie." : `Inoltre altre ${n} sovrapposizioni nella serie.`,
+    confN: (n) => `${n} sovrapposizioni con altri eventi.`, confBack: "Indietro", confSave: "Salva comunque",
+    whoTitle: "Per chi è questo evento?", whoHint: "Tocca una o più persone.", everyone: "Tutti",
+    qaPh: "Inserimento rapido, ad es. Dentista Max martedì alle 15", qaLabel: "Inserimento rapido", qaGo: "Applica e controlla",
+    qaOr: "oppure tocca le persone", qaNoTitle: "Manca il titolo", qaNoWho: "Scegli una persona",
+    qaEx: "Esempi: «Dentista Max martedì alle 15» · «Pallavolo Lena ogni martedì e giovedì dalle 17 alle 18:30» · «Compleanno della nonna 12 marzo» · «Rifiuti ogni due settimane venerdì Casa» · «Colloqui Papà Mamma 8 dicembre alle 19:30 @ Scuola»",
+    cancel: "Annulla", cont: "Avanti", save: "Salva", del: "Elimina", edit: "Modifica", close: "Chiudi",
+    seriesNote: "↻ Evento ricorrente: le modifiche valgono per tutta la serie.", titlePh: "Titolo, ad es. Dentista",
+    forWho: "Per", allDay: "Tutto il giorno", start: "Inizio", end: "Fine", repeat: "Ripeti",
+    untilTip: "Termina il (vuoto = per sempre)", untilHint: "A destra: la ripetizione termina il (vuoto = per sempre)",
+    freqs: ["Mai", "Ogni giorno", "Ogni settimana", "Ogni mese", "Ogni anno"],
+    rmodes: ["Mai", "Ogni giorno", "Ogni settimana", "Ogni 2 settimane", "Ogni mese", "Ogni anno", "Personalizzata…"],
+    everyPre: "Ogni", units: { daily: "giorni", weekly: "settimane", monthly: "mesi", yearly: "anni" },
+    every: (n, f) => `Ogni ${n} ${({ daily: "giorni", weekly: "settimane", monthly: "mesi", yearly: "anni" })[f]}`, onDays: "In questi giorni",
+    reminder: "Promemoria (push)", rem: ["All'inizio", "5 min", "15 min", "30 min", "1 ora", "2 ore", "1 giorno", "2 giorni", "1 settimana"], remOnDay: "Il giorno stesso",
+    remList: ["all'inizio", "5 min prima", "15 min prima", "30 min prima", "1 ora prima", "2 ore prima", "1 giorno prima", "2 giorni prima", "1 settimana prima"], remListDay: "il giorno stesso",
+    until: (d) => `fino ${itAl(d.getDate())}${itDay(d.getDate())} ${I18N.it.months[d.getMonth()]} ${d.getFullYear()}`,
+    location: "Luogo", notes: "Note", optional: "facoltativo",
+    bulkBtn: (n) => `Elimina tutti (${n})`, bulkHits: (n) => n === 1 ? "1 risultato" : `${n} risultati`, bulkQ: (n) => `Eliminare ${n} eventi?`,
+    bulkInfo: (q) => `Verranno eliminati tutti i risultati della ricerca «${q}».`, bulkRange: (a, b) => `Periodo: ${a} – ${b}`,
+    bulkSeries: (n) => n === 1 ? "Include 1 evento ricorrente: verrà eliminato con tutte le sue ripetizioni." : `Include ${n} eventi ricorrenti: verranno eliminati con tutte le loro ripetizioni.`,
+    bulkSkip: (n) => n === 1 ? "1 evento in abbonamento resta (sola lettura)." : `${n} eventi in abbonamento restano (sola lettura).`,
+    bulkUndoHint: "Subito dopo puoi recuperare tutto con «Annulla».", bulkDo: (n) => `Elimina ${n} eventi`,
+    bulkDone: (n) => n === 1 ? "1 evento eliminato" : `${n} eventi eliminati`,
+    delQ: "Eliminare l'evento?", delRec: (t) => `«${t}» è un evento ricorrente.`, delFinal: (t) => `«${t}» verrà eliminato definitivamente.`,
+    onlyThis: "Solo questo", wholeSeries: "Tutta la serie",
+    importTitle: "Importa eventi", importHint: "Scegli un file .ics (ad es. da Google, Outlook o Calendario di Apple) e per chi sono gli eventi.",
+    importBtn: "Importa", importing: "Importazione…", importMenu: "Importa eventi (ICS)", exportMenu: "Esporta eventi (ICS)",
+    exportTitle: "Esporta eventi", exportHint: "Crea un file .ics che puoi importare in altri calendari.", exportFrom: "Eventi di", download: "Scarica",
+    printMenu: "Stampa / PDF", printTitle: "Stampa un foglio del calendario", printPeople: "Persone", printColor: "Colore",
+    printColors: ["Colori", "Bianco e nero"], printBtn: "Stampa", pdfBtn: "Crea PDF", pdfBusy: "Creazione del PDF…",
+    printLoading: "Creazione dell'anteprima…", pdfDone: "PDF salvato", pdfOpen: "Apri il PDF", pdfAgain: "Un altro foglio",
+    pdfSendTo: (n) => `Invia a ${n}`, pdfSent: (n) => `Inviato a ${n}`, pdfNoPush: "Per inviarlo a un telefono, imposta un servizio di notifica per una persona nelle impostazioni.",
+    pdfStored: "Salvato in Home Assistant in Media › Familienkalender. Vengono conservati gli ultimi 10 fogli.",
+    pdfFail: "Impossibile creare il PDF", sendFail: "Invio non riuscito", printedOn: (d) => `Stampato: ${d}`,
+    sheetWeek: (s, e) => s.getFullYear() !== e.getFullYear() ? `${s.getDate()} ${I18N.it.months[s.getMonth()]} ${s.getFullYear()} – ${e.getDate()} ${I18N.it.months[e.getMonth()]} ${e.getFullYear()}`
+      : s.getMonth() !== e.getMonth() ? `${s.getDate()} ${I18N.it.months[s.getMonth()]} – ${e.getDate()} ${I18N.it.months[e.getMonth()]} ${e.getFullYear()}`
+      : `${s.getDate()}–${e.getDate()} ${I18N.it.months[e.getMonth()]} ${e.getFullYear()}`,
+    sheetDay: (d) => `${d.getDate()} ${I18N.it.monthsShort[d.getMonth()]}`,
+    tt: "Orario", ttEmpty: "Non c'è ancora nessun orario.", ttEmptyHint: "Crea un orario per ogni bambino, con le sue ore di lezione e, se serve, settimane A/B. Vacanze scolastiche e giorni festivi vengono riconosciuti automaticamente.",
+    ttCreate: "Crea orario", ttEdit: "Modifica", ttDone: "Fatto", ttSettings: "Orari e impostazioni", ttSubjects: "Materie",
+    ttEditHint: "Tocca un'ora per modificarla.", ttWeekN: (k) => `Settimana ${k}`, ttBreak: (m) => `Intervallo · ${m} min`, ttFree: "niente scuola",
+    ttCancel: "annullata", ttSub: "Supplenza", ttSchoolLbl: "scuola", ttNewTitle: "Nuovo orario", ttFor: "Per chi?",
+    ttLabel: "Etichetta (facoltativa)", ttLabelPh: "ad es. 1ª media · Scuola Manzoni", ttGrid: "Ore di lezione",
+    ttGridStd: "Orario tipico (dalle 8:00, 45 minuti)", ttGridCopy: (n) => `Come ${n}`, ttGridHint: "Orari e numero di ore si possono modificare in seguito in «Orari e impostazioni».",
+    ttAB: "Settimane A/B (le lezioni cambiano ogni settimana)", ttSat: "Lezioni anche il sabato",
+    ttCellTitle: (wd, n, w) => `${wd}, ${n}ª ora${w ? ` · ${w}` : ""}`, ttSubjName: "Materia", ttNone: "Nessuna lezione",
+    ttEditSubjects: "Modifica materie", ttRoom: "Aula", ttTeacher: "Insegnante", ttBoth: "Uguale nelle settimane A e B", ttPeriod: (n) => `${n}ª ora`,
+    ttAsPlanned: "Come da orario", ttSetCancel: "Annullata", ttSetSub: "Supplenza / altra materia", ttChangeHint: "Vale solo per questo giorno; l'orario stesso non cambia.",
+    ttSubjHint: "Colore, nome, abbreviazione e una nota per il promemoria della sera prima (ad es. «Portare la tuta da ginnastica»).", ttColor: "Colore",
+    ttSubjShort: "Abbr.", ttSubjNotePh: "Nota (facoltativa)", ttAddSubj: "Aggiungi materia", ttAddPeriod: "Aggiungi ora", ttThisWeek: "Settimana corrente",
+    ttRemind: "Promemoria della sera prima a", ttRemindHint: "Notifica push la sera prima di ogni giorno di scuola con orario, lezioni annullate e note delle materie. L'ora si imposta in Configura → Orario scolastico.",
+    ttDelete: "Elimina orario", ttDeleteQ: "Eliminare davvero? Tocca di nuovo", ttSaveFail: "Salvataggio non riuscito", ttCreated: "Orario creato: ora aggiungi le lezioni",
+    ttDeleted: "Orario eliminato", ttSheetTitle: (n) => `Orario di ${n}`, ttSlug: "Orario", ttMoreSheets: (n) => n === 1 ? "+ 1 altro foglio" : `+ altri ${n} fogli`, ttPrintWho: "Orari",
+    ttDefaultSubjects: [["Italiano", "Ita", "#e53935"], ["Matematica", "Mat", "#1e88e5"], ["Inglese", "Ing", "#8e24aa"], ["Educazione fisica", "EF", "#43a047", "Portare la tuta da ginnastica"],
+      ["Scienze", "Sci", "#7cb342"], ["Storia", "Sto", "#8d6e63"], ["Arte e immagine", "Art", "#fb8c00"], ["Musica", "Mus", "#f06292"], ["Religione", "Rel", "#5c6bc0"],
+      ["Tecnologia", "Tec", "#546e7a"], ["Francese", "Fra", "#3949ab"], ["Spagnolo", "Spa", "#f9a825"], ["Tedesco", "Ted", "#00897b"],
+      ["Geografia", "Geo", "#26a69a"], ["Educazione civica", "EC", "#00acc1"], ["Informatica", "Inf", "#6d4c41"]],
+    errTitle: "Inserisci un titolo.", errPerson: "Scegli almeno una persona.", errDate: "Scegli una data.", errFile: "Scegli un file.",
+    created: "Evento creato", saved: "Evento salvato", deleted: "Evento eliminato", imported: (n) => n === 1 ? "1 evento importato" : `${n} eventi importati`,
+    loadFail: "Impossibile caricare gli eventi", saveFail: "Salvataggio non riuscito", deleteFail: "Eliminazione non riuscita", importFail: "Importazione non riuscita", exportFail: "Esportazione non riuscita",
+    notSetup: "L'integrazione «Familienkalender» non è configurata o non è raggiungibile.",
+    srv: {
+      unauthorized: "Non hai l'autorizzazione per farlo. Contatta l'amministratore.", title: "Inserisci un titolo.",
+      person: "Scegli almeno una persona.", date: "Data o ora non valida.", recurrence: "Impostazione di ripetizione non valida.",
+      recurrence_end: "La ripetizione termina prima del primo evento.", gone: "Questo evento non esiste più.", range: "Intervallo di tempo non valido.",
+      not_setup: "Il calendario di famiglia non è configurato.", ics_invalid: "Non è un file ICS valido.",
+      ics_too_big: "Il file è troppo grande (max 3 MB).", ics_too_many: "Il file contiene troppi eventi.", invalid: "Dati non validi.",
+      birth_year: "Anno di nascita non valido.",
+      tt_invalid: "Dati dell'orario non validi.", tt_time: "Controlla le ore di lezione: ogni ora deve avere un inizio e una fine, senza sovrapposizioni.", tt_exists: "Questa persona ha già un orario.",
+      pdf_invalid: "Il PDF non è valido.", pdf_too_big: "Il PDF è troppo grande.", pdf_gone: "Questo foglio non esiste più: crealo di nuovo.",
+      no_push: "Per questa persona non è impostata nessuna notifica push.", push_failed: "Invio non riuscito: l'app companion è configurata?",
+    },
+  },
 };
 
 /* Feiertage und Ferien kommen auf Deutsch – hier übersetzt */
 const HOLIDAY_NAMES = {
-  "Neujahr": ["New Year's Day", "Újév"],
-  "Heilige Drei Könige": ["Epiphany", "Vízkereszt"],
-  "Internationaler Frauentag": ["International Women's Day", "Nemzetközi nőnap"],
-  "Karfreitag": ["Good Friday", "Nagypéntek"],
-  "Ostersonntag": ["Easter Sunday", "Húsvétvasárnap"],
-  "Ostermontag": ["Easter Monday", "Húsvéthétfő"],
-  "Tag der Arbeit": ["Labour Day", "A munka ünnepe"],
-  "Christi Himmelfahrt": ["Ascension Day", "Áldozócsütörtök"],
-  "Pfingstsonntag": ["Whit Sunday", "Pünkösdvasárnap"],
-  "Pfingstmontag": ["Whit Monday", "Pünkösdhétfő"],
-  "Fronleichnam": ["Corpus Christi", "Úrnapja"],
-  "Mariä Himmelfahrt": ["Assumption Day", "Nagyboldogasszony"],
-  "Weltkindertag": ["World Children's Day", "Gyermekek világnapja"],
-  "Tag der Deutschen Einheit": ["German Unity Day", "A német egység napja"],
-  "Reformationstag": ["Reformation Day", "A reformáció napja"],
-  "Allerheiligen": ["All Saints' Day", "Mindenszentek"],
-  "Buß- und Bettag": ["Day of Repentance and Prayer", "A bűnbánat és imádság napja"],
-  "1. Weihnachtsfeiertag": ["Christmas Day", "Karácsony"],
-  "2. Weihnachtsfeiertag": ["Boxing Day", "Karácsony másnapja"],
-  "Winterferien": ["Winter holidays", "Téli szünet"],
-  "Frühjahrsferien": ["Spring holidays", "Tavaszi szünet"],
-  "Faschingsferien": ["Carnival holidays", "Farsangi szünet"],
-  "Fastnachtsferien": ["Carnival holidays", "Farsangi szünet"],
-  "Osterferien": ["Easter holidays", "Tavaszi (húsvéti) szünet"],
-  "Pfingstferien": ["Whitsun holidays", "Pünkösdi szünet"],
-  "Himmelfahrtsferien": ["Ascension holidays", "Áldozócsütörtöki szünet"],
-  "Sommerferien": ["Summer holidays", "Nyári szünet"],
-  "Herbstferien": ["Autumn holidays", "Őszi szünet"],
-  "Weihnachtsferien": ["Christmas holidays", "Téli (karácsonyi) szünet"],
-  "Beweglicher Ferientag": ["Flexible school holiday", "Változó szünnap"],
-  "Bewegliche Ferientage": ["Flexible school holidays", "Változó szünnapok"],
-  "Unterrichtsfreier Tag": ["No-school day", "Tanítási szünnap"],
-  "Brückentag": ["Bridge day", "Hídnap"],
-  "Himmelfahrt": ["Ascension Day", "Áldozócsütörtök"],
-  "Ferien": ["School holidays", "Iskolai szünet"],
+  "Neujahr": {"en": "New Year's Day", "hu": "Újév", "es": "Año Nuevo", "fr": "Jour de l'an", "it": "Capodanno"},
+  "Heilige Drei Könige": {"en": "Epiphany", "hu": "Vízkereszt", "es": "Epifanía del Señor", "fr": "Épiphanie", "it": "Epifania"},
+  "Internationaler Frauentag": {"en": "International Women's Day", "hu": "Nemzetközi nőnap", "es": "Día Internacional de la Mujer", "fr": "Journée internationale des droits des femmes", "it": "Giornata internazionale della donna"},
+  "Karfreitag": {"en": "Good Friday", "hu": "Nagypéntek", "es": "Viernes Santo", "fr": "Vendredi saint", "it": "Venerdì santo"},
+  "Ostersonntag": {"en": "Easter Sunday", "hu": "Húsvétvasárnap", "es": "Domingo de Resurrección", "fr": "Dimanche de Pâques", "it": "Pasqua"},
+  "Ostermontag": {"en": "Easter Monday", "hu": "Húsvéthétfő", "es": "Lunes de Pascua", "fr": "Lundi de Pâques", "it": "Lunedì dell'Angelo"},
+  "Tag der Arbeit": {"en": "Labour Day", "hu": "A munka ünnepe", "es": "Fiesta del Trabajo", "fr": "Fête du travail", "it": "Festa del Lavoro"},
+  "Christi Himmelfahrt": {"en": "Ascension Day", "hu": "Áldozócsütörtök", "es": "Ascensión del Señor", "fr": "Ascension", "it": "Ascensione"},
+  "Pfingstsonntag": {"en": "Whit Sunday", "hu": "Pünkösdvasárnap", "es": "Domingo de Pentecostés", "fr": "Dimanche de Pentecôte", "it": "Pentecoste"},
+  "Pfingstmontag": {"en": "Whit Monday", "hu": "Pünkösdhétfő", "es": "Lunes de Pentecostés", "fr": "Lundi de Pentecôte", "it": "Lunedì di Pentecoste"},
+  "Fronleichnam": {"en": "Corpus Christi", "hu": "Úrnapja", "es": "Corpus Christi", "fr": "Fête-Dieu", "it": "Corpus Domini"},
+  "Mariä Himmelfahrt": {"en": "Assumption Day", "hu": "Nagyboldogasszony", "es": "Asunción de la Virgen", "fr": "Assomption", "it": "Ferragosto (Assunzione)"},
+  "Weltkindertag": {"en": "World Children's Day", "hu": "Gyermekek világnapja", "es": "Día Mundial de la Infancia", "fr": "Journée mondiale de l'enfance", "it": "Giornata mondiale dell'infanzia"},
+  "Tag der Deutschen Einheit": {"en": "German Unity Day", "hu": "A német egység napja", "es": "Día de la Unidad Alemana", "fr": "Jour de l'Unité allemande", "it": "Giorno dell'Unità tedesca"},
+  "Reformationstag": {"en": "Reformation Day", "hu": "A reformáció napja", "es": "Día de la Reforma", "fr": "Fête de la Réformation", "it": "Festa della Riforma"},
+  "Allerheiligen": {"en": "All Saints' Day", "hu": "Mindenszentek", "es": "Todos los Santos", "fr": "Toussaint", "it": "Ognissanti"},
+  "Buß- und Bettag": {"en": "Day of Repentance and Prayer", "hu": "A bűnbánat és imádság napja", "es": "Día de Penitencia y Oración", "fr": "Jour de pénitence et de prière", "it": "Giorno di penitenza e preghiera"},
+  "Heiligabend": {"en": "Christmas Eve", "hu": "Szenteste", "es": "Nochebuena", "fr": "Veille de Noël", "it": "Vigilia di Natale"},
+  "1. Weihnachtsfeiertag": {"en": "Christmas Day", "hu": "Karácsony", "es": "Navidad", "fr": "Noël", "it": "Natale"},
+  "2. Weihnachtsfeiertag": {"en": "Boxing Day", "hu": "Karácsony másnapja", "es": "San Esteban", "fr": "Saint-Étienne", "it": "Santo Stefano"},
+  "Spanischer Nationalfeiertag": {"en": "National Day of Spain", "hu": "Spanyolország nemzeti ünnepe", "es": "Fiesta Nacional de España", "fr": "Fête nationale espagnole", "it": "Festa nazionale spagnola"},
+  "Tag der Verfassung (Spanien)": {"en": "Constitution Day (Spain)", "hu": "A spanyol alkotmány napja", "es": "Día de la Constitución Española", "fr": "Jour de la Constitution espagnole", "it": "Giorno della Costituzione spagnola"},
+  "Mariä Empfängnis": {"en": "Immaculate Conception", "hu": "Szeplőtelen fogantatás", "es": "Inmaculada Concepción", "fr": "Immaculée Conception", "it": "Immacolata Concezione"},
+  "Tag des Sieges 1945": {"en": "Victory in Europe Day", "hu": "A győzelem napja (1945)", "es": "Día de la Victoria de 1945", "fr": "Victoire 1945", "it": "Anniversario della vittoria del 1945"},
+  "Französischer Nationalfeiertag": {"en": "Bastille Day", "hu": "Francia nemzeti ünnep", "es": "Fiesta Nacional de Francia", "fr": "Fête nationale", "it": "Festa nazionale francese"},
+  "Waffenstillstand 1918": {"en": "Armistice Day", "hu": "Az 1918-as fegyverszünet napja", "es": "Armisticio de 1918", "fr": "Armistice 1918", "it": "Armistizio del 1918"},
+  "Tag der Befreiung (Italien)": {"en": "Liberation Day (Italy)", "hu": "Az olasz felszabadulás ünnepe", "es": "Día de la Liberación (Italia)", "fr": "Fête de la Libération (Italie)", "it": "Festa della Liberazione"},
+  "Tag der Republik (Italien)": {"en": "Republic Day (Italy)", "hu": "Az Olasz Köztársaság ünnepe", "es": "Fiesta de la República (Italia)", "fr": "Fête de la République (Italie)", "it": "Festa della Repubblica"},
+  "Franz von Assisi": {"en": "St Francis of Assisi", "hu": "Assisi Szent Ferenc ünnepe", "es": "San Francisco de Asís", "fr": "Saint François d'Assise", "it": "San Francesco d'Assisi"},
+  "Ungarischer Nationalfeiertag (15. März)": {"en": "National Day (15 March)", "hu": "Nemzeti ünnep (március 15.)", "es": "Fiesta nacional húngara (15 de marzo)", "fr": "Fête nationale hongroise (15 mars)", "it": "Festa nazionale ungherese (15 marzo)"},
+  "Staatsgründungsfeiertag (Ungarn)": {"en": "State Foundation Day (Hungary)", "hu": "Az államalapítás ünnepe", "es": "Fiesta de la Fundación del Estado (Hungría)", "fr": "Fête de la fondation de l'État hongrois", "it": "Festa della fondazione dello Stato ungherese"},
+  "Ungarischer Nationalfeiertag (23. Oktober)": {"en": "National Day (23 October)", "hu": "Nemzeti ünnep (október 23.)", "es": "Fiesta nacional húngara (23 de octubre)", "fr": "Fête nationale hongroise (23 octobre)", "it": "Festa nazionale ungherese (23 ottobre)"},
+  "Winterferien": {"en": "Winter holidays", "hu": "Téli szünet", "es": "Vacaciones de invierno", "fr": "Vacances d'hiver", "it": "Vacanze invernali"},
+  "Frühjahrsferien": {"en": "Spring holidays", "hu": "Tavaszi szünet", "es": "Vacaciones de primavera", "fr": "Vacances de printemps", "it": "Vacanze di primavera"},
+  "Faschingsferien": {"en": "Carnival holidays", "hu": "Farsangi szünet", "es": "Vacaciones de Carnaval", "fr": "Vacances de carnaval", "it": "Vacanze di Carnevale"},
+  "Fastnachtsferien": {"en": "Carnival holidays", "hu": "Farsangi szünet", "es": "Vacaciones de Carnaval", "fr": "Vacances de carnaval", "it": "Vacanze di Carnevale"},
+  "Osterferien": {"en": "Easter holidays", "hu": "Tavaszi (húsvéti) szünet", "es": "Vacaciones de Semana Santa", "fr": "Vacances de Pâques", "it": "Vacanze di Pasqua"},
+  "Pfingstferien": {"en": "Whitsun holidays", "hu": "Pünkösdi szünet", "es": "Vacaciones de Pentecostés", "fr": "Vacances de Pentecôte", "it": "Vacanze di Pentecoste"},
+  "Himmelfahrtsferien": {"en": "Ascension holidays", "hu": "Áldozócsütörtöki szünet", "es": "Vacaciones de la Ascensión", "fr": "Vacances de l'Ascension", "it": "Vacanze dell'Ascensione"},
+  "Sommerferien": {"en": "Summer holidays", "hu": "Nyári szünet", "es": "Vacaciones de verano", "fr": "Vacances d'été", "it": "Vacanze estive"},
+  "Herbstferien": {"en": "Autumn holidays", "hu": "Őszi szünet", "es": "Vacaciones de otoño", "fr": "Vacances d'automne", "it": "Vacanze autunnali"},
+  "Weihnachtsferien": {"en": "Christmas holidays", "hu": "Téli (karácsonyi) szünet", "es": "Vacaciones de Navidad", "fr": "Vacances de Noël", "it": "Vacanze di Natale"},
+  "Beweglicher Ferientag": {"en": "Flexible school holiday", "hu": "Változó szünnap", "es": "Día no lectivo variable", "fr": "Jour de congé mobile", "it": "Giorno di vacanza mobile"},
+  "Bewegliche Ferientage": {"en": "Flexible school holidays", "hu": "Változó szünnapok", "es": "Días no lectivos variables", "fr": "Jours de congé mobiles", "it": "Giorni di vacanza mobili"},
+  "Unterrichtsfreier Tag": {"en": "No-school day", "hu": "Tanítási szünnap", "es": "Día sin clases", "fr": "Jour sans classe", "it": "Giorno senza lezioni"},
+  "Brückentag": {"en": "Bridge day", "hu": "Hídnap", "es": "Día puente", "fr": "Jour de pont", "it": "Giorno di ponte"},
+  "Himmelfahrt": {"en": "Ascension Day", "hu": "Áldozócsütörtök", "es": "Ascensión del Señor", "fr": "Ascension", "it": "Ascensione"},
+  "Ferien": {"en": "School holidays", "hu": "Iskolai szünet", "es": "Vacaciones escolares", "fr": "Vacances scolaires", "it": "Vacanze scolastiche"},
 };
 
 let LANG = "de";
@@ -366,21 +692,20 @@ const pickLang = (cfgLang, hass) => {
   for (const c of cands) {
     const k = String(c || "").toLowerCase().slice(0, 2);
     if (I18N[k]) return k;
-    if (c) break; // gesetzte, aber nicht unterstützte Sprache → Deutsch
+    if (c) break; // gesetzte, aber nicht unterstützte Sprache → Englisch
   }
-  return "de";
+  return "en";
 };
-const setLang = (l) => { LANG = I18N[l] ? l : "de"; T = I18N[LANG]; };
+const setLang = (l) => { LANG = I18N[l] ? l : "en"; T = I18N[LANG]; };
 const trName = (n) => {
   if (LANG === "de" || !n) return n;
-  const idx = LANG === "en" ? 0 : 1;
-  if (HOLIDAY_NAMES[n]) return HOLIDAY_NAMES[n][idx];
+  if (HOLIDAY_NAMES[n]) return HOLIDAY_NAMES[n][LANG] || n;
   const keys = Object.keys(HOLIDAY_NAMES).sort((a, b) => b.length - a.length);
-  for (const k of keys) if (n.startsWith(k)) return HOLIDAY_NAMES[k][idx] + n.slice(k.length);
+  for (const k of keys) if (n.startsWith(k)) return (HOLIDAY_NAMES[k][LANG] || k) + n.slice(k.length);
   const low = n.toLowerCase();
-  if (low.includes("ferientag")) return HOLIDAY_NAMES["Beweglicher Ferientag"][idx];
-  if (low.includes("ferien")) return HOLIDAY_NAMES["Ferien"][idx];
-  if (low.includes("unterrichtsfrei")) return HOLIDAY_NAMES["Unterrichtsfreier Tag"][idx];
+  if (low.includes("ferientag")) return HOLIDAY_NAMES["Beweglicher Ferientag"][LANG];
+  if (low.includes("ferien")) return HOLIDAY_NAMES["Ferien"][LANG];
+  if (low.includes("unterrichtsfrei")) return HOLIDAY_NAMES["Unterrichtsfreier Tag"][LANG];
   return n;
 };
 const REMINDER_MIN = [0, 5, 15, 30, 60, 120, 1440, 2880, 10080];
@@ -472,7 +797,61 @@ const QA = {
     range2: "(\\d{1,2}):(\\d{2})\\s*(?:-|–)\\s*(\\d{1,2}):(\\d{2})",
     dur: [["(\\d+(?:[.,]\\d)?)\\s*(?:órán\\s+át|órás|óra\\s+hosszat)", 60], ["(\\d+)\\s*perc(?:ig|es|en\\s+át)?", 1]],
     all: "(?:mindenki|család|mindannyian)", glue: ["a", "az", "-", "–", ",", "·", "és"],
-    bday: /születésnap/i,
+    bday: /születésnap/i, plural: false,
+  },
+  es: {
+    wd: [["lunes"], ["martes"], ["miércoles", "miercoles"], ["jueves"], ["viernes"], ["sábados", "sabados", "sábado", "sabado"], ["domingos", "domingo"]],
+    rel: [["pasado\\s+mañana", 2], ["pasado\\s+manana", 2], ["hoy", 0], ["esta\\s+noche", 0], ["mañana", 1], ["manana", 1]],
+    mon: ["ene(?:ro)?", "feb(?:rero)?", "mar(?:zo)?", "abr(?:il)?", "may(?:o)?", "jun(?:io)?", "jul(?:io)?", "ago(?:sto)?", "sep(?:tiembre)?|set(?:iembre)?", "oct(?:ubre)?", "nov(?:iembre)?", "dic(?:iembre)?"],
+    next: "(?:pr[oó]xim[oa]\\s+)", on: "(?:el\\s+)?", nextAfter: "(?:que\\s+viene|pr[oó]xim[oa])", monFirst: false, dmy: true, plural: false,
+    rng: { from: "(?:del\\s+|desde\\s+el\\s+)?", to: "(?:-|–|al|hasta\\s+el)" },
+    rec: [["(?:cada\\s+(?:dos|2)\\s+semanas|quincenal(?:mente)?)", "weekly", 2], ["(?:a\\s+diario|diariamente|cada\\s+d[ií]a|todos\\s+los\\s+d[ií]as)", "daily", 1],
+      ["(?:semanalmente|cada\\s+semana|todas\\s+las\\s+semanas)", "weekly", 1], ["(?:mensualmente|cada\\s+mes|todos\\s+los\\s+meses)", "monthly", 1],
+      ["(?:anualmente|cada\\s+año|todos\\s+los\\s+años)", "yearly", 1]],
+    recN: "cada\\s+(\\d{1,2})\\s+(d[ií]as?|semanas?|mes(?:es)?|años?)", units: { d: "daily", s: "weekly", m: "monthly", a: "yearly" },
+    every: "(?:cada|todos\\s+los)\\s+", and: "(?:\\s*[,&+]\\s*|\\s+(?:y|e)\\s+)",
+    time: ["(?:a\\s+las?|desde\\s+las?)\\s+(\\d{1,2})(?:[:.](\\d{2}))?(?:\\s*h)?(?:\\s+(de\\s+la\\s+(?:mañana|tarde|noche)))?", "(\\d{1,2}):(\\d{2})(?:\\s*h)?"],
+    range: "(?:de|desde\\s+las?)\\s+(\\d{1,2})(?:[:.](\\d{2}))?\\s*(?:-|–|a|hasta\\s+las?)\\s*(\\d{1,2})(?:[:.](\\d{2}))?(?:\\s*h)?",
+    range2: "(\\d{1,2}):(\\d{2})\\s*(?:-|–|a)\\s*(\\d{1,2}):(\\d{2})(?:\\s*h)?",
+    dur: [["(?:durante\\s+)?(\\d+(?:[.,]\\d)?)\\s*(?:horas?|h)(?![\\p{L}])", 60], ["(?:durante\\s+)?(\\d+)\\s*min(?:utos?)?", 1]],
+    all: "(?:toda\\s+la\\s+familia|la\\s+familia|todos)", glue: ["el", "la", "las", "los", "a", "de", "del", "para", "con", "y", "en", "-", "–", ",", "·"],
+    bday: /cumpleaños|cumpleanos|cumple(?![\p{L}])/iu, forWho: "para",
+  },
+  fr: {
+    wd: [["lundis", "lundi"], ["mardis", "mardi"], ["mercredis", "mercredi"], ["jeudis", "jeudi"], ["vendredis", "vendredi"], ["samedis", "samedi"], ["dimanches", "dimanche"]],
+    rel: [["apr[eè]s[-\\s]demain", 2], ["aujourd['’]hui", 0], ["ce\\s+soir", 0], ["demain", 1]],
+    mon: ["janv(?:ier)?", "févr(?:ier)?|fevr(?:ier)?", "mars", "avr(?:il)?", "mai", "juin", "juil(?:let)?", "août|aout", "sept(?:embre)?", "oct(?:obre)?", "nov(?:embre)?", "déc(?:embre)?|dec(?:embre)?"],
+    next: "(?:prochain\\s+)", on: "(?:le\\s+)?", nextAfter: "(?:prochain)", monFirst: false, dmy: true, plural: false,
+    rng: { from: "(?:du\\s+)?", to: "(?:-|–|au)" },
+    rec: [["(?:toutes\\s+les\\s+(?:deux|2)\\s+semaines|une\\s+semaine\\s+sur\\s+deux)", "weekly", 2], ["(?:tous\\s+les\\s+jours|chaque\\s+jour|quotidiennement)", "daily", 1],
+      ["(?:toutes\\s+les\\s+semaines|chaque\\s+semaine|hebdomadaire)", "weekly", 1], ["(?:tous\\s+les\\s+mois|chaque\\s+mois|mensuel(?:lement)?)", "monthly", 1],
+      ["(?:tous\\s+les\\s+ans|chaque\\s+année|chaque\\s+annee|annuel(?:lement)?)", "yearly", 1]],
+    recN: "tou(?:te)?s\\s+les\\s+(\\d{1,2})\\s+(jours|semaines|mois|ans)", units: { j: "daily", s: "weekly", m: "monthly", a: "yearly" },
+    every: "(?:chaque|tous\\s+les)\\s+", and: "(?:\\s*[,&+]\\s*|\\s+et\\s+)",
+    time: ["(?:à|a|vers|de)\\s+(\\d{1,2})\\s*(?:h|heures?)(?:\\s*(\\d{2}))?", "(\\d{1,2})\\s*h\\s*(\\d{2})?", "(?:à\\s+)?(\\d{1,2}):(\\d{2})"],
+    range: "(?:de\\s+)?(\\d{1,2})\\s*h\\s*(\\d{2})?\\s*(?:-|–|à)\\s*(\\d{1,2})\\s*h\\s*(\\d{2})?",
+    range2: "(?:de\\s+)?(\\d{1,2}):(\\d{2})\\s*(?:-|–|à)\\s*(\\d{1,2}):(\\d{2})",
+    dur: [["pendant\\s+(\\d+(?:[.,]\\d)?)\\s*(?:heures?|h)(?![\\p{L}])", 60], ["(\\d+(?:[.,]\\d)?)\\s*heures?", 60], ["(?:pendant\\s+)?(\\d+)\\s*min(?:utes?)?", 1]],
+    all: "(?:toute\\s+la\\s+famille|tout\\s+le\\s+monde|la\\s+famille|tous)", glue: ["le", "la", "les", "l'", "à", "a", "de", "du", "pour", "avec", "et", "en", "-", "–", ",", "·"],
+    bday: /anniversaire|anniv(?![\p{L}])/iu, forWho: "pour", durFirst: true,
+  },
+  it: {
+    wd: [["lunedì", "lunedi"], ["martedì", "martedi"], ["mercoledì", "mercoledi"], ["giovedì", "giovedi"], ["venerdì", "venerdi"], ["sabati", "sabato"], ["domeniche", "domenica"]],
+    rel: [["dopodomani", 2], ["oggi", 0], ["stasera", 0], ["domani", 1]],
+    mon: ["genn(?:aio)?|gen", "febb(?:raio)?|feb", "mar(?:zo)?", "apr(?:ile)?", "magg(?:io)?|mag", "giu(?:gno)?", "lug(?:lio)?", "ago(?:sto)?", "sett(?:embre)?|set", "ott(?:obre)?", "nov(?:embre)?", "dic(?:embre)?"],
+    next: "(?:prossim[oa]\\s+)", on: "(?:il\\s+|la\\s+|l['’]\\s*)?", nextAfter: "(?:prossim[oa])", monFirst: false, dmy: true, plural: false,
+    rng: { from: "(?:dal\\s+|dall['’]\\s*)?", to: "(?:-|–|al|all['’])" },
+    rec: [["(?:ogni\\s+(?:due|2)\\s+settimane|a\\s+settimane\\s+alterne|quindicinale)", "weekly", 2], ["(?:ogni\\s+giorno|tutti\\s+i\\s+giorni|quotidianamente)", "daily", 1],
+      ["(?:ogni\\s+settimana|tutte\\s+le\\s+settimane|settimanalmente)", "weekly", 1], ["(?:ogni\\s+mese|tutti\\s+i\\s+mesi|mensilmente)", "monthly", 1],
+      ["(?:ogni\\s+anno|tutti\\s+gli\\s+anni|annualmente)", "yearly", 1]],
+    recN: "ogni\\s+(\\d{1,2})\\s+(giorni|settimane|mesi|anni)", units: { g: "daily", s: "weekly", m: "monthly", a: "yearly" },
+    every: "(?:ogni|tutti\\s+i|tutte\\s+le)\\s+", and: "(?:\\s*[,&+]\\s*|\\s+(?:e|ed)\\s+)",
+    time: ["(?:alle|all['’]|dalle|ore)\\s*(\\d{1,2})(?:[:.](\\d{2}))?", "(\\d{1,2}):(\\d{2})"],
+    range: "(?:dalle\\s+(?:ore\\s+)?|dall['’]\\s*)(\\d{1,2})(?:[:.](\\d{2}))?\\s*(?:-|–|alle|all['’])\\s*(\\d{1,2})(?:[:.](\\d{2}))?",
+    range2: "(\\d{1,2}):(\\d{2})\\s*(?:-|–)\\s*(\\d{1,2}):(\\d{2})",
+    dur: [["(?:per\\s+)?(\\d+(?:[.,]\\d)?)\\s*(?:ore|ora|h)(?![\\p{L}])", 60], ["(?:per\\s+)?(\\d+)\\s*min(?:uti)?", 1]],
+    all: "(?:tutta\\s+la\\s+famiglia|la\\s+famiglia|tutti)", glue: ["il", "lo", "la", "l'", "alle", "a", "di", "del", "per", "con", "e", "in", "-", "–", ",", "·"],
+    bday: /compleanno/iu, forWho: "per",
   },
 };
 
@@ -504,7 +883,8 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
   });
   // „jeden Dienstag und Donnerstag“ / „montags“ / „every Monday“ / „minden hétfőn“
   const byRe = `${QB}${L.every}((?:${allWd})\\.?(?:${L.and}(?:${allWd})\\.?)*)${QE}`;
-  const plural = lang === "hu" ? null : `${QB}((?:${L.wd.map((n) => n[0]).join("|")})(?:${L.and}(?:${L.wd.map((n) => n[0]).join("|")}))*)${QE}`;
+  // „montags“/„mondays“ = jede Woche; in Sprachen ohne eigene Form (hu, es, fr, it) nur mit „jeden/cada/chaque/ogni …“
+  const plural = L.plural === false ? null : `${QB}((?:${L.wd.map((n) => n[0]).join("|")})(?:${L.and}(?:${L.wd.map((n) => n[0]).join("|")}))*)${QE}`;
   const byday = (str) => str.split(new RegExp(L.and, "iu")).map(wdIdx).filter((i) => i >= 0);
   if (!take(byRe, (m) => { const b = byday(m[1]); if (!b.length) return false; res.rec = { freq: "weekly", interval: res.rec?.interval || 1, byday: b }; })) {
     if (plural) take(plural, (m) => { const b = byday(m[1]); if (!b.length) return false; res.rec = { freq: "weekly", interval: res.rec?.interval || 1, byday: b }; });
@@ -527,33 +907,84 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
     const a = ymdOk(y, +m[3], +m[1]), b = ymdOk(y, +m[3], +m[2]); if (!a || !b || b < a) return false;
     res.date = fixYear(a, !!m[4]); res.date2 = addDays(res.date, Math.round((b - a) / 864e5));
   });
+  const monRe = L.mon.map((x) => `(?:${x})`).join("|");
+  const monIdx = (str) => L.mon.findIndex((x) => new RegExp(`^(?:${x})$`, "iu").test(str)) + 1;
+  if (!res.date && L.rng) {
+    const D = "(\\d{1,2})(?:er|º)?", DE = "\\s+(?:de\\s+)?", END = "(?![\\p{L}\\p{N}])";
+    const span = (a, b) => { if (!a || !b) return false; a = fixYear(a, false); if (b < a) b = new Date(b.getFullYear() + 1, b.getMonth(), b.getDate()); if (b < a) return false; res.date = a; res.date2 = b; };
+    const y = today.getFullYear();
+    // „del 24 de diciembre al 2 de enero“ / „du 24 décembre au 2 janvier“ / „dal 24 dicembre al 2 gennaio“
+    take(QB + L.rng.from + D + DE + `(${monRe})\\.?\\s*` + L.rng.to + "\\s*" + D + DE + `(${monRe})\\.?` + END,
+      (m) => span(ymdOk(y, monIdx(m[2]), +m[1]), ymdOk(y, monIdx(m[4]), +m[3])));
+    // „del 24 al 26 de diciembre“ / „du 24 au 26 décembre“ / „dall'8 all'11 dicembre“
+    if (!res.date) take(QB + L.rng.from + D + "\\s*" + L.rng.to + "\\s*" + D + DE + `(${monRe})\\.?` + END, (m) => {
+      const mo = monIdx(m[3]); const a = ymdOk(y, mo, +m[1]), b = ymdOk(y, mo, +m[2]);
+      return a && b && b >= a ? span(a, b) : false;
+    });
+    // „24/12–2/1“
+    if (!res.date) take(QB + L.rng.from + "(\\d{1,2})/(\\d{1,2})\\s*" + L.rng.to + "\\s*(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?" + END, (m) => {
+      const y2 = m[5] ? (+m[5] < 100 ? 2000 + +m[5] : +m[5]) : null;
+      const a = ymdOk(y2 && +m[2] > +m[4] ? y2 - 1 : (y2 || y), +m[2], +m[1]); if (!a) return false;
+      let b = ymdOk(a.getFullYear(), +m[4], +m[3]); if (b && b < a) b = ymdOk(a.getFullYear() + 1, +m[4], +m[3]);
+      if (!b) return false; res.date = y2 ? a : fixYear(a, false); res.date2 = y2 ? b : (res.date > a ? new Date(b.getFullYear() + 1, b.getMonth(), b.getDate()) : b);
+    });
+  }
+  // Spanne mit Monatsnamen auf Englisch/Ungarisch: „Dec 24 - Jan 2“, „24 Dec - 2 Jan“, „Dec 24-26“, „dec. 24 - jan. 2“
+  if (!res.date && (lang === "en" || lang === "hu")) {
+    const y = today.getFullYear(), END = "(?![\\p{L}\\p{N}])";
+    const M = `(${monRe})\\.?\\s*`, D = lang === "hu" ? "(\\d{1,2})\\.?(?:-?(?:[aáeé]?t[óő]l|j[eé]t[óő]l|[aáeé]?ig|j[eé]ig))?" : "(\\d{1,2})(?:st|nd|rd|th)?";
+    const TO = lang === "hu" ? "\\s*(?:-|–)?\\s*" : "\\s*(?:-|–|to|until|till)\\s*", FROM = lang === "en" ? "(?:from\\s+)?" : "";
+    const span = (a, b) => { if (!a || !b) return false; a = fixYear(a, false); if (b < a) b = new Date(b.getFullYear() + 1, b.getMonth(), b.getDate()); if (b < a) return false; res.date = a; res.date2 = b; };
+    take(QB + FROM + M + D + TO + M + D + END, (m) => span(ymdOk(y, monIdx(m[1]), +m[2]), ymdOk(y, monIdx(m[3]), +m[4])));
+    if (!res.date && lang === "en") take(QB + FROM + D + "\\s+" + M + TO + D + "\\s+" + M.replace("\\s*", "") + END, (m) => span(ymdOk(y, monIdx(m[2]), +m[1]), ymdOk(y, monIdx(m[4]), +m[3])));
+    const D2 = lang === "hu" ? "(\\d{1,2})\\.?(?:-?(?:[aáeé]?t[óő]l|j[eé]t[óő]l)\\s+|\\s*(?:-|–)\\s*)(\\d{1,2})\\.?(?:-?(?:[aáeé]?ig|j[eé]ig))?" : D + TO + D;
+    if (!res.date) take(QB + FROM + M + D2 + END, (m) => {
+      const mo = monIdx(m[1]); const a = ymdOk(y, mo, +m[2]), b = ymdOk(y, mo, +m[3]);
+      return a && b && b >= a ? span(a, b) : false;
+    });
+  }
   if (!res.date) {
-    const monRe = L.mon.map((x) => `(?:${x})`).join("|");
     const pats = lang === "hu"
       ? [["(\\d{4})\\.\\s?(\\d{1,2})\\.\\s?(\\d{1,2})\\.?", (m) => ymdOk(+m[1], +m[2], +m[3]), true],
         ["(\\d{1,2})\\.\\s?(\\d{1,2})\\.", (m) => ymdOk(today.getFullYear(), +m[1], +m[2]), false],
         [`(${monRe})\\.?\\s*(\\d{1,2})\\.?(?:-?(?:[áé]n|jén|i))?`, (m) => ymdOk(today.getFullYear(), L.mon.findIndex((x) => new RegExp(`^(?:${x})$`, "iu").test(m[1])) + 1, +m[2]), false]]
       : [["(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})?", (m) => ymdOk(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(), +m[2], +m[1]), null],
-        [`(\\d{1,2})(?:\\.|st|nd|rd|th)?\\s+(${monRe})\\.?`, (m) => ymdOk(today.getFullYear(), L.mon.findIndex((x) => new RegExp(`^(?:${x})$`, "iu").test(m[2])) + 1, +m[1]), false],
-        [`(${monRe})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?`, (m) => ymdOk(today.getFullYear(), L.mon.findIndex((x) => new RegExp(`^(?:${x})$`, "iu").test(m[1])) + 1, +m[2]), false],
+        [`(\\d{1,2})(?:\\.|st|nd|rd|th|er|º)?\\s+(?:de\\s+)?(${monRe})\\.?`, (m) => ymdOk(today.getFullYear(), monIdx(m[2]), +m[1]), false],
+        ...(L.monFirst === false ? [] : [[`(${monRe})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?`, (m) => ymdOk(today.getFullYear(), monIdx(m[1]), +m[2]), false]]),
+        // Tag/Monat(/Jahr) – es, fr, it
+        ...(L.dmy ? [["(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?", (m) => ymdOk(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(), +m[2], +m[1]), null]] : []),
         ...(lang === "en" ? [["(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?", (m) => ymdOk(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(), +m[1], +m[2]), null]] : [])];
     for (const [re, fn, explicit] of pats) {
-      if (take(QB + (lang === "de" || lang === "hu" ? L.on : "(?:on\\s+)?") + re + "(?![\\p{L}\\p{N}])", (m) => { const d = fn(m); if (!d) return false; res.date = fixYear(d, explicit === null ? !!m[3] : explicit); })) break;
+      if (take(QB + L.on + re + "(?![\\p{L}\\p{N}])", (m) => { const d = fn(m); if (!d) return false; res.date = fixYear(d, explicit === null ? !!m[3] : explicit); })) break;
     }
   }
   if (!res.date) for (const [word, off] of L.rel) if (take(QB + word + QE, () => { res.date = addDays(today, off); })) break;
-  if (!res.date) take(`${QB}(${L.next})?${L.on}(${allWd})\\.?${QE}`, (m) => { const i = wdIdx(m[2]); if (i < 0) return false; res.date = nextWd(i, !!m[1]); });
+  // Wochentag, ggf. „nächsten …“ davor oder „… prochain / que viene / prossimo“ danach
+  if (!res.date) take(`${QB}(?:(${L.next})${L.on}|${L.on}(${L.next})?)(${allWd})\\.?(?:\\s+(${L.nextAfter || "(?!)"}))?${QE}`, (m) => {
+    const i = wdIdx(m[3]); if (i < 0) return false; res.date = nextWd(i, !!(m[1] || m[2] || m[4]));
+  });
   // Uhrzeit (Spanne zuerst)
-  const toMin = (h, m, ap) => { let H = +h; if (ap) { ap = ap.toLowerCase(); if (ap === "pm" && H < 12) H += 12; if (ap === "am" && H === 12) H = 0; } return H <= 24 && +(m || 0) < 60 ? H * 60 + +(m || 0) : null; };
+  // am/pm (en) bzw. „de la tarde/noche“ (es): Nachmittag/Abend → +12 h
+  const toMin = (h, m, ap) => {
+    let H = +h;
+    if (ap) { ap = ap.toLowerCase(); const pm = ap === "pm" || /tarde|noche/.test(ap); if (pm && H < 12) H += 12; if (ap === "am" && H === 12) H = 0; }
+    return H <= 24 && +(m || 0) < 60 ? H * 60 + +(m || 0) : null;
+  };
   const okRange = (a, b) => a !== null && b !== null && b > a;
+  // Dauer („für 2 Std“, „pendant 2 h“) – im Französischen vor der Uhrzeit, sonst würde „2 h“ als 2:00 gelesen
+  const takeDur = () => { for (const [re, f] of L.dur) if (take(QB + re + QE, (m) => { const v = parseFloat(m[1].replace(",", ".")) * f; if (!(v > 0 && v <= 24 * 60)) return false; res.dur = Math.round(v); })) break; };
+  if (L.durFirst) takeDur();
   if (lang === "en") {
     take(QB + L.range + QE, (m) => { const ap2 = m[6], ap1 = m[3] || ap2; const a = toMin(m[1], m[2], ap1), b = toMin(m[4], m[5], ap2); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
   } else {
     take(QB + L.range + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], m[4]); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
   }
   if (res.time === null) take(QB + L.range2 + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], m[4]); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
-  if (res.time === null) for (const re of L.time) if (take(QB + re + QE, (m) => { const t = toMin(m[1], m[2], lang === "en" ? m[3] : null); if (t === null || t >= 1440) return false; res.time = t; })) break;
-  for (const [re, f] of L.dur) if (take(QB + re + QE, (m) => { const v = parseFloat(m[1].replace(",", ".")) * f; if (!(v > 0 && v <= 24 * 60)) return false; res.dur = Math.round(v); })) break;
+  // gemischte Spanne mit Bindestrich, eine Seite mit Minuten: „17-18:30“, „17:30-19“ (alle Sprachen)
+  if (res.time === null) take(QB + "(\\d{1,2})(?::(\\d{2}))?\\s*[-–]\\s*(\\d{1,2}):(\\d{2})" + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], m[4]); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
+  if (res.time === null) take(QB + "(\\d{1,2}):(\\d{2})\\s*[-–]\\s*(\\d{1,2})(?![:.]?\\d)" + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], null); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
+  if (res.time === null) for (const re of L.time) if (take(QB + re + QE, (m) => { const t = toMin(m[1], m[2], lang === "en" || lang === "es" ? m[3] : null); if (t === null || t >= 1440) return false; res.time = t; })) break;
+  if (!L.durFirst) takeDur();
   // Personen
   if (take(QB + L.all + QE, () => { res.users = users.filter((u) => !u.household && !u.celebration).map((u) => u.id); })) {}
   const words = () => w.split(/[\s,;:!?()]+/).filter(Boolean);
@@ -561,12 +992,19 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
     const name = String(uname(u) || "").trim();
     if (!name || res.users.includes(u.id)) continue;
     const fold = (x) => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    // Haushalt/Feiertage ohne eigenen Namen: nur der vollständige Name zählt
+    // (sonst würde „Cumpleaños de la abuela“ zu „Cumpleaños y celebraciones“ und das Wort verschwände aus dem Titel)
+    if (!u.name && (u.household || u.celebration) && /\s/.test(name)) {
+      const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+      if (take(QB + esc + QE, () => {})) res.users.push(u.id);
+      continue;
+    }
     const first = fold(name.split(/\s+/)[0]);
     // auch mit Endung: „Lenas“, „Maxnak“, „Lenának“
     const word = words().find((x) => { const lx = fold(x); return lx === first || (first.length >= 3 && lx.startsWith(first) && lx.length - first.length <= 4); });
     if (word) {
       res.users.push(u.id);
-      w = w.replace(new RegExp(`${QB}(?:für\\s+|for\\s+|bei\\s+)?${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${QE}`, "iu"), " ");
+      w = w.replace(new RegExp(`${QB}(?:für\\s+|for\\s+|bei\\s+${L.forWho ? `|${L.forWho}\\s+` : ""})?${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${QE}`, "iu"), " ");
     }
   }
   // Titel = Rest, Füllwörter am Rand weg
@@ -662,6 +1100,10 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .today-btn:hover { background:var(--fk-bg2, var(--secondary-background-color,#f2f2f2)); }
 .title { font-size:22px; font-weight:500; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .title .tshort { display:none; }
+.top.tfit1 .title .tlong { display:none; } .top.tfit1 .title .tshort { display:inline; } .top.tfit1 .title small { display:none; }
+.top.tfit2 .title { font-size:15px !important; }
+.top.tfit3 .seg button { padding:6px 7px !important; font-size:12.5px !important; } .top.tfit3 .today-btn { padding:5px 7px !important; }
+.top.tfit3 .today-btn svg { display:none; } .top.tfit3 .clockbox { padding:3px 8px !important; } .top.tfit3 .clockbox .clk { font-size:19px !important; }
 .title small { color:var(--secondary-text-color,#727272); font-size:14px; font-weight:400; margin-left:8px; }
 .seg { display:inline-flex; border:1px solid var(--fk-line, var(--divider-color,#ddd)); border-radius:20px; overflow:hidden; }
 .seg button { border:none; background:transparent; padding:7px 16px; font-size:14px; }
@@ -1674,6 +2116,7 @@ class FamilienkalenderCard extends HTMLElement {
           const sc = this.shadowRoot.querySelector(".tg-scroll"), mh = sc ? parseFloat(getComputedStyle(sc).maxHeight) : 0;
           if (mh > 0 && Math.abs(mh - (this._tgAvail || 0)) > 4) { this._tgAvail = mh; this._render(); }
         }
+        this._fitTitle();
       });
     }
     this._ro.observe(this);
@@ -1700,6 +2143,7 @@ class FamilienkalenderCard extends HTMLElement {
       this._perm = cfg.permissions || { write: true, delete: true };
       this._kiosk = cfg.kiosk || null;
       this._ttCfg = cfg.timetable || { enabled: true, blocks: true };
+      this._hasSchool = cfg.school !== false; // Schulferien gibt es nur für deutsche Bundesländer
       this._viewCfg = cfg.view || null;
       if (this._view === "school" && this._ttCfg.enabled === false) this._view = "month";
       this._kioskSetup();
@@ -1869,6 +2313,21 @@ class FamilienkalenderCard extends HTMLElement {
     }
     const focus = this._portalRoot && this._portalRoot.querySelector("[data-autofocus]");
     if (focus && this._focusNext) { focus.focus(); this._focusNext = false; }
+    this._fitTitle();
+  }
+
+  // Titel passt nicht (lange Wörter, z. B. Französisch/Italienisch)? Stufenweise verdichten:
+  // 1) Kurzform („Nov. 2026“, ohne Zusatz), 2) kleinere Schrift. Unabhängig von der Sprache.
+  _fitTitle() {
+    const top = this.shadowRoot && this.shadowRoot.querySelector(".top");
+    const title = top && top.querySelector(".title");
+    if (!title) return;
+    top.classList.remove("tfit1", "tfit2", "tfit3");
+    const over = () => title.scrollWidth > title.clientWidth + 1;
+    if (!over()) return;
+    top.classList.add("tfit1");
+    if (over()) top.classList.add("tfit2");
+    if (over()) top.classList.add("tfit3");
   }
 
   /* Höhe einer Stunde: Kernzeit (z. B. 6–20 Uhr) passt ohne Scrollen in die Ansicht */
@@ -1939,7 +2398,7 @@ class FamilienkalenderCard extends HTMLElement {
     }).join("");
     const extra = `
       <button class="chip extra ${this._showHol ? "" : "off"}" data-a="toggle-hol"><span class="dot" style="background:var(--fk-red)"></span>${T.holidays}</button>
-      <button class="chip extra ${this._showFer ? "" : "off"}" data-a="toggle-fer"><span class="dot" style="background:var(--fk-ferien-strong)"></span>${T.ferien}</button>`;
+      ${this._hasSchool === false ? "" : `<button class="chip extra ${this._showFer ? "" : "off"}" data-a="toggle-fer"><span class="dot" style="background:var(--fk-ferien-strong)"></span>${T.ferien}</button>`}`;
     const r = this._rangeDays();
     const bar = r ? `<span class="rngbar">${T.rangeN(r.n)}<button data-a="range-clear" title="${T.rangeClear}" aria-label="${T.rangeClear}">✕</button></span>` : "";
     return `<div class="chips">${bar}${u}${extra}</div>`;
@@ -4018,7 +4477,7 @@ window.addEventListener("popstate", fkHealSoon);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) fkHealSoon(); });
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "familienkalender-card")) {
-  window.customCards.push({ type: "familienkalender-card", name: { de: "Familienplaner – Kalender & Stundenplan", hu: "Családi tervező – naptár és órarend", en: "Family planner – calendar & timetable" }[pickLang(null, null)], description: { de: "Gemeinsamer Familienkalender – mit Stundenplänen für die Kinder", hu: "Közös családi naptár – órarendekkel a gyerekeknek", en: "Shared family calendar – with timetables for the kids" }[pickLang(null, null)], preview: false });
+  window.customCards.push({ type: "familienkalender-card", name: { de: "Familienplaner – Kalender & Stundenplan", hu: "Családi tervező – naptár és órarend", en: "Family planner – calendar & timetable", es: "Planificador familiar – calendario y horario escolar", fr: "Planificateur familial – calendrier et emploi du temps", it: "Pianificatore familiare – calendario e orario scolastico" }[pickLang(null, null)], description: { de: "Gemeinsamer Familienkalender – mit Stundenplänen für die Kinder", hu: "Közös családi naptár – órarendekkel a gyerekeknek", en: "Shared family calendar – with timetables for the kids", es: "Calendario familiar compartido, con horarios escolares para los niños", fr: "Calendrier familial partagé – avec les emplois du temps des enfants", it: "Calendario di famiglia condiviso – con gli orari scolastici dei bambini" }[pickLang(null, null)], preview: false });
   console.info(`%c FAMILIENKALENDER %c ${FK_CARD_VERSION} `, "background:#03a9f4;color:#fff;border-radius:3px 0 0 3px", "background:#555;color:#fff;border-radius:0 3px 3px 0");
 }
 })();

@@ -13,6 +13,8 @@ from homeassistant.helpers import selector as sel
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CELEBRATION_NAMES,
+    HOUSEHOLD_NAMES,
     DEFAULT_COLORS,
     DOMAIN,
     LANGUAGES,
@@ -52,14 +54,16 @@ from .announce import Announcer
 from .data import normalize_users
 from .subs import HOURS, SubError, async_fetch, expand_feed, normalize_subs, normalize_url
 from .ics import IcsError
-from .holidays_de import STATES
+from .holidays_de import STATES, COUNTRIES
 from .i18n import CALENDAR_NAME
 
 
 def _state_selector() -> sel.SelectSelector:
     return sel.SelectSelector(sel.SelectSelectorConfig(
         # Werte klein (Übersetzungsschlüssel erlauben nur a-z/0-9), gespeichert wird groß („BY“)
-        options=[sel.SelectOptionDict(value=k.lower(), label=v) for k, v in sorted(STATES.items(), key=lambda x: x[1])],
+        # Erst die deutschen Bundesländer, dann die Länder mit landesweiten Feiertagen
+        options=[sel.SelectOptionDict(value=k.lower(), label=v) for k, v in sorted(STATES.items(), key=lambda x: x[1])]
+        + [sel.SelectOptionDict(value=k.lower(), label=v) for k, v in COUNTRIES.items()],
         translation_key="state", mode=sel.SelectSelectorMode.DROPDOWN,
     ))
 
@@ -251,7 +255,10 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                 users = [u for u in normalize_users(o.get(OPT_USERS)) if u["active"]]
                 texts = {"de": "Das ist eine Testansage vom Familienkalender.",
                          "en": "This is a test announcement from the family calendar.",
-                         "hu": "Ez a családi naptár próbabejelentése."}
+                         "hu": "Ez a családi naptár próbabejelentése.",
+                         "es": "Este es un anuncio de prueba del calendario familiar.",
+                         "fr": "Ceci est une annonce de test du calendrier familial.",
+                         "it": "Questo è un annuncio di prova del calendario di famiglia."}
                 self.hass.async_create_task(Announcer(self.hass, new).async_announce(users, texts, respect_quiet=False))
             return self.async_create_entry(data=new)
         schema: dict = {}
@@ -268,8 +275,8 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         lang = (self.hass.config.language or "de")[:2]
         users = normalize_users(self._o.get(OPT_USERS))
         names = {u["id"]: u["name"] for u in users}
-        special = {"hh": {"de": "🏠 Haushalt", "en": "🏠 Household", "hu": "🏠 Háztartás"},
-                   "fe": {"de": "🎂 Geburts- & Festtage", "en": "🎂 Birthdays & occasions", "hu": "🎂 Születésnapok és ünnepek"}}
+        special = {"hh": {k: f"🏠 {v}" for k, v in HOUSEHOLD_NAMES.items()},
+                   "fe": {k: f"🎂 {v}" for k, v in CELEBRATION_NAMES.items()}}
         return [sel.SelectOptionDict(value=u["id"], label=names[u["id"]] or special.get(u["id"], {}).get(lang, special.get(u["id"], {}).get("de", u["id"])))
                 for u in users if u["active"]]
 
@@ -278,18 +285,25 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         rt = getattr(self.config_entry, "runtime_data", None)
         subs = getattr(rt, "subs", None)
         if not subs or not subs.subs:
-            return {"de": "Noch kein Kalender abonniert.", "en": "No calendar subscribed yet.", "hu": "Még nincs előfizetett naptár."}.get(lang, "—")
+            return {"de": "Noch kein Kalender abonniert.", "en": "No calendar subscribed yet.", "hu": "Még nincs előfizetett naptár.",
+                    "es": "Todavía no hay ningún calendario suscrito.", "fr": "Aucun calendrier abonné pour l'instant.",
+                    "it": "Ancora nessun calendario in abbonamento."}.get(lang, "—")
         lines = []
         for st in subs.status():
             try:
                 when = f"{dt_util.as_local(datetime.fromisoformat(st['fetched'])):%d.%m. %H:%M}"
             except (TypeError, ValueError):
                 when = "—"
-            count = {"de": f"{st['count']} Termine", "en": f"{st['count']} events", "hu": f"{st['count']} esemény"}.get(lang, str(st["count"]))
+            n = st["count"]
+            count = {"de": f"{n} Termin" if n == 1 else f"{n} Termine", "en": f"{n} event" if n == 1 else f"{n} events",
+                     "hu": f"{n} esemény", "es": f"{n} evento" if n == 1 else f"{n} eventos",
+                     "fr": f"{n} événement" if n < 2 else f"{n} événements",
+                     "it": f"{n} evento" if n == 1 else f"{n} eventi"}.get(lang, str(n))
             if not st["active"]:
-                state = {"de": "aus", "en": "off", "hu": "ki"}.get(lang, "off")
+                state = {"de": "aus", "en": "off", "hu": "ki", "es": "desactivado", "fr": "désactivé", "it": "disattivato"}.get(lang, "off")
             elif st["ok"] is False:
-                state = {"de": "Abruf fehlgeschlagen – ", "en": "download failed – ", "hu": "letöltési hiba – "}.get(lang, "") + count
+                state = {"de": "Abruf fehlgeschlagen – ", "en": "download failed – ", "hu": "letöltési hiba – ",
+                         "es": "error de descarga – ", "fr": "échec du téléchargement – ", "it": "download non riuscito – "}.get(lang, "") + count
             else:
                 state = count
             lines.append(f"• {st['name']}: {state} ({when})")

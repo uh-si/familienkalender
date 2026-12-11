@@ -14,6 +14,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    LANGUAGES,
     CELEBRATION_ID,
     CELEBRATION_NAMES,
     HOUSEHOLD_ID,
@@ -58,7 +59,7 @@ def normalize_users(raw: list[dict] | None) -> list[dict]:
             # Haushalt braucht keinen Namen und ist standardmäßig aktiv
             "active": bool(u.get("active", True)) if hh or fe else (bool(u.get("active")) and bool(name)),
             "notify": [str(n) for n in (u.get("notify") or []) if isinstance(n, str)][:10],
-            "lang": u.get("lang") if u.get("lang") in ("de", "hu", "en") else "de",
+            "lang": u.get("lang") if u.get("lang") in LANGUAGES else "de",
             # Sprachansagen: Lautsprecher (media_player.…) und Alexa (notify.…)
             "speak_media": [str(e) for e in (u.get("speak_media") or []) if str(e).startswith("media_player.")][:10],
             "speak_alexa": [str(e) for e in (u.get("speak_alexa") or []) if str(e).startswith("notify.")][:10],

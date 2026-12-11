@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Familienplaner einrichten",
-        "description": "Wähle dein Bundesland. Daraus ergeben sich die Feiertage und Schulferien.",
+        "description": "Wähle dein Bundesland oder – außerhalb Deutschlands – dein Land. Daraus ergeben sich die Feiertage. Schulferien gibt es nur für deutsche Bundesländer.",
         "data": {
-          "state": "Bundesland",
+          "state": "Land / Bundesland",
           "show_holidays": "Feiertage anzeigen",
           "show_school_holidays": "Schulferien anzeigen (werden automatisch aktualisiert)"
         },
         "data_description": {
-          "show_school_holidays": "Lädt die Schulferien einmal täglich aus dem Internet von der OpenHolidays API (übermittelt wird nur das Bundesland, keine Termine). Ausgeschaltet greift der Kalender selbst nicht auf das Internet zu; Feiertage werden immer offline berechnet."
+          "show_school_holidays": "Lädt die Schulferien einmal täglich aus dem Internet von der OpenHolidays API (übermittelt wird nur das Bundesland, keine Termine). Ausgeschaltet greift der Kalender selbst nicht auf das Internet zu; Feiertage werden immer offline berechnet. Schulferien gibt es nur für deutsche Bundesländer."
         }
       },
       "personen": {
@@ -82,13 +82,13 @@
       "feiertage": {
         "title": "Feiertage & Schulferien",
         "data": {
-          "state": "Bundesland",
+          "state": "Land / Bundesland",
           "show_holidays": "Feiertage anzeigen",
           "show_school_holidays": "Schulferien anzeigen",
           "assumption_by": "Mariä Himmelfahrt als Feiertag (nur Bayern, gilt in katholisch geprägten Gemeinden)"
         },
         "data_description": {
-          "show_school_holidays": "Lädt die Schulferien einmal täglich aus dem Internet von der OpenHolidays API (übermittelt wird nur das Bundesland, keine Termine). Ausgeschaltet greift der Kalender selbst nicht auf das Internet zu; Feiertage werden immer offline berechnet."
+          "show_school_holidays": "Lädt die Schulferien einmal täglich aus dem Internet von der OpenHolidays API (übermittelt wird nur das Bundesland, keine Termine). Ausgeschaltet greift der Kalender selbst nicht auf das Internet zu; Feiertage werden immer offline berechnet. Schulferien gibt es nur für deutsche Bundesländer."
         }
       },
       "erinnerungen": {
@@ -208,7 +208,10 @@
       "options": {
         "de": "Deutsch",
         "en": "Englisch",
-        "hu": "Ungarisch"
+        "hu": "Ungarisch",
+        "es": "Spanisch",
+        "fr": "Französisch",
+        "it": "Italienisch"
       }
     },
     "reminder": {
@@ -226,22 +229,26 @@
     },
     "state": {
       "options": {
-        "bw": "Baden-Württemberg",
-        "by": "Bayern",
-        "be": "Berlin",
-        "bb": "Brandenburg",
-        "hb": "Bremen",
-        "hh": "Hamburg",
-        "he": "Hessen",
-        "mv": "Mecklenburg-Vorpommern",
-        "ni": "Niedersachsen",
-        "nw": "Nordrhein-Westfalen",
-        "rp": "Rheinland-Pfalz",
-        "sl": "Saarland",
-        "sn": "Sachsen",
-        "st": "Sachsen-Anhalt",
-        "sh": "Schleswig-Holstein",
-        "th": "Thüringen"
+        "bw": "Deutschland – Baden-Württemberg",
+        "by": "Deutschland – Bayern",
+        "be": "Deutschland – Berlin",
+        "bb": "Deutschland – Brandenburg",
+        "hb": "Deutschland – Bremen",
+        "hh": "Deutschland – Hamburg",
+        "he": "Deutschland – Hessen",
+        "mv": "Deutschland – Mecklenburg-Vorpommern",
+        "ni": "Deutschland – Niedersachsen",
+        "nw": "Deutschland – Nordrhein-Westfalen",
+        "rp": "Deutschland – Rheinland-Pfalz",
+        "sl": "Deutschland – Saarland",
+        "sn": "Deutschland – Sachsen",
+        "st": "Deutschland – Sachsen-Anhalt",
+        "sh": "Deutschland – Schleswig-Holstein",
+        "th": "Deutschland – Thüringen",
+        "es": "Spanien",
+        "fr": "Frankreich",
+        "it": "Italien",
+        "hu": "Ungarn"
       }
     },
     "slot": {

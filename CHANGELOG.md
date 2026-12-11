@@ -1,5 +1,28 @@
 # Changelog / Änderungsprotokoll
 
+## 3.0.0 – 11.12.2026
+
+### Neu
+- **Drei neue Sprachen: Spanisch, Französisch und Italienisch** – in der Karte, in den Einstellungen, in Push-Nachrichten, Sprachansagen, der Stundenplan-Erinnerung, der Schnell-Eingabe und bei Fragen an den Sprachassistenten (Assist). Damit gibt es sechs Sprachen.
+- **Feiertage für Spanien, Frankreich, Italien und Ungarn** (landesweite gesetzliche Feiertage, offline berechnet). Auswahl unter *Konfigurieren → Feiertage & Schulferien* („Land / Bundesland“). Schulferien gibt es weiterhin nur für deutsche Bundesländer.
+- **Bedienungsanleitung in sechs Sprachen** (`docs/`), jeweils mit Bildern in der Sprache.
+- Schnell-Eingabe: Zeitspannen wie „17-18:30“ ohne „Uhr“ und Zeiträume mit Monatsnamen auf Englisch und Ungarisch („Dec 24 - Jan 2“).
+- Assist versteht mehr Formulierungen mit Tagesangabe („Wann beginnt morgen die Schule für Lena?“, „What does Lena have tomorrow?“).
+
+### Geändert
+- Geräte mit einer nicht unterstützten Sprache zeigen die Karte auf Englisch statt auf Deutsch.
+
+### Behoben
+- Schnell-Eingabe: „Volleyball Lena Di 17-18:30“ wurde als „Volleyball 17“ mit 18:30–19:30 Uhr erkannt.
+- Assist: einige Fragen mit Tagesangabe am Ende wurden nicht erkannt.
+
+### English
+- **Three new languages: Spanish, French and Italian** – card, settings, push notifications, voice announcements, timetable reminder, quick add and Assist questions. Six languages in total.
+- **Public holidays for Spain, France, Italy and Hungary** (national holidays, calculated offline). School holidays remain available for German federal states only.
+- **User manuals in six languages** (`docs/`).
+- Quick add: ranges like “17-18:30” and month-name date ranges in English and Hungarian (“Dec 24 - Jan 2”).
+- Assist understands more phrasings with a day at the end; unsupported device languages now fall back to English.
+
 ## 2.6.0 – 11.12.2026
 
 ### Neu

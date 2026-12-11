@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Set up family calendar",
-        "description": "Choose your German federal state. It determines public holidays and school holidays.",
+        "description": "Choose your German federal state or – outside Germany – your country. It determines the public holidays. School holidays are only available for German federal states.",
         "data": {
-          "state": "Federal state",
+          "state": "Country / federal state",
           "show_holidays": "Show public holidays",
           "show_school_holidays": "Show school holidays (updated automatically)"
         },
         "data_description": {
-          "show_school_holidays": "Downloads the school holidays once a day from the internet via the OpenHolidays API (only the state is sent, never your events). When switched off, the calendar itself does not access the internet; public holidays are always calculated offline."
+          "show_school_holidays": "Downloads the school holidays once a day from the internet via the OpenHolidays API (only the state is sent, never your events). When switched off, the calendar itself does not access the internet; public holidays are always calculated offline. School holidays are only available for German federal states."
         }
       },
       "personen": {
@@ -82,13 +82,13 @@
       "feiertage": {
         "title": "Public & school holidays",
         "data": {
-          "state": "Federal state",
+          "state": "Country / federal state",
           "show_holidays": "Show public holidays",
           "show_school_holidays": "Show school holidays",
           "assumption_by": "Assumption Day as public holiday (Bavaria only, applies in predominantly Catholic municipalities)"
         },
         "data_description": {
-          "show_school_holidays": "Downloads the school holidays once a day from the internet via the OpenHolidays API (only the state is sent, never your events). When switched off, the calendar itself does not access the internet; public holidays are always calculated offline."
+          "show_school_holidays": "Downloads the school holidays once a day from the internet via the OpenHolidays API (only the state is sent, never your events). When switched off, the calendar itself does not access the internet; public holidays are always calculated offline. School holidays are only available for German federal states."
         }
       },
       "erinnerungen": {
@@ -208,7 +208,10 @@
       "options": {
         "de": "German",
         "en": "English",
-        "hu": "Hungarian"
+        "hu": "Hungarian",
+        "es": "Spanish",
+        "fr": "French",
+        "it": "Italian"
       }
     },
     "reminder": {
@@ -226,22 +229,26 @@
     },
     "state": {
       "options": {
-        "bw": "Baden-Württemberg",
-        "by": "Bavaria",
-        "be": "Berlin",
-        "bb": "Brandenburg",
-        "hb": "Bremen",
-        "hh": "Hamburg",
-        "he": "Hesse",
-        "mv": "Mecklenburg-Western Pomerania",
-        "ni": "Lower Saxony",
-        "nw": "North Rhine-Westphalia",
-        "rp": "Rhineland-Palatinate",
-        "sl": "Saarland",
-        "sn": "Saxony",
-        "st": "Saxony-Anhalt",
-        "sh": "Schleswig-Holstein",
-        "th": "Thuringia"
+        "bw": "Germany – Baden-Württemberg",
+        "by": "Germany – Bavaria",
+        "be": "Germany – Berlin",
+        "bb": "Germany – Brandenburg",
+        "hb": "Germany – Bremen",
+        "hh": "Germany – Hamburg",
+        "he": "Germany – Hesse",
+        "mv": "Germany – Mecklenburg-Western Pomerania",
+        "ni": "Germany – Lower Saxony",
+        "nw": "Germany – North Rhine-Westphalia",
+        "rp": "Germany – Rhineland-Palatinate",
+        "sl": "Germany – Saarland",
+        "sn": "Germany – Saxony",
+        "st": "Germany – Saxony-Anhalt",
+        "sh": "Germany – Schleswig-Holstein",
+        "th": "Germany – Thuringia",
+        "es": "Spain",
+        "fr": "France",
+        "it": "Italy",
+        "hu": "Hungary"
       }
     },
     "slot": {

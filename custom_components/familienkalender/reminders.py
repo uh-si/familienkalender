@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING
 
@@ -18,6 +19,8 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 LOOKAHEAD = timedelta(days=32)
+# Französisch: geschütztes Leerzeichen vor dem Doppelpunkt
+COLON = {"fr": "\u00a0:"}
 # Gesprochene Ansagen (kurz, gut vorlesbar)
 SPEAK = {
     "de": {"intro": lambda who: f"Erinnerung für {who}" if who else "Erinnerung", "and": " und ",
@@ -32,7 +35,43 @@ SPEAK = {
            "today": "ma", "tomorrow": "holnap", "on": lambda wd, d: f"{MONTHS_HU[d.month - 1]} {_hu_day(d.day)}, {wd}",
            "at": lambda day, t: f"{day} {_hu_time(t)}", "age": lambda n: f"{n} éves lesz",
            "wd": ["hétfőn", "kedden", "szerdán", "csütörtökön", "pénteken", "szombaton", "vasárnap"]},
+    "es": {"intro": lambda who: f"Recordatorio para {who}" if who else "Recordatorio", "and": " y ",
+           "today": "hoy", "tomorrow": "mañana", "on": lambda wd, d: f"el {wd} {d.day} de {MONTHS_ES[d.month - 1]}",
+           "at": lambda day, t: f"{day} {_es_time(t)}", "age": lambda n: f"cumple {n} año" if n == 1 else f"cumple {n} años",
+           "wd": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]},
+    "fr": {"intro": lambda who: f"Rappel pour {who}" if who else "Rappel", "and": " et ",
+           "today": "aujourd'hui", "tomorrow": "demain",
+           "on": lambda wd, d: f"le {wd} {'1er' if d.day == 1 else d.day} {MONTHS_FR[d.month - 1]}",
+           "at": lambda day, t: f"{day} {_fr_time(t)}", "age": lambda n: f"aura {n} an" if n == 1 else f"aura {n} ans",
+           "wd": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]},
+    "it": {"intro": lambda who: f"Promemoria per {who}" if who else "Promemoria", "and": " e ",
+           "today": "oggi", "tomorrow": "domani",
+           "on": lambda wd, d: f"{wd} {'1º' if d.day == 1 else d.day} {MONTHS_IT[d.month - 1]}",
+           "at": lambda day, t: f"{day} {_it_time(t)}", "age": lambda n: f"compie {n} anno" if n == 1 else f"compie {n} anni",
+           "wd": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]},
 }
+MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+MONTHS_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+MONTHS_ES_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"]
+MONTHS_FR_SHORT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+MONTHS_IT_SHORT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
+
+
+def _es_time(t: str) -> str:
+    """„13:00“ → „a las 13:00“, „1:30“ → „a la 1:30“ (Singular nur bei 1 Uhr)."""
+    return f"a la {t}" if int(t.split(":")[0]) == 1 else f"a las {t}"
+
+
+def _fr_time(t: str) -> str:
+    """„15:00“ → „à 15 h“, „15:30“ → „à 15 h 30“ (so wird es vorgelesen)."""
+    h, m = (int(x) for x in t.split(":")[:2])
+    return f"à {h} h" if m == 0 else f"à {h} h {m:02d}"
+
+
+def _it_time(t: str) -> str:
+    """„15:00“ → „alle 15:00“, „1:30“ → „all'1:30“, „0:30“ → „alle 0:30“."""
+    return f"all'{t}" if int(t.split(":")[0]) == 1 else f"alle {t}"
 MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 def _hu_day(n: int) -> str:
@@ -61,6 +100,13 @@ TXT = {
            "date": lambda w, d: f"{w}, {d.day} {d:%b}", "allday": "all day", "time": lambda a, b: f"{a}–{b}", "for": "For"},
     "hu": {"wd": ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"], "today": "Ma", "tomorrow": "Holnap",
            "date": lambda w, d: f"{MONTHS_HU_SHORT[d.month - 1]} {d.day}., {w}", "allday": "egész nap", "time": lambda a, b: f"{a}–{b}", "for": "Kinek"},
+    "es": {"wd": ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"], "today": "Hoy", "tomorrow": "Mañana",
+           "date": lambda w, d: f"{w} {d.day} {MONTHS_ES_SHORT[d.month - 1]}", "allday": "todo el día", "time": lambda a, b: f"{a}–{b}", "for": "Para"},
+    "fr": {"wd": ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."], "today": "Aujourd'hui", "tomorrow": "Demain",
+           "date": lambda w, d: f"{w} {'1er' if d.day == 1 else d.day} {MONTHS_FR_SHORT[d.month - 1]}", "allday": "toute la journée",
+           "time": lambda a, b: f"{a}–{b}", "for": "Pour"},
+    "it": {"wd": ["lun", "mar", "mer", "gio", "ven", "sab", "dom"], "today": "Oggi", "tomorrow": "Domani",
+           "date": lambda w, d: f"{w} {d.day} {MONTHS_IT_SHORT[d.month - 1]}", "allday": "tutto il giorno", "time": lambda a, b: f"{a}–{b}", "for": "Per"},
 }
 
 
@@ -132,7 +178,7 @@ class ReminderService:
             when = f"{d}, " + t["time"](f"{s:%H:%M}", f"{e:%H:%M}")
         names = self.data.user_names(lang)
         who = ", ".join(names.get(u, u) for u in o.event["users"])
-        parts = [when, f"{t['for']}: {who}"]
+        parts = [when, f"{t['for']}{COLON.get(lang, ':')} {who}"]
         if o.event.get("location"):
             parts.append(o.event["location"])
         return "\n".join(parts)
@@ -151,11 +197,16 @@ class ReminderService:
         when = dname if o.all_day else t["at"](dname, f"{o.start.astimezone(self.data.tz):%H:%M}")  # type: ignore[union-attr]
         names = self.data.user_names(lang)
         persons = [names.get(u, u) for u in o.event["users"] if u not in ("hh", "fe")]
-        who = t["and"].join(persons) if len(persons) <= 2 else ", ".join(persons[:-1]) + t["and"] + persons[-1]
+        conj = t["and"]
+        if persons and conj == " y " and re.match(r"(?i)h?[iíï](?!e)", persons[-1]):
+            conj = " e "   # Spanisch: „Max e Isabel“
+        elif persons and conj == " e " and re.match(r"(?i)[eèé]", persons[-1]):
+            conj = " ed "  # Italienisch: „Max ed Elisa“
+        who = conj.join(persons) if len(persons) <= 2 else ", ".join(persons[:-1]) + conj + persons[-1]
         title = o.event["title"]
         if o.event.get("birth_year"):
             title += f" – {t['age'](o.day.year - o.event['birth_year'])}"
-        return f"{t['intro'](who)}: {title}, {when}."
+        return f"{t['intro'](who)}{COLON.get(lang, ':')} {title}, {when}."
 
     async def _announce(self, o: Occurrence) -> None:
         users = [u for u in self.data.users if u["active"] and u["id"] in o.event["users"]

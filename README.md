@@ -1,106 +1,16 @@
 # Familienplaner – Kalender & Stundenplan
 
-**A shared family calendar and school timetable for Home Assistant – for the wall tablet, the phone and the PC. Your events stay in Home Assistant – no cloud account needed.**
-
-**[➜ Open in your Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=uh-si&repository=familienkalender&category=integration)**
-
-![Familienplaner – Kalender & Stundenplan on tablet and phone](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/overview.png)
-
-*Deutsche Beschreibung weiter unten.*
-
-## Features
-
-![New in 2.3: quick add, voice assistant, calendar subscriptions, sensors](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/whats-new.png)
-
-- **Up to 10 people**, each with their own colour, plus a *Household* entry for events that belong to nobody in particular and a *🎂 Birthdays & occasions* category (all-day and yearly by default, with age). Only active people are shown.
-- **New event in seconds:** tap **+** → *For whom?* → done – or type it in one line: *“Dentist Max Tue 3pm”*, *“Volleyball Lena every Tuesday and Thursday 5–6:30pm @ Gym”*. Shared events for several people are shown in several colours.
-- **Month, week, day and agenda view** (agenda up to one year) and a **search** across title, location, notes and people. Delete all matches in one go (with confirmation and undo) – handy for an imported waste calendar. Week and day view show **core hours** (default 6–20, adjustable) that fit the screen without scrolling; earlier or later events extend the range automatically.
-- **Overlap warning:** when saving, the calendar warns if one of the people already has an event at that time (also for recurring events and subscribed calendars).
-- **Select several days** (drag with the mouse, or long-press and drag on touch screens) to create a multi-day event.
-- **Recurring events** (daily, weekly, every 2 weeks, monthly, yearly or custom – e.g. every 2 weeks on Tue and Thu), change a single occurrence, drag & drop to move or resize – also to another day in the month view and in the all-day row – undo, birthdays with age.
-- **Reminders** as push notifications and as **voice announcements** on speakers (TTS) or Alexa devices, with quiet hours.
-- **Public holidays and school holidays** for every German state. Public holidays are calculated offline; school holidays are downloaded from the OpenHolidays API (see [Privacy & internet access](#privacy--internet-access)).
-- **Permissions per Home Assistant user:** read only, write, or write and delete.
-- **Wall tablet mode** per user: clock and date in the header, dims at night, returns to today after inactivity.
-- **Light and dark mode** – follows your Home Assistant theme.
-- **Print or PDF:** a month or week as an A4 calendar sheet (colour or black & white). Print from the browser, or create a PDF on any device – it is stored under *Media › Familienkalender* and can be sent to a phone as a push notification.
-- **ICS import and export**, automatic weekly ICS backup.
-- **Subscribe to calendars** (read-only): waste collection, school or club calendars, shared Google or iCloud calendars via their ICS/webcal link – refreshed automatically, with their own reminder.
-- **Sensors for automations:** next event per person, events today/tomorrow, school start and end today/tomorrow per child.
-- **Voice assistant (Assist):** *“What's on tomorrow?”*, *“When does Lena finish school?”*, *“When is the next parents' evening?”* – in German, English and Hungarian.
-- **Languages:** German, Hungarian and English – chosen automatically per device.
-
-### Timetable (new in 2.0)
-
-- **One timetable per child** – set up entirely in the card (🎓 icon): own bell schedule (times and number of periods, or copy a sibling's), optional **A/B weeks** and Saturday lessons.
-- **Subjects** with colour, short name, room, teacher and a note such as *"Bring PE kit"*. A list of common subjects in your language is created for the first timetable.
-- **Cancelled lessons and substitutes** for a single day, without changing the timetable.
-- **School and public holidays** are recognised automatically.
-- **School hours in the calendar:** a subtle block per child in week and day view.
-- **Evening reminder** by push notification: school hours, cancellations and the subjects' notes for the next day.
-- **Print or PDF** – A/B weeks side by side on one A4 sheet, several children in one PDF.
-- Card options `initial_view: timetable` and `timetable_person: <name>` for a dedicated timetable dashboard.
-
-![Timetable](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/timetable.png)
-
-![Features](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/features.png)
-
-![Wall tablet mode](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/wall-tablet.png)
-
-## Installation
-
-Requires Home Assistant 2025.1 or newer. On Home Assistant 2026.11 and newer the Marketplace is built in.
-
-1. Use the link at the top, or open **Settings → Marketplace**, choose **Add from link** and enter `https://github.com/uh-si/familienkalender`. Then select **Install**.
-2. Go to **Settings → Devices & services → Add integration** and choose **Familienplaner – Kalender & Stundenplan**. Select your state and enter the names of your family members.
-3. Edit a dashboard, select **Add card** and search for **Familienplaner**. Timetables are created in the card itself (🎓 icon). The card registers itself as a dashboard resource – nothing else to configure.
-
-All settings (people, permissions, timetable, wall tablet mode, holidays, reminders, voice announcements, backup) are under **Settings → Devices & services → Familienplaner → Configure**.
-
-A detailed user guide (German) is in [`docs/Familienkalender-Anleitung.pdf`](docs/Familienkalender-Anleitung.pdf).
-
-### Card options (YAML, all optional)
-
-```yaml
-type: custom:familienkalender-card
-initial_view: month   # month | week | day | timetable
-timetable_person: Lena  # with initial_view: timetable – show this person's timetable first
-day_start: 6          # core hours in week/day view (default: Configure → View)
-day_end: 20
-week_numbers: true
-language: de          # de | hu | en (default: device language)
-```
-
-## Privacy & internet access
-
-Your events, people and settings are stored only in your Home Assistant and are never sent anywhere.
-
-Apart from calendars you subscribe to yourself (downloaded from the link you enter), the calendar uses the internet for **one thing only: school holidays**. When *Show school holidays* is enabled, it downloads them once a day (and after a restart) from the public [OpenHolidays API](https://www.openholidaysapi.org/) for the current and the next two years. The request contains only the country and state code (e.g. `DE-BY`) – no events, names or other personal data. The holidays are cached, so the calendar keeps showing them when the internet is unavailable.
-
-- Public holidays are calculated offline – no internet needed.
-- To use the calendar **without any internet access**, switch off *Show school holidays* under **Settings → Devices & services → Familienplaner → Configure → Holidays & school holidays**.
-- Push notifications and voice announcements use the notification and TTS services you choose in Home Assistant; whether those need the internet depends on the service.
-
-## Updates and your data
-
-Updates are offered under **Settings → Updates**. Your events and timetables are stored in Home Assistant (`.storage/familienkalender.termine`, `.storage/familienkalender.stundenplan`) and are kept on every update. Weekly ICS backups are written to `/config/familienkalender_backup/`.
-
-## Uninstall
-
-1. **Settings → Devices & services → Familienplaner → Delete** (removes the card resource as well; your events stay in `.storage` and in the backups).
-2. In the **Marketplace**, open Familienplaner and select **Remove**.
-
-## Support
-
-Please report problems and ideas in the [issue tracker](https://github.com/uh-si/familienkalender/issues). For problems, please attach the diagnostics file (*Settings → Devices & services → Familienplaner → ⋮ → Download diagnostics*) – it contains only technical information, no events, names or links.
-
-This is a community project. It is not made, tested or supported by the Home Assistant project.
-
----
-
-## Deutsch
-
 **Ein gemeinsamer Familienkalender mit Stundenplan für Home Assistant – fürs Wandtablet, Smartphone und den PC. Deine Termine bleiben in Home Assistant – kein Cloud-Konto nötig.**
+
+**[➜ In deinem Home Assistant Marketplace öffnen](https://my.home-assistant.io/redirect/marketplace_repository/?owner=uh-si&repository=familienkalender&category=integration)**
+
+![Familienplaner – Kalender & Stundenplan auf Tablet und Handy](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/overview.png)
+
+*[English](#english) · [Español](#español) · [Français](#français) · [Italiano](#italiano) · [Magyar](#magyar)*
+
+## Funktionen
+
+![Neu in 3.0: sechs Sprachen, Feiertage für fünf Länder](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/whats-new.png)
 
 - Bis zu **10 Personen** mit eigener Farbe, dazu **Haushalt** für Termine ohne bestimmte Person und die Kategorie **🎂 Geburts- & Festtage** (automatisch ganztägig und jährlich, mit Alter).
 - Neuer Termin in Sekunden: **+** → **Für wen?** → fertig – oder in einer Zeile: *„Zahnarzt Max Di 15 Uhr“*, *„Volleyball Lena jeden Di und Do 17–18:30 Uhr @ Sporthalle“*. Gemeinsame Termine erscheinen mehrfarbig.
@@ -109,7 +19,7 @@ This is a community project. It is not made, tested or supported by the Home Ass
 - **Mehrere Tage markieren** und daraus einen mehrtägigen Termin anlegen.
 - Wiederholungen – auch alle 2 Wochen oder benutzerdefiniert (z. B. alle 2 Wochen Di + Do) –, einzelne Termine einer Serie ändern, Verschieben per Ziehen – auch in der Monatsansicht und in der Ganztags-Zeile auf einen anderen Tag –, Rückgängig, Geburtstage mit Alter.
 - **Erinnerungen** per Push und **Sprachansage** (Lautsprecher oder Alexa), mit Ruhezeit.
-- **Feiertage und Schulferien** für jedes Bundesland. Feiertage werden offline berechnet, Schulferien von der OpenHolidays API geladen (siehe unten).
+- **Feiertage** für jedes deutsche Bundesland sowie für **Spanien, Frankreich, Italien und Ungarn** (offline berechnet) und **Schulferien** für jedes Bundesland (von der OpenHolidays API, siehe unten).
 - **Rechte pro Benutzer:** nur lesen, schreiben oder auch löschen.
 - **Wandtablet-Modus** mit Uhr, Nachtabdunklung und automatischer Rückkehr zu heute.
 - **Hell- und Dunkelmodus** passend zum Theme.
@@ -117,31 +27,243 @@ This is a community project. It is not made, tested or supported by the Home Ass
 - **ICS-Import/-Export** und wöchentliche Sicherung.
 - **Kalender abonnieren** (nur lesen): Müllabfuhr, Schul- oder Vereinskalender, freigegebene Google- oder iCloud-Kalender über ihren ICS-/webcal-Link – automatisch aktuell, mit eigener Erinnerung.
 - **Sensoren für Automationen:** nächster Termin je Person, Termine heute/morgen, Schulbeginn und Schulschluss heute/morgen je Kind.
-- **Sprachassistent (Assist):** *„Was steht morgen an?“*, *„Wann hat Lena morgen Schluss?“*, *„Wann ist der nächste Elternabend?“* – auf Deutsch, Englisch und Ungarisch.
-- Sprachen: **Deutsch, Ungarisch, Englisch** – automatisch je Gerät.
+- **Sprachassistent (Assist):** *„Was steht morgen an?“*, *„Wann hat Lena morgen Schluss?“*, *„Wann ist der nächste Elternabend?“* – in allen sechs Sprachen.
+- **Sechs Sprachen:** Deutsch, Englisch, Ungarisch, Spanisch, Französisch und Italienisch – automatisch je Gerät; Push-Nachrichten und Ansagen je Person.
 
-### Stundenplan (neu in 2.0)
+![Schnell-Eingabe, Sprachassistent, Kalender-Abos und Sensoren](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/quick-add.png)
+
+### Stundenplan
 
 - **Für jedes Kind ein eigener Stundenplan** – komplett in der Karte einrichtbar (Symbol 🎓): eigenes Stundenraster (Uhrzeiten, Anzahl der Stunden oder „wie bei …“), auf Wunsch **A/B-Wochen** und Samstag.
-- **Fächer** mit Farbe, Kürzel, Raum, Lehrkraft und Hinweis wie *„Sportsachen einpacken“*; beim ersten Plan wird eine Liste üblicher Fächer angelegt.
+- **Fächer** mit Farbe, Kürzel, Raum, Lehrkraft und Hinweis wie *„Sportsachen einpacken“*; beim ersten Plan wird eine Liste üblicher Fächer in deiner Sprache angelegt.
 - **Ausfall und Vertretung** für einzelne Tage, ohne den Plan zu ändern.
 - **Ferien und Feiertage** erkennt der Plan automatisch.
-- **Schulzeit im Kalender** als dezenter Block in Wochen- und Tagesansicht.
+- **Schulzeit im Kalender** als dezenter Streifen in Wochen- und Tagesansicht.
 - **Erinnerung am Vorabend** per Push mit Unterrichtszeit, Ausfällen und Hinweisen.
 - **Drucken oder PDF** – A/B-Wochen nebeneinander auf einem A4-Blatt, mehrere Kinder in einem PDF.
+- Kartenoptionen `initial_view: timetable` und `timetable_person: <Name>` für ein eigenes Stundenplan-Dashboard.
+
+![Stundenplan](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/timetable.png)
+
+![Funktionen](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/features.png)
+
+![Wandtablet-Modus](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/wall-tablet.png)
+
+## Installation
+
+Voraussetzung: Home Assistant 2025.1 oder neuer. Ab Home Assistant 2026.11 ist der Marketplace eingebaut.
+
+1. Den Link oben verwenden oder **Einstellungen → Marketplace → Über Link hinzufügen** wählen und `https://github.com/uh-si/familienkalender` eingeben, dann **Installieren**.
+2. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Familienplaner – Kalender & Stundenplan**: Land bzw. Bundesland wählen und die Namen der Familienmitglieder eintragen.
+3. Dashboard bearbeiten → **Karte hinzufügen** → **Familienplaner**. Stundenpläne legst du direkt in der Karte an (Symbol 🎓). Die Karte trägt sich selbst als Dashboard-Ressource ein.
+
+Alle Einstellungen (Personen, Berechtigungen, Stundenplan, Wandtablet-Modus, Feiertage, Erinnerungen, Sprachansage, Sicherung) findest du unter **Einstellungen → Geräte & Dienste → Familienplaner → Konfigurieren**.
+
+**Bedienungsanleitungen:** [Deutsch](docs/Familienkalender-Anleitung.pdf) · [English](docs/Familienkalender-Manual-EN.pdf) · [Español](docs/Familienkalender-Manual-ES.pdf) · [Français](docs/Familienkalender-Manuel-FR.pdf) · [Italiano](docs/Familienkalender-Manuale-IT.pdf) · [Magyar](docs/Familienkalender-Utmutato-HU.pdf)
+
+### Kartenoptionen (YAML, alle optional)
+
+```yaml
+type: custom:familienkalender-card
+initial_view: month     # month | week | day | timetable
+timetable_person: Lena  # mit initial_view: timetable – Stundenplan dieser Person zuerst
+day_start: 6            # Kernzeit in Woche/Tag (Standard: Konfigurieren → Ansicht)
+day_end: 20
+week_numbers: true
+language: de            # de | en | hu | es | fr | it (Standard: Sprache des Geräts)
+```
+
+## Datenschutz & Internetzugriff
+
+Termine, Personen und Einstellungen bleiben ausschließlich in deinem Home Assistant. Ins Internet geht der Kalender – abgesehen von Kalendern, die du selbst abonnierst – **nur für die Schulferien** (nur deutsche Bundesländer): Ist *Schulferien anzeigen* eingeschaltet, lädt er sie einmal täglich (und nach einem Neustart) von der öffentlichen [OpenHolidays API](https://www.openholidaysapi.org/) – für das laufende und die zwei folgenden Jahre. Übermittelt wird nur das Bundesland (z. B. `DE-BY`), keine Termine oder Namen. Die Daten werden zwischengespeichert; fehlt das Internet, bleiben die Ferien sichtbar. Feiertage werden immer offline berechnet. Wer ganz ohne Internet arbeiten möchte, schaltet *Schulferien anzeigen* unter **Einstellungen → Geräte & Dienste → Familienplaner → Konfigurieren → Feiertage & Schulferien** aus. Push-Nachrichten und Sprachansagen laufen über die in Home Assistant gewählten Dienste.
+
+## Updates und deine Daten
+
+Updates erscheinen unter **Einstellungen → Updates**. Termine und Stundenpläne liegen in Home Assistant (`.storage/familienkalender.termine`, `.storage/familienkalender.stundenplan`) und bleiben bei jedem Update erhalten. Wöchentliche ICS-Sicherungen landen in `/config/familienkalender_backup/`.
+
+## Deinstallieren
+
+1. **Einstellungen → Geräte & Dienste → Familienplaner → Löschen** (entfernt auch die Karten-Ressource; die Termine bleiben in `.storage` und in den Sicherungen).
+2. Im **Marketplace** den Familienplaner öffnen und **Entfernen** wählen.
+
+## Hilfe
+
+Probleme und Ideen bitte im [Issue-Tracker](https://github.com/uh-si/familienkalender/issues) melden. Bei Problemen bitte die Diagnose-Datei anhängen (*Einstellungen → Geräte & Dienste → Familienplaner → ⋮ → Diagnose herunterladen*) – sie enthält nur technische Angaben, keine Termine, Namen oder Links.
+
+Dies ist ein Community-Projekt. Es wird nicht vom Home-Assistant-Projekt erstellt, getestet oder unterstützt.
+
+---
+
+## English
+
+**A shared family calendar and school timetable for Home Assistant – for the wall tablet, the phone and the PC. Your events stay in Home Assistant – no cloud account needed.**
+
+![Family Planner on tablet and phone](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/en/overview.png)
+
+### Features
+
+![New in 3.0: six languages, public holidays for five countries](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/en/whats-new.png)
+
+- **Up to 10 people**, each with their own colour, plus a *Household* entry for events that belong to nobody in particular and a *🎂 Birthdays & occasions* category (all-day and yearly by default, with age). Only active people are shown.
+- **New event in seconds:** tap **+** → *Who is it for?* → done – or type it in one line: *“Dentist Max Tue 3pm”*, *“Volleyball Lena every Tuesday and Thursday 5–6:30pm @ Gym”*. Shared events for several people are shown in several colours.
+- **Month, week, day and overview** (up to one year) and a **search** across title, location, notes and people. Delete all matches in one go (with confirmation and undo) – handy for an imported waste calendar. Week and day view show **core hours** (default 6–20, adjustable) that fit the screen without scrolling; earlier or later events extend the range automatically.
+- **Overlap warning:** when saving, the calendar warns if one of the people already has an event at that time (also for recurring events and subscribed calendars).
+- **Select several days** (drag with the mouse, or long-press and drag on touch screens) to create a multi-day event.
+- **Recurring events** (daily, weekly, every 2 weeks, monthly, yearly or custom – e.g. every 2 weeks on Tue and Thu), change a single occurrence, drag & drop to move or resize – also to another day in the month view and in the all-day row – undo, birthdays with age.
+- **Reminders** as push notifications and as **voice announcements** on speakers (TTS) or Alexa devices, with quiet hours.
+- **Public holidays** for every German federal state and for **Spain, France, Italy and Hungary** (calculated offline), and **school holidays** for every German state (downloaded from the OpenHolidays API, see [Privacy & internet access](#privacy--internet-access)).
+- **Permissions per Home Assistant user:** read only, write, or write and delete.
+- **Wall tablet mode** per user: clock and date in the header, dims at night, returns to today after inactivity.
+- **Light and dark mode** – follows your Home Assistant theme.
+- **Print or PDF:** a month or week as an A4 calendar sheet (colour or black & white). Print from the browser, or create a PDF on any device – it is stored under *Media › Familienkalender* and can be sent to a phone as a push notification.
+- **ICS import and export**, automatic weekly ICS backup.
+- **Subscribe to calendars** (read-only): waste collection, school or club calendars, shared Google or iCloud calendars via their ICS/webcal link – refreshed automatically, with their own reminder.
+- **Sensors for automations:** next event per person, events today/tomorrow, school start and end today/tomorrow per child.
+- **Voice assistant (Assist):** *“What's on tomorrow?”*, *“When does Lena finish school?”*, *“When is the next parents' evening?”* – in all six languages.
+- **Six languages:** English, German, Hungarian, Spanish, French and Italian – chosen automatically per device; push notifications and announcements per person.
+
+![Quick add, voice assistant, calendar subscriptions and sensors](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/en/quick-add.png)
+
+#### Timetable
+
+- **One timetable per child** – set up entirely in the card (🎓 icon): own bell schedule (times and number of periods, or copy a sibling's), optional **A/B weeks** and Saturday lessons.
+- **Subjects** with colour, short name, room, teacher and a note such as *“Bring PE kit”*. A list of common subjects in your language is created for the first timetable.
+- **Cancelled lessons and substitutes** for a single day, without changing the timetable.
+- **School and public holidays** are recognised automatically.
+- **School hours in the calendar:** a subtle stripe per child in week and day view.
+- **Evening reminder** by push notification: school hours, cancellations and the subjects' notes for the next day.
+- **Print or PDF** – A/B weeks side by side on one A4 sheet, several children in one PDF.
+- Card options `initial_view: timetable` and `timetable_person: <name>` for a dedicated timetable dashboard.
+
+![Timetable](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/en/timetable.png)
+
+![Features](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/en/features.png)
+
+![Wall tablet mode](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/en/wall-tablet.png)
 
 ### Installation
 
-1. Den Link oben verwenden oder **Einstellungen → Marketplace → Über Link hinzufügen** wählen und `https://github.com/uh-si/familienkalender` eingeben, dann **Installieren**.
-2. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Familienplaner – Kalender & Stundenplan**: Bundesland wählen und die Namen der Familienmitglieder eintragen.
-3. Dashboard bearbeiten → **Karte hinzufügen** → **Familienplaner**. Stundenpläne legst du direkt in der Karte an (Symbol 🎓).
+Requires Home Assistant 2025.1 or newer. On Home Assistant 2026.11 and newer the Marketplace is built in.
 
-### Datenschutz & Internetzugriff
+1. Use the link at the top, or open **Settings → Marketplace**, choose **Add from link** and enter `https://github.com/uh-si/familienkalender`. Then select **Install**.
+2. Go to **Settings → Devices & services → Add integration** and choose **Familienplaner – Kalender & Stundenplan**. Select your country or German federal state and enter the names of your family members.
+3. Edit a dashboard, select **Add card** and search for **Family planner**. Timetables are created in the card itself (🎓 icon). The card registers itself as a dashboard resource – nothing else to configure.
 
-Termine, Personen und Einstellungen bleiben ausschließlich in deinem Home Assistant. Ins Internet geht der Kalender – abgesehen von Kalendern, die du selbst abonnierst – **nur für die Schulferien**: Ist *Schulferien anzeigen* eingeschaltet, lädt er sie einmal täglich (und nach einem Neustart) von der öffentlichen [OpenHolidays API](https://www.openholidaysapi.org/) – für das laufende und die zwei folgenden Jahre. Übermittelt wird nur das Bundesland (z. B. `DE-BY`), keine Termine oder Namen. Die Daten werden zwischengespeichert, fehlt das Internet, bleiben die Ferien sichtbar. Feiertage werden offline berechnet. Wer ganz ohne Internet arbeiten möchte, schaltet *Schulferien anzeigen* unter **Einstellungen → Geräte & Dienste → Familienplaner → Konfigurieren → Feiertage & Schulferien** aus. Push-Nachrichten und Sprachansagen laufen über die in Home Assistant gewählten Dienste.
+All settings (people, permissions, timetable, wall tablet mode, holidays, reminders, voice announcements, backup) are under **Settings → Devices & services → Family planner → Configure**.
 
-Die ausführliche Bedienungsanleitung liegt unter [`docs/Familienkalender-Anleitung.pdf`](docs/Familienkalender-Anleitung.pdf).
+**User manuals:** [English](docs/Familienkalender-Manual-EN.pdf) · [Deutsch](docs/Familienkalender-Anleitung.pdf) · [Español](docs/Familienkalender-Manual-ES.pdf) · [Français](docs/Familienkalender-Manuel-FR.pdf) · [Italiano](docs/Familienkalender-Manuale-IT.pdf) · [Magyar](docs/Familienkalender-Utmutato-HU.pdf)
 
-## License
+#### Card options (YAML, all optional)
+
+```yaml
+type: custom:familienkalender-card
+initial_view: month     # month | week | day | timetable
+timetable_person: Lena  # with initial_view: timetable – show this person's timetable first
+day_start: 6            # core hours in week/day view (default: Configure → View)
+day_end: 20
+week_numbers: true
+language: en            # de | en | hu | es | fr | it (default: device language)
+```
+
+### Privacy & internet access
+
+Your events, people and settings are stored only in your Home Assistant and are never sent anywhere.
+
+Apart from calendars you subscribe to yourself (downloaded from the link you enter), the calendar uses the internet for **one thing only: school holidays** (German federal states only). When *Show school holidays* is enabled, it downloads them once a day (and after a restart) from the public [OpenHolidays API](https://www.openholidaysapi.org/) for the current and the next two years. The request contains only the country and state code (e.g. `DE-BY`) – no events, names or other personal data. The holidays are cached, so the calendar keeps showing them when the internet is unavailable.
+
+- Public holidays are always calculated offline – no internet needed.
+- To use the calendar **without any internet access**, switch off *Show school holidays* under **Settings → Devices & services → Family planner → Configure → Public & school holidays**. With Spain, France, Italy or Hungary selected, the calendar does not go online at all.
+- Push notifications and voice announcements use the notification and TTS services you choose in Home Assistant; whether those need the internet depends on the service.
+
+### Updates and your data
+
+Updates are offered under **Settings → Updates**. Your events and timetables are stored in Home Assistant (`.storage/familienkalender.termine`, `.storage/familienkalender.stundenplan`) and are kept on every update. Weekly ICS backups are written to `/config/familienkalender_backup/`.
+
+### Uninstall
+
+1. **Settings → Devices & services → Family planner → Delete** (removes the card resource as well; your events stay in `.storage` and in the backups).
+2. In the **Marketplace**, open Familienplaner and select **Remove**.
+
+### Support
+
+Please report problems and ideas in the [issue tracker](https://github.com/uh-si/familienkalender/issues). For problems, please attach the diagnostics file (*Settings → Devices & services → Family planner → ⋮ → Download diagnostics*) – it contains only technical information, no events, names or links.
+
+This is a community project. It is not made, tested or supported by the Home Assistant project.
+
+---
+
+## Español
+
+**Un calendario familiar compartido con horario escolar para Home Assistant: para la tableta de pared, el móvil y el PC. Tus eventos se quedan en Home Assistant, sin cuenta en la nube.**
+
+- Hasta **10 personas** con su propio color, además de **Hogar** y **🎂 Cumpleaños y celebraciones**.
+- Vistas de **mes, semana, día y resumen**, búsqueda, eventos periódicos, recordatorios push y **avisos por voz** (altavoces o Alexa).
+- **Entrada rápida** en una línea: *«Dentista Max el martes a las 15»*.
+- **Días festivos nacionales de España** (también de Francia, Italia, Hungría y de cada estado federado alemán), calculados sin conexión.
+- **Horario escolar** para cada niño, con semanas A/B, clases suprimidas, sustituciones y recordatorio la tarde anterior.
+- **Asistente de voz (Assist):** *«¿Qué hay mañana?»*, *«¿A qué hora sale Lena del colegio?»*.
+- Modo tableta de pared, permisos por cuenta, importación y exportación ICS, impresión y PDF, suscripción a calendarios y sensores.
+
+Instalación: **Ajustes → Marketplace** (o el enlace de arriba) → *Familienplaner* → **Descargar**; después **Ajustes → Dispositivos y servicios → Añadir integración → Planificador familiar**.
+
+**Manual de usuario:** [Familienkalender-Manual-ES.pdf](docs/Familienkalender-Manual-ES.pdf)
+
+---
+
+## Français
+
+**Un calendrier familial partagé avec emploi du temps pour Home Assistant – pour la tablette murale, le téléphone et le PC. Vos événements restent dans Home Assistant, sans compte cloud.**
+
+- Jusqu'à **10 personnes** avec leur propre couleur, plus **Foyer** et **🎂 Anniversaires et fêtes**.
+- Vues **mois, semaine, jour et planning**, recherche, événements récurrents, rappels push et **annonces vocales** (enceintes ou Alexa).
+- **Saisie rapide** sur une ligne : *« Dentiste Max mardi 15h »*.
+- **Jours fériés de la France** (ainsi que de l'Espagne, de l'Italie, de la Hongrie et de chaque Land allemand), calculés hors ligne.
+- **Emploi du temps** pour chaque enfant, avec semaines A/B, cours annulés, remplacements et rappel la veille au soir.
+- **Assistant vocal (Assist) :** *« Qu'est-ce qu'on a demain ? »*, *« À quelle heure Lena finit l'école ? »*.
+- Mode tablette murale, autorisations par compte, import et export ICS, impression et PDF, abonnement à des calendriers et capteurs.
+
+Installation : **Paramètres → Marketplace** (ou le lien ci-dessus) → *Familienplaner* → **Télécharger** ; ensuite **Paramètres → Appareils et services → Ajouter une intégration → Planificateur familial**.
+
+**Mode d'emploi :** [Familienkalender-Manuel-FR.pdf](docs/Familienkalender-Manuel-FR.pdf)
+
+---
+
+## Italiano
+
+**Un calendario di famiglia condiviso con orario scolastico per Home Assistant – per il tablet a parete, il telefono e il PC. I tuoi eventi restano in Home Assistant, senza account cloud.**
+
+- Fino a **10 persone** con il proprio colore, più **Casa** e **🎂 Compleanni e ricorrenze**.
+- Viste **mese, settimana, giorno e agenda**, ricerca, eventi ricorrenti, promemoria push e **annunci vocali** (altoparlanti o Alexa).
+- **Inserimento rapido** in una riga: *«Dentista Max martedì alle 15»*.
+- **Festività nazionali italiane** (anche di Spagna, Francia, Ungheria e di ogni Land tedesco), calcolate offline.
+- **Orario scolastico** per ogni bambino, con settimane A/B, lezioni annullate, supplenze e promemoria la sera prima.
+- **Assistente vocale (Assist):** *«Cosa c'è domani?»*, *«A che ora esce Lena da scuola?»*.
+- Modalità tablet a parete, autorizzazioni per account, importazione ed esportazione ICS, stampa e PDF, abbonamento a calendari e sensori.
+
+Installazione: **Impostazioni → Marketplace** (o il link in alto) → *Familienplaner* → **Scarica**; poi **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Pianificatore familiare**.
+
+**Manuale d'uso:** [Familienkalender-Manuale-IT.pdf](docs/Familienkalender-Manuale-IT.pdf)
+
+---
+
+## Magyar
+
+**Közös családi naptár órarenddel a Home Assistanthez – fali tabletre, telefonra és PC-re. Az eseményeid a Home Assistantben maradnak, felhőfiók nélkül.**
+
+- Legfeljebb **10 személy** saját színnel, valamint **Háztartás** és **🎂 Születésnapok és ünnepek**.
+- **Havi, heti, napi nézet és áttekintés**, keresés, ismétlődő események, push-emlékeztetők és **hangos bejelentés** (hangszórók vagy Alexa).
+- **Gyors bevitel** egy sorban: *„Fogorvos Max holnap 15 órakor”*.
+- **Magyarország ünnepnapjai** (valamint Spanyolország, Franciaország, Olaszország és a német tartományok ünnepei), offline számolva.
+- **Órarend** minden gyereknek A/B hetekkel, elmaradó órákkal, helyettesítéssel és előző esti emlékeztetővel.
+- **Hangasszisztens (Assist):** *„Mi a program holnap?”*, *„Mikor végez Lena holnap az iskolában?”*.
+- Fali tablet mód, fiókonkénti jogosultságok, ICS importálás és exportálás, nyomtatás és PDF, naptár-előfizetés és szenzorok.
+
+Telepítés: **Beállítások → Marketplace** (vagy a fenti link) → *Familienplaner* → **Letöltés**; utána **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Családi tervező**.
+
+**Felhasználói útmutató:** [Familienkalender-Utmutato-HU.pdf](docs/Familienkalender-Utmutato-HU.pdf)
+
+---
+
+## Lizenz / License
 
 [MIT](LICENSE) – (c) U. Hartung

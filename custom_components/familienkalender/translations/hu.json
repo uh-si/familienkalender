@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Családi naptár beállítása",
-        "description": "Válaszd ki a német szövetségi tartományt. Ez határozza meg az ünnepnapokat és az iskolai szüneteket.",
+        "description": "Válaszd ki a német tartományt, Németországon kívül pedig az országot. Ebből adódnak az ünnepnapok. Iskolai szünetek csak a német tartományokhoz érhetők el.",
         "data": {
-          "state": "Szövetségi tartomány",
+          "state": "Ország / német tartomány",
           "show_holidays": "Ünnepnapok megjelenítése",
           "show_school_holidays": "Iskolai szünetek megjelenítése (automatikusan frissül)"
         },
         "data_description": {
-          "show_school_holidays": "Az iskolai szüneteket naponta egyszer letölti az internetről az OpenHolidays API-n keresztül (csak a tartomány kerül átküldésre, az események soha). Kikapcsolva maga a naptár nem használja az internetet; az ünnepnapokat mindig offline számolja."
+          "show_school_holidays": "Az iskolai szüneteket naponta egyszer letölti az internetről az OpenHolidays API-n keresztül (csak a tartomány kerül átküldésre, az események soha). Kikapcsolva maga a naptár nem használja az internetet; az ünnepnapokat mindig offline számolja. Iskolai szünetek csak a német tartományokhoz érhetők el."
         }
       },
       "personen": {
@@ -82,13 +82,13 @@
       "feiertage": {
         "title": "Ünnepnapok és iskolai szünetek",
         "data": {
-          "state": "Szövetségi tartomány",
+          "state": "Ország / német tartomány",
           "show_holidays": "Ünnepnapok megjelenítése",
           "show_school_holidays": "Iskolai szünetek megjelenítése",
           "assumption_by": "Nagyboldogasszony ünnepnapként (csak Bajorország, a túlnyomóan katolikus településeken)"
         },
         "data_description": {
-          "show_school_holidays": "Az iskolai szüneteket naponta egyszer letölti az internetről az OpenHolidays API-n keresztül (csak a tartomány kerül átküldésre, az események soha). Kikapcsolva maga a naptár nem használja az internetet; az ünnepnapokat mindig offline számolja."
+          "show_school_holidays": "Az iskolai szüneteket naponta egyszer letölti az internetről az OpenHolidays API-n keresztül (csak a tartomány kerül átküldésre, az események soha). Kikapcsolva maga a naptár nem használja az internetet; az ünnepnapokat mindig offline számolja. Iskolai szünetek csak a német tartományokhoz érhetők el."
         }
       },
       "erinnerungen": {
@@ -208,7 +208,10 @@
       "options": {
         "de": "Német",
         "en": "Angol",
-        "hu": "Magyar"
+        "hu": "Magyar",
+        "es": "Spanyol",
+        "fr": "Francia",
+        "it": "Olasz"
       }
     },
     "reminder": {
@@ -226,22 +229,26 @@
     },
     "state": {
       "options": {
-        "bw": "Baden-Württemberg",
-        "by": "Bajorország",
-        "be": "Berlin",
-        "bb": "Brandenburg",
-        "hb": "Bréma",
-        "hh": "Hamburg",
-        "he": "Hessen",
-        "mv": "Mecklenburg-Elő-Pomeránia",
-        "ni": "Alsó-Szászország",
-        "nw": "Észak-Rajna-Vesztfália",
-        "rp": "Rajna-vidék-Pfalz",
-        "sl": "Saar-vidék",
-        "sn": "Szászország",
-        "st": "Szász-Anhalt",
-        "sh": "Schleswig-Holstein",
-        "th": "Türingia"
+        "bw": "Németország – Baden-Württemberg",
+        "by": "Németország – Bajorország",
+        "be": "Németország – Berlin",
+        "bb": "Németország – Brandenburg",
+        "hb": "Németország – Bréma",
+        "hh": "Németország – Hamburg",
+        "he": "Németország – Hessen",
+        "mv": "Németország – Mecklenburg-Elő-Pomeránia",
+        "ni": "Németország – Alsó-Szászország",
+        "nw": "Németország – Észak-Rajna-Vesztfália",
+        "rp": "Németország – Rajna-vidék-Pfalz",
+        "sl": "Németország – Saar-vidék",
+        "sn": "Németország – Szászország",
+        "st": "Németország – Szász-Anhalt",
+        "sh": "Németország – Schleswig-Holstein",
+        "th": "Németország – Türingia",
+        "es": "Spanyolország",
+        "fr": "Franciaország",
+        "it": "Olaszország",
+        "hu": "Magyarország"
       }
     },
     "slot": {
