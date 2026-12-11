@@ -1,5 +1,10 @@
 # Changelog / Änderungsprotokoll
 
+## 2.6.0 – 11.12.2026
+
+### Neu
+- **Alle Treffer löschen:** Ab zwei Treffern zeigt die Suche den Knopf „Alle … löschen“ – z. B. um einen importierten Müllkalender auf einmal zu entfernen. Mit Sicherheitsabfrage (Suchbegriff, Zeitraum). Wiederkehrende Termine werden ganz gelöscht, Termine aus Kalender-Abos bleiben. „Rückgängig“ holt alles auf einmal zurück. Nur für Konten mit Löschrecht.
+
 ## 2.5.2 – 07.12.2026
 
 ### Behoben

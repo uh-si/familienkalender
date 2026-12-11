@@ -44,6 +44,7 @@ from .pdf import MAX_PDF_B64, PdfError, async_push, decode_pdf, file_exists, pdf
 
 MAX_ICS_BYTES = 3 * 1024 * 1024
 MAX_EVENTS_RESPONSE = 3000
+MAX_BULK = 2000  # „Alle Treffer löschen“: höchstens so viele Termine auf einmal
 
 EVENT_SCHEMA = vol.Schema({
     vol.Required("title"): vol.All(str, vol.Length(max=500)),
@@ -104,7 +105,8 @@ def _guard(handler, need: str | None = None):
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
-    for cmd in (ws_config, ws_events, ws_conflicts, ws_create, ws_update, ws_delete, ws_restore, ws_import, ws_export, ws_subscribe,
+    for cmd in (ws_config, ws_events, ws_conflicts, ws_create, ws_update, ws_delete, ws_restore,
+                ws_delete_many, ws_restore_many, ws_import, ws_export, ws_subscribe,
                 ws_pdf_save, ws_pdf_send, ws_tt_get, ws_tt_plan_save, ws_tt_plan_delete,
                 ws_tt_subjects_save, ws_tt_change):
         websocket_api.async_register_command(hass, cmd)
@@ -233,6 +235,32 @@ async def ws_restore(hass, connection, msg):
     async def run(hass, connection, msg, entry, rt):
         rt.data.restore(msg["event"])
         connection.send_result(msg["id"], {})
+    await _guard(run, PERM_FULL)(hass, connection, msg)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "familienkalender/delete_many",
+    vol.Required("uids"): vol.All([vol.All(str, vol.Length(max=64))], vol.Length(min=1, max=MAX_BULK)),
+})
+@websocket_api.async_response
+async def ws_delete_many(hass, connection, msg):
+    """„Alle Treffer löschen“ aus der Suche."""
+    async def run(hass, connection, msg, entry, rt):
+        snaps, skipped = rt.data.delete_many(msg["uids"])
+        connection.send_result(msg["id"], {"restore": snaps, "deleted": len(snaps), "skipped": skipped})
+    await _guard(run, PERM_FULL)(hass, connection, msg)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "familienkalender/restore_many",
+    vol.Required("events"): vol.All([dict], vol.Length(min=1, max=MAX_BULK)),
+})
+@websocket_api.async_response
+async def ws_restore_many(hass, connection, msg):
+    """„Rückgängig“ nach „Alle Treffer löschen“."""
+    async def run(hass, connection, msg, entry, rt):
+        n = rt.data.restore_many(msg["events"])
+        connection.send_result(msg["id"], {"restored": n})
     await _guard(run, PERM_FULL)(hass, connection, msg)
 
 

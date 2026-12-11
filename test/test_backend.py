@@ -53,6 +53,8 @@ async def main():
     r = await ws(W.ws_create, leser, event=ev); assert r[0] == "err" and r[1] == "unauthorized", r
     r = await ws(W.ws_create, schreiber, event=ev); assert r[0] == "ok", r; uid = r[1]["uid"]
     r = await ws(W.ws_delete, schreiber, uid=uid); assert r[1] == "unauthorized"
+    r = await ws(W.ws_delete_many, schreiber, uids=[uid]); assert r[1] == "unauthorized" and uid in data.events
+    r = await ws(W.ws_restore_many, schreiber, events=[{"uid": uid}]); assert r[1] == "unauthorized"
     r = await ws(W.ws_create, admin, event={**ev, "users": ["u9"]}); assert r[0] == "err" and r[1] == "fk_person", r
     wk = {**ev, "title": "Training", "users": ["u2"], "start": "2026-11-02T17:00:00+01:00", "end": "2026-11-02T18:30:00+01:00",
           "recurrence": {"freq": "weekly", "interval": 1, "until": None}}

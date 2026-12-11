@@ -229,6 +229,45 @@ class CalendarData:
         self.events[uid] = ev
         self._save()
 
+    def delete_many(self, uids: list[str]) -> tuple[list[dict[str, Any]], int]:
+        """Mehrere Termine auf einmal löschen (Serien komplett). Einmal speichern.
+
+        Abo-Termine und nicht (mehr) vorhandene Termine werden übersprungen.
+        Gibt die vorherigen Stände (für „Rückgängig“) und die Zahl der übersprungenen zurück.
+        """
+        snapshots: list[dict[str, Any]] = []
+        skipped = 0
+        for uid in dict.fromkeys(uids):
+            try:
+                self._writable(uid)
+            except EventError:
+                skipped += 1
+                continue
+            ev = self.events.pop(uid, None)
+            if ev is None:
+                skipped += 1
+                continue
+            snapshots.append(copy.deepcopy(ev))
+        if snapshots:
+            self._save()
+        return snapshots, skipped
+
+    def restore_many(self, snapshots: list[dict[str, Any]]) -> int:
+        """Mehrere gelöschte Termine wiederherstellen (alles oder nichts). Einmal speichern."""
+        ready: list[tuple[str, dict[str, Any]]] = []
+        for snap in snapshots:
+            uid = str(snap.get("uid") or "") if isinstance(snap, dict) else ""
+            if not re.fullmatch(r"[0-9a-f]{32}", uid):
+                raise EventError("Ungültige Daten.", "invalid")
+            ev = clean_event(snap, self.user_ids, self.tz)
+            ev.update(self._meta(snap, uid))
+            ready.append((uid, ev))
+        for uid, ev in ready:
+            self.events[uid] = ev
+        if ready:
+            self._save()
+        return len(ready)
+
     def import_events(self, raws: list[dict[str, Any]], users: list[str], user_id: str | None) -> tuple[int, int]:
         """Importierte Termine anlegen; gleiche ICS-UID wird aktualisiert statt verdoppelt."""
         by_ics = {e["ics_uid"]: uid for uid, e in self.events.items() if e.get("ics_uid")}

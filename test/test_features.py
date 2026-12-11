@@ -151,6 +151,26 @@ async def main():
     r = await ws(W.ws_delete, uid=rm[0]["uid"]); check("Abo-Termin nicht löschbar", r[:2], ("err", "fk_readonly"))
     r = await ws(W.ws_export); check("Export ohne Abo-Termine", r[1]["count"], 0)
 
+    # ---------- Mehrere Termine auf einmal löschen („Alle Treffer löschen“)
+    mk = lambda t, d, rec=None: data.create({"title": t, "users": ["hh"], "all_day": True, "start": d, "end": d[:8] + f"{int(d[8:]) + 1:02d}",
+                                            **({"recurrence": rec} if rec else {})}, None)["uid"]
+    m1, m2, m3 = mk("Abholung Müll", "2026-11-03"), mk("Abholung Müll", "2026-11-17"), mk("Abholung Müll", "2026-12-01")
+    ser = mk("Abholung Müll", "2026-11-05", {"freq": "weekly", "interval": 2})
+    keep = mk("Arzt", "2026-11-10")
+    n0, v0 = len(data.events), data.version
+    r = await ws(W.ws_delete_many, uids=[m1, m2, m3, ser, m1, rm[0]["uid"], "f" * 32])
+    check("Mehrfach löschen: Ergebnis", (r[0], r[1]["deleted"], r[1]["skipped"]), ("ok", 4, 2))
+    check("Mehrfach löschen: nur die Treffer weg", (len(data.events), keep in data.events, ser in data.events), (n0 - 4, True, False))
+    check("Mehrfach löschen: einmal gespeichert", data.version, v0 + 1)
+    check("Abo-Termine bleiben", len(data.extra) == len(evs), True)
+    snaps = r[1]["restore"]
+    r = await ws(W.ws_restore_many, events=[*snaps[:2], {"uid": "kaputt"}])
+    check("Rückgängig mit kaputten Daten: nichts halb", (r[:2], len(data.events)), (("err", "fk_invalid"), n0 - 4))
+    r = await ws(W.ws_restore_many, events=snaps)
+    check("Rückgängig: alle wieder da", (r[0], r[1]["restored"], len(data.events), data.events[ser].get("recurrence", {}).get("freq")), ("ok", 4, n0, "weekly"))
+    for u in (m1, m2, m3, ser, keep):
+        data.events.pop(u, None)
+
     # Fehler beim nächsten Abruf → alte Termine bleiben
     subs.cache["m1"]["fetched"] = "2026-01-01T00:00:00+00:00"
     feed["err"] = "abo_fetch"

@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "2.5.2";
+const FK_CARD_VERSION = "2.6.0";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch ---------- */
 const I18N = {
@@ -54,6 +54,12 @@ const I18N = {
     remList: ["zu Beginn", "5 Min. vorher", "15 Min. vorher", "30 Min. vorher", "1 Std. vorher", "2 Std. vorher", "1 Tag vorher", "2 Tage vorher", "1 Woche vorher"], remListDay: "am Tag",
     until: (d) => `bis ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`,
     location: "Ort", notes: "Notiz", optional: "optional",
+    bulkBtn: (n) => `Alle ${n} löschen`, bulkHits: (n) => n === 1 ? "1 Treffer" : `${n} Treffer`, bulkQ: (n) => `${n} Termine löschen?`,
+    bulkInfo: (q) => `Alle Treffer der Suche „${q}“ werden gelöscht.`, bulkRange: (a, b) => `Zeitraum: ${a} – ${b}`,
+    bulkSeries: (n) => n === 1 ? "Darunter 1 wiederkehrender Termin – er wird mit allen Wiederholungen gelöscht." : `Darunter ${n} wiederkehrende Termine – sie werden mit allen Wiederholungen gelöscht.`,
+    bulkSkip: (n) => n === 1 ? "1 Abo-Termin bleibt erhalten (nur lesen)." : `${n} Abo-Termine bleiben erhalten (nur lesen).`,
+    bulkUndoHint: "Direkt danach lässt sich alles mit „Rückgängig“ zurückholen.", bulkDo: (n) => `${n} Termine löschen`,
+    bulkDone: (n) => n === 1 ? "1 Termin gelöscht" : `${n} Termine gelöscht`,
     delQ: "Termin löschen?", delRec: (t) => `„${t}“ ist ein wiederkehrender Termin.`, delFinal: (t) => `„${t}“ wird endgültig gelöscht.`,
     onlyThis: "Nur diesen", wholeSeries: "Ganze Serie",
     importTitle: "Termine importieren", importHint: "Wähle eine .ics-Datei (z. B. aus Google, Outlook oder Apple Kalender) und für wen die Termine eingetragen werden.",
@@ -152,6 +158,12 @@ const I18N = {
     remList: ["at start", "5 min before", "15 min before", "30 min before", "1 hour before", "2 hours before", "1 day before", "2 days before", "1 week before"], remListDay: "on the day",
     until: (d) => `until ${d.getDate()} ${I18N.en.months[d.getMonth()]} ${d.getFullYear()}`,
     location: "Location", notes: "Notes", optional: "optional",
+    bulkBtn: (n) => `Delete all ${n}`, bulkHits: (n) => n === 1 ? "1 match" : `${n} matches`, bulkQ: (n) => `Delete ${n} events?`,
+    bulkInfo: (q) => `All matches for “${q}” will be deleted.`, bulkRange: (a, b) => `Period: ${a} – ${b}`,
+    bulkSeries: (n) => n === 1 ? "Includes 1 recurring event – it will be deleted with all its repeats." : `Includes ${n} recurring events – they will be deleted with all their repeats.`,
+    bulkSkip: (n) => n === 1 ? "1 subscribed event stays (read-only)." : `${n} subscribed events stay (read-only).`,
+    bulkUndoHint: "Right afterwards you can bring everything back with “Undo”.", bulkDo: (n) => `Delete ${n} events`,
+    bulkDone: (n) => n === 1 ? "1 event deleted" : `${n} events deleted`,
     delQ: "Delete event?", delRec: (t) => `“${t}” is a recurring event.`, delFinal: (t) => `“${t}” will be permanently deleted.`,
     onlyThis: "Only this one", wholeSeries: "Whole series",
     importTitle: "Import events", importHint: "Choose an .ics file (e.g. from Google, Outlook or Apple Calendar) and who the events are for.",
@@ -249,6 +261,12 @@ const I18N = {
     remList: ["kezdéskor", "5 perccel előtte", "15 perccel előtte", "30 perccel előtte", "1 órával előtte", "2 órával előtte", "1 nappal előtte", "2 nappal előtte", "1 héttel előtte"], remListDay: "az adott napon",
     until: (d) => `${d.getFullYear()}. ${I18N.hu.months[d.getMonth()]} ${d.getDate()}-ig`,
     location: "Helyszín", notes: "Megjegyzés", optional: "nem kötelező",
+    bulkBtn: (n) => `Összes törlése (${n})`, bulkHits: (n) => `${n} találat`, bulkQ: (n) => `${n} esemény törlése?`,
+    bulkInfo: (q) => `Minden találat törlődik ehhez a kereséshez: „${q}”.`, bulkRange: (a, b) => `Időszak: ${a} – ${b}`,
+    bulkSeries: (n) => `Ebből ${n} ismétlődő esemény – minden ismétlésével együtt törlődik.`,
+    bulkSkip: (n) => `${n} előfizetett esemény megmarad (csak olvasható).`,
+    bulkUndoHint: "Közvetlenül utána minden visszaállítható a „Visszavonás” gombbal.", bulkDo: (n) => `${n} esemény törlése`,
+    bulkDone: (n) => `${n} esemény törölve`,
     delQ: "Törlöd az eseményt?", delRec: (t) => `„${t}” egy ismétlődő esemény.`, delFinal: (t) => `„${t}” véglegesen törlődik.`,
     onlyThis: "Csak ezt", wholeSeries: "Teljes sorozat",
     importTitle: "Események importálása", importHint: "Válassz egy .ics fájlt (pl. Google, Outlook vagy Apple Naptárból), és add meg, kinek szólnak az események.",
@@ -880,6 +898,9 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .btn.pri { background:var(--primary-color,#03a9f4); color:var(--text-primary-color,#fff); }
 .btn.pri:disabled { opacity:.4; cursor:default; }
 .btn.del { color:var(--fk-red); }
+.sbulk { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 4px 10px; color:var(--secondary-text-color,#777); font-size:13px; }
+.sbulk .btn { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border:1px solid var(--fk-line, var(--divider-color,#ddd)); border-radius:16px; }
+.sbulk .btn svg { width:16px; height:16px; fill:currentColor; }
 .hint { font-size:14px; color:var(--secondary-text-color,#666); margin:0 0 14px; }
 .qa { margin:-2px 0 14px; }
 .qa-row { display:flex; gap:8px; }
@@ -2172,12 +2193,17 @@ class FamilienkalenderCard extends HTMLElement {
     });
     up.sort((x, y) => x._s - y._s); past.sort((x, y) => y._s - x._s);
     if (!up.length && !past.length) return `<div class="shint">${T.noHits}</div>`;
+    // „Alle Treffer löschen“: Serien zählen einmal (werden ganz gelöscht), Abo-Termine bleiben
+    const all = [...up, ...past], del = all.filter((ev) => !ev.sub && ev.uid);
+    se.bulk = { q, uids: del.map((ev) => ev.uid), series: del.filter((ev) => ev.recurrence).length, skip: all.length - del.length,
+      first: del.length ? new Date(Math.min(...del.map((ev) => ev._s))) : null, last: del.length ? new Date(Math.max(...del.map((ev) => ev._s))) : null };
     const row = (ev) => {
       const d = sod(ev._s), y = d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : "";
       const when = `${T.shortDate(T.wd[(d.getDay() + 6) % 7], d.getDate(), T.monthsShort[d.getMonth()])}${y}<small>${ev.all_day ? T.alldayAgenda : hm(ev._s)}</small>`;
       return this._agItem(ev, d, when, words);
     };
     let h = `<div class="agenda">`;
+    if (this._perm.delete && del.length >= 2) h += `<div class="sbulk"><span>${T.bulkHits(all.length)}</span><button class="btn del" data-a="s-delall">${svg(ICON.trash)}${T.bulkBtn(del.length)}</button></div>`;
     if (up.length) h += `<div class="ov-month">${T.upcoming} (${up.length})</div>` + up.map(row).join("");
     if (past.length) h += `<div class="ov-month">${T.past} (${past.length})</div>` + past.map(row).join("");
     return h + `</div>`;
@@ -2479,6 +2505,15 @@ class FamilienkalenderCard extends HTMLElement {
       foot = d.ev.recurrence
         ? `<button class="btn" data-a="close">${T.cancel}</button><span class="sp"></span><button class="btn del" data-a="del-one">${T.onlyThis}</button><button class="btn pri" style="background:var(--fk-red)" data-a="del-all">${T.wholeSeries}</button>`
         : `<span class="sp"></span><button class="btn" data-a="close">${T.cancel}</button><button class="btn pri" style="background:var(--fk-red)" data-a="del-all">${T.del}</button>`;
+    } else if (d.mode === "delmany") {
+      const b = d.bulk, f = (x) => x.toLocaleDateString(T.locale, { day: "numeric", month: "short", year: "numeric" });
+      title = T.bulkQ(b.uids.length);
+      body = `<p class="hint">${T.bulkInfo(esc(b.q))}</p>`
+        + (b.first ? `<p class="hint" style="margin-top:4px">${T.bulkRange(f(b.first), f(b.last))}</p>` : "")
+        + (b.series ? `<p class="hint" style="margin-top:8px">${T.bulkSeries(b.series)}</p>` : "")
+        + (b.skip ? `<p class="hint" style="margin-top:8px">${T.bulkSkip(b.skip)}</p>` : "")
+        + `<p class="hint" style="margin-top:8px">${T.bulkUndoHint}</p>`;
+      foot = `<span class="sp"></span><button class="btn" data-a="close">${T.cancel}</button><button class="btn pri" style="background:var(--fk-red)" data-a="s-delall-go"${d.busy ? " disabled" : ""}>${T.bulkDo(b.uids.length)}</button>`;
     } else if (d.mode === "import") {
       title = T.importTitle;
       body = `<p class="hint">${T.importHint}</p>
@@ -3248,6 +3283,24 @@ class FamilienkalenderCard extends HTMLElement {
     } catch (err) { this._toast(this._err(err, T.deleteFail)); }
   }
 
+  async _deleteMany() {
+    const d = this._dlg; if (!d || d.busy) return;
+    d.busy = true; this._render();
+    try {
+      const res = await this._hass.callWS({ type: "familienkalender/delete_many", uids: d.bulk.uids });
+      this._dlg = null;
+      const snaps = (res && res.restore) || [];
+      this._toast(T.bulkDone(res.deleted), snaps.length ? { label: T.undo, fn: async () => {
+        try {
+          await this._hass.callWS({ type: "familienkalender/restore_many", events: snaps });
+          this._toast(T.restored); await this._load(); if (this._search) this._searchLoad(true);
+        } catch (err) { this._toast(this._err(err, T.saveFail)); }
+      } } : null);
+      await this._load();
+      if (this._search) this._searchLoad(true);
+    } catch (err) { d.busy = false; this._dlg = null; this._render(); this._toast(this._err(err, T.deleteFail)); }
+  }
+
   async _import() {
     const d = this._dlg;
     const f = this._portalRoot && this._portalRoot.getElementById("f-file");
@@ -3770,7 +3823,7 @@ class FamilienkalenderCard extends HTMLElement {
     if (a === "school" || /^(tt|ts|tp)-/.test(a)) { this._ttClick(a, el); return; }
     const W = ["add", "add-on", "slot", "save", "edit", "dup", "scope-one", "scope-all", "import", "do-import", "pick", "pick-all", "who-next"];
     if (W.includes(a) && !this._perm.write) return;
-    if (["del", "del-one", "del-all", "ov-del"].includes(a) && !this._perm.delete) { if (a === "ov-del") e.stopPropagation(); return; }
+    if (["del", "del-one", "del-all", "ov-del", "s-delall", "s-delall-go"].includes(a) && !this._perm.delete) { if (a === "ov-del") e.stopPropagation(); return; }
     switch (a) {
       case "prev": return this._move(-1);
       case "next": return this._move(1);
@@ -3867,6 +3920,12 @@ class FamilienkalenderCard extends HTMLElement {
         if (ev) { this._dlg = { mode: "del", ev, from: "list" }; this._render(); }
         return;
       }
+      case "s-delall": {
+        const b = this._search && this._search.bulk;
+        if (b && b.uids.length) { this._dlg = { mode: "delmany", bulk: b }; this._render(); }
+        return;
+      }
+      case "s-delall-go": return this._deleteMany();
       case "del-one": return this._delete(true);
       case "del-all": return this._delete(false);
       case "import": this._menu = false; this._dlg = { mode: "import", users: [] }; return this._render();
