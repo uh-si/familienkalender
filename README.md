@@ -29,7 +29,7 @@
 - **Rechte pro Benutzer:** nur lesen, schreiben oder auch löschen.
 - **Wandtablet-Modus** mit Uhr, Nachtabdunklung und automatischer Rückkehr zu heute.
 - **Hell- und Dunkelmodus** passend zum Theme.
-- 🎅 **In der Weihnachtszeit** (1.–26. Dezember) läuft einmal am Tag der Weihnachtsmann durchs Bild – abschaltbar.
+- 🎅 **In der Weihnachtszeit** (1.–26. Dezember) läuft bei jedem Öffnen der Weihnachtsmann durchs Bild, 🎆 **an Silvester und Neujahr** gibt es ein Feuerwerk mit „Happy New Year“ – abschaltbar.
 - **Drucken oder PDF:** Monat oder Woche als A4-Kalenderblatt (farbig oder schwarz-weiß). Drucken im Browser oder auf jedem Gerät ein PDF erstellen – es liegt unter *Medien › Familienkalender* und lässt sich per Push aufs Handy schicken.
 - **ICS-Import/-Export** und wöchentliche Sicherung.
 - **Kalender abonnieren** (nur lesen): Müllabfuhr, Schul- oder Vereinskalender, freigegebene Google- oder iCloud-Kalender über ihren ICS-/webcal-Link – automatisch aktuell, mit eigener Erinnerung.
@@ -78,7 +78,7 @@ day_start: 6            # Kernzeit in Woche/Tag (Standard: Konfigurieren → Ans
 day_end: 20
 week_numbers: true
 language: de            # de | en | hu | es | fr | it (Standard: Sprache des Geräts)
-seasonal: false         # Weihnachtsmann (1.–26.12., einmal am Tag) ausschalten
+seasonal: false         # Weihnachtsmann (1.–26.12.) und Feuerwerk (31.12./1.1.) ausschalten
 ```
 
 ## Datenschutz & Internetzugriff
@@ -129,7 +129,7 @@ Dies ist ein Community-Projekt. Es wird nicht vom Home-Assistant-Projekt erstell
 - **Permissions per Home Assistant user:** read only, write, or write and delete.
 - **Wall tablet mode** per user: clock and date in the header, dims at night, returns to today after inactivity.
 - **Light and dark mode** – follows your Home Assistant theme.
-- 🎅 **Christmas season** (1–26 December): Santa walks across the screen once a day – can be switched off.
+- 🎅 **Christmas season** (1–26 December): Santa walks across the screen each time the calendar opens, 🎆 **New Year's Eve and New Year's Day** bring fireworks with “Happy New Year” – can be switched off.
 - **Print or PDF:** a month or week as an A4 calendar sheet (colour or black & white). Print from the browser, or create a PDF on any device – it is stored under *Media › Familienkalender* and can be sent to a phone as a push notification.
 - **ICS import and export**, automatic weekly ICS backup.
 - **Subscribe to calendars** (read-only): waste collection, school or club calendars, shared Google or iCloud calendars via their ICS/webcal link – refreshed automatically, with their own reminder.
@@ -178,7 +178,7 @@ day_start: 6            # core hours in week/day view (default: Configure → Vi
 day_end: 20
 week_numbers: true
 language: en            # de | en | hu | es | fr | it (default: device language)
-seasonal: false         # switch off Santa (1–26 December, once a day)
+seasonal: false         # switch off Santa (1–26 Dec) and the fireworks (31 Dec / 1 Jan)
 ```
 
 ### Privacy & internet access

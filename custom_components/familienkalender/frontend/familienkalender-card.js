@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "3.2.0";
+const FK_CARD_VERSION = "3.3.0";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch, Spanisch, Französisch, Italienisch ---------- */
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
@@ -2087,9 +2087,10 @@ const fkTtSheet = (m) => {
   return cv;
 };
 
-/* ----- Weihnachtsmann: 1.–26. Dezember einmal am Tag je Gerät (Kartenoption seasonal: false schaltet ab) ----- */
+/* ----- Weihnachtsmann: 1.–26. Dezember bei jedem Öffnen (höchstens alle 120 s) (Kartenoption seasonal: false schaltet ab) ----- */
 const fkNow = () => (window.__fkNow ? new Date(window.__fkNow) : new Date()); // Tests können das Datum vorgeben
-const FK_SANTA = { day: null }; // auch bei mehreren Karten auf einer Seite nur einmal
+const FK_SEASONAL_GAP = 120000; // Weihnachtsmann und Feuerwerk: bei jedem Öffnen, aber höchstens alle 120 s
+const FK_SANTA = { last: 0, host: null }; // auch bei mehreren Karten auf einer Seite nur einmal
 const FK_SANTA_SVG = `<svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
 <g class="bob">
   <g class="leg back"><path d="M58 104 l-4 34" stroke="#b71c1c" stroke-width="15" stroke-linecap="round"/><path d="M45 136 h20 a6 6 0 0 1 6 6 v4 h-30 v-4 a6 6 0 0 1 4-6z" fill="#263238"/></g>
@@ -2145,6 +2146,108 @@ function fkSanta(duration = 7000) {
   root.innerHTML = `<style>${FK_SANTA_CSS}</style><div class="wrap" aria-hidden="true">${flakes}<div class="santa" style="--d:${duration}ms">${FK_SANTA_SVG}</div></div>`;
   document.body.appendChild(host);
   setTimeout(() => host.remove(), duration + 300);
+  return host;
+}
+
+
+/* ----- Feuerwerk „Happy New Year“: am 31.12. und 1.1. bei jedem Öffnen (höchstens alle 120 s), auf dem Wandtablet
+   zusätzlich um Mitternacht. Kartenoption seasonal: false schaltet ab. ----- */
+const FK_FW = { last: 0, midnight: null, host: null };
+const FK_FW_CSS = `
+:host { all: initial; }
+.wrap { position: fixed; inset: 0; pointer-events: none; z-index: 10000; overflow: hidden;
+  animation: fk-veil var(--d) ease-in-out forwards; background: radial-gradient(ellipse at 50% 40%, rgba(16,22,58,.80), rgba(4,6,20,.90)); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.txt { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; animation: fk-txt var(--d) ease-out forwards; opacity: 0; }
+.t1 { font-size: clamp(34px, 8vw, 96px); font-weight: 800; letter-spacing: .01em; line-height: 1.05;
+  background: linear-gradient(180deg, #fff6d5 0%, #ffd54f 45%, #ffb300 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255,200,80,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+.t2 { margin-top: .25em; font-size: clamp(22px, 4.5vw, 52px); font-weight: 700; color: #fff; letter-spacing: .35em; padding-left: .35em;
+  text-shadow: 0 0 14px rgba(255,255,255,.6), 0 2px 8px rgba(0,0,0,.6); }
+@keyframes fk-veil { 0% { opacity: 0; } 8% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fk-txt { 0% { opacity: 0; transform: translateY(-50%) scale(.6); } 18% { opacity: 0; transform: translateY(-50%) scale(.6); }
+  30% { opacity: 1; transform: translateY(-50%) scale(1.06); } 38% { transform: translateY(-50%) scale(1); } 84% { opacity: 1; transform: translateY(-50%) scale(1.02); }
+  100% { opacity: 0; transform: translateY(-50%) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .wrap { display: none; } }
+`;
+// kleiner Zufallsgenerator mit Startwert – jedes Bild lässt sich aus der Zeit t berechnen
+function fkRand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const FK_FW_COLORS = [["#ff5252", "#ffb3b3"], ["#ffd740", "#fff3b0"], ["#69f0ae", "#c8ffe4"], ["#40c4ff", "#b8ecff"], ["#e040fb", "#f6c1ff"], ["#ffffff", "#ffe9a8"], ["#ff9100", "#ffd3a0"]];
+function fkFireworksPlan(seed) {
+  const r = fkRand(seed), bursts = [];
+  const times = [0.1, 0.35, 0.6, 0.6, 0.95, 1.2, 1.45, 1.45, 1.8, 2.05, 2.3, 2.3, 2.6, 2.85, 3.1, 3.1, 3.4, 3.65];
+  times.forEach((t0, i) => {
+    const n = 60 + Math.floor(r() * 36), parts = [];
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + r() * 0.15, sp = 0.55 + r() * 0.45;
+      parts.push({ a, sp, tw: r() });
+    }
+    bursts.push({ t0, x: (i % 2 ? 0.08 + r() * 0.4 : 0.52 + r() * 0.4), y: 0.12 + r() * 0.36, rise: 0.75 + r() * 0.25, size: 0.2 + r() * 0.14,
+      col: FK_FW_COLORS[Math.floor(r() * FK_FW_COLORS.length)], ring: i % 4 === 3, parts });
+  });
+  return bursts;
+}
+function fkFireworksDraw(ctx, W, H, t, plan) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.globalCompositeOperation = "lighter";
+  const S = Math.min(W, H);
+  for (const b of plan) {
+    const dt = t - b.t0;
+    if (dt < 0) continue;
+    const bx = b.x * W, by = b.y * H;
+    if (dt < b.rise) { // Rakete steigt
+      const p = dt / b.rise, e = 1 - Math.pow(1 - p, 2.2);
+      const y = H + 10 - (H + 10 - by) * e, x = bx + Math.sin(p * 9) * 2;
+      const g = ctx.createLinearGradient(x, y, x, y + 46);
+      g.addColorStop(0, "rgba(255,240,200,.95)"); g.addColorStop(1, "rgba(255,180,80,0)");
+      ctx.strokeStyle = g; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 46); ctx.stroke();
+      ctx.fillStyle = "#fff6dc"; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill();
+      continue;
+    }
+    const et = dt - b.rise, life = 1.5;
+    if (et > life) continue;
+    if (et < 0.12) { // Blitz
+      const fa = 1 - et / 0.12;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, S * 0.12);
+      g.addColorStop(0, `rgba(255,255,255,${0.55 * fa})`); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, S * 0.12, 0, 7); ctx.fill();
+    }
+    const R = b.size * S, k = 2.6, grav = 0.16 * S;
+    const pos = (u, p) => { const d = (1 - Math.exp(-k * u)) / k * R * 2.4 * p.sp * (b.ring ? 1 : 1);
+      return [bx + Math.cos(p.a) * d, by + Math.sin(p.a) * d + 0.5 * grav * u * u]; };
+    const fade = Math.max(0, 1 - et / life);
+    for (const p of b.parts) {
+      const [x, y] = pos(et, p), [x0, y0] = pos(Math.max(0, et - 0.09), p);
+      const tw = 0.65 + 0.35 * Math.sin(et * 28 + p.tw * 9);
+      const al = fade * fade * tw;
+      ctx.strokeStyle = b.col[0]; ctx.globalAlpha = al; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = b.col[1]; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.globalCompositeOperation = "source-over";
+}
+function fkFireworks(year, duration = 5500) {
+  if (!document.body) return null;
+  const host = document.createElement("div"), root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>${FK_FW_CSS}</style><div class="wrap" aria-hidden="true" style="--d:${duration}ms"><canvas></canvas>
+    <div class="txt"><div class="t1">Happy New Year</div><div class="t2">${year}</div></div></div>`;
+  document.body.appendChild(host);
+  const cv = root.querySelector("canvas"), ctx = cv.getContext("2d"), plan = fkFireworksPlan(Date.now() & 0xffff);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const size = () => { cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); };
+  size();
+  const start = performance.now();
+  host._fkFrame = (t) => { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); fkFireworksDraw(ctx, innerWidth, innerHeight, t, plan); };
+  const step = (now) => {
+    if (!host.isConnected || host._fkManual) return; // _fkManual: Tests zeichnen Einzelbilder selbst
+    host._fkFrame((now - start) / 1000);
+    if (now - start < duration) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  setTimeout(() => host.remove(), duration + 200);
   return host;
 }
 
@@ -2214,9 +2317,9 @@ class FamilienkalenderCard extends HTMLElement {
     }
     this._ro.observe(this);
     if (this._hass && this._loaded && !this._unsub) this._subscribe();
-    if (this._loaded) { this._kioskSetup(); this._render(); this._maybeSanta(); }
+    if (this._loaded) { this._kioskSetup(); this._render(); this._maybeSanta(); this._maybeNewYear(); }
     else if (this._hass && this._error) { this._retries = 0; this._init(); }
-    if (!this._visFn) { this._visFn = () => this._maybeSanta(); document.addEventListener("visibilitychange", this._visFn); }
+    if (!this._visFn) { this._visFn = () => { this._maybeSanta(); this._maybeNewYear(); }; document.addEventListener("visibilitychange", this._visFn); }
   }
   disconnectedCallback() {
     this._ro && this._ro.disconnect();
@@ -2227,6 +2330,7 @@ class FamilienkalenderCard extends HTMLElement {
     if (this._unsub) { this._unsub.then((u) => u && u()).catch(() => {}); this._unsub = null; }
     clearTimeout(this._retryT);
     clearTimeout(this._santaT); this._santaT = null;
+    clearTimeout(this._fwT); this._fwT = null;
     if (this._visFn) { document.removeEventListener("visibilitychange", this._visFn); this._visFn = null; }
   }
 
@@ -2261,9 +2365,35 @@ class FamilienkalenderCard extends HTMLElement {
     this._subscribe();
     await this._load();
     this._maybeSanta();
+    this._maybeNewYear();
   }
 
-  /* Weihnachtsmann einmal am Tag zeigen (1.–26.12.): nicht nachts auf dem Wandtablet, nicht bei
+  /* Feuerwerk „Happy New Year“ am 31.12. und 1.1.: bei jedem Öffnen (Laden, zurück aufs Dashboard, App wieder im
+     Vordergrund), höchstens alle 120 s. midnight = Aufruf aus dem Wandtablet-Takt: nur einmal in der ersten Minute
+     des neuen Jahres, dann auch nachts. */
+  _maybeNewYear(midnight = false) {
+    if (this._cfg.seasonal === false || !this._loaded || !this.isConnected) return;
+    const now = fkNow(), m = now.getMonth(), d = now.getDate();
+    if (!((m === 11 && d === 31) || (m === 0 && d === 1))) return;
+    if (document.visibilityState === "hidden" || !this.clientWidth || this._fwT) return;
+    try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (_) { /* egal */ }
+    const year = m === 11 ? now.getFullYear() + 1 : now.getFullYear();
+    if (FK_FW.host && FK_FW.host.isConnected) return; // läuft gerade
+    if (midnight) {
+      if (!(m === 0 && d === 1 && now.getHours() === 0 && now.getMinutes() === 0) || FK_FW.midnight === year) return;
+      FK_FW.midnight = year;
+    } else if (Date.now() - FK_FW.last < FK_SEASONAL_GAP) return;
+    this._fwT = setTimeout(() => {
+      this._fwT = null;
+      if (!this.isConnected || document.visibilityState === "hidden") return;
+      if (FK_FW.host && FK_FW.host.isConnected) return; // andere Karte war schneller
+      if (!midnight && Date.now() - FK_FW.last < FK_SEASONAL_GAP) return;
+      FK_FW.last = Date.now();
+      FK_FW.host = fkFireworks(year);
+    }, midnight ? 0 : 700);
+  }
+
+  /* Weihnachtsmann bei jedem Öffnen zeigen (1.–26.12.): nicht nachts auf dem Wandtablet, nicht bei
      „Bewegung reduzieren“, nicht wenn die Karte gerade unsichtbar ist. */
   _maybeSanta() {
     if (this._cfg.seasonal === false || !this._loaded || !this.isConnected) return;
@@ -2271,15 +2401,13 @@ class FamilienkalenderCard extends HTMLElement {
     if (now.getMonth() !== 11 || now.getDate() > 26) return;
     if (document.visibilityState === "hidden" || this._night || this._inNight(now) || !this.clientWidth) return;
     try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (_) { /* egal */ }
-    const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-    if (FK_SANTA.day === day || this._santaT) return;
-    try { if (localStorage.getItem("familienkalender-santa") === day) { FK_SANTA.day = day; return; } } catch (_) { /* egal */ }
+    if (this._santaT || (FK_SANTA.host && FK_SANTA.host.isConnected) || Date.now() - FK_SANTA.last < FK_SEASONAL_GAP) return;
     this._santaT = setTimeout(() => {
       this._santaT = null;
-      if (!this.isConnected || FK_SANTA.day === day || document.visibilityState === "hidden") return;
-      FK_SANTA.day = day;
-      try { localStorage.setItem("familienkalender-santa", day); } catch (_) { /* egal */ }
-      fkSanta();
+      if (!this.isConnected || document.visibilityState === "hidden") return;
+      if ((FK_SANTA.host && FK_SANTA.host.isConnected) || Date.now() - FK_SANTA.last < FK_SEASONAL_GAP) return; // andere Karte war schneller
+      FK_SANTA.last = Date.now();
+      FK_SANTA.host = fkSanta();
     }, 900);
   }
 
@@ -4242,6 +4370,7 @@ class FamilienkalenderCard extends HTMLElement {
     const night = this._inNight(new Date()) && idle > 60000;
     if (night !== !!this._night) { this._night = night; this._applyNight(); }
     this._maybeSanta(); // Wandtablet bleibt offen: einmal am Tag, sobald die Nacht vorbei ist
+    this._maybeNewYear(true); // Wandtablet: Feuerwerk pünktlich um Mitternacht zum Jahreswechsel
   }
 
   _flattenTheme() {

@@ -1,5 +1,19 @@
 # Changelog / Änderungsprotokoll
 
+## 3.3.0 – 12.12.2026
+
+### Neu
+- **🎆 Silvester und Neujahr:** Am 31. Dezember und 1. Januar gibt es beim Öffnen des Kalenders ein kurzes Feuerwerk mit dem Schriftzug „Happy New Year“ und dem neuen Jahr – auf Handy, PC und Wandtablet. Auf dem Wandtablet zusätzlich genau um Mitternacht (auch wenn es gerade gedimmt ist). Die Bedienung wird dabei nicht blockiert; bei „Bewegung reduzieren“ im Betriebssystem erscheint es nicht.
+
+### Geändert
+- **🎅 Weihnachtsmann:** erscheint vom 1. bis 26. Dezember jetzt bei jedem Öffnen des Kalenders statt nur einmal am Tag.
+- Beide Animationen kommen höchstens alle 2 Minuten (z. B. beim schnellen Hin- und Herwechseln zwischen Apps). Abschalten wie bisher mit der Kartenoption `seasonal: false`.
+
+### English
+- **🎆 New Year's Eve and New Year's Day:** on 31 December and 1 January, a short firework display with “Happy New Year” and the new year appears when the calendar opens – on phone, PC and wall tablet. On the wall tablet also exactly at midnight (even when dimmed). It never blocks the calendar and is skipped when “reduce motion” is enabled.
+- **🎅 Santa** now appears each time the calendar opens (1–26 December) instead of once a day.
+- Both animations appear at most every 2 minutes. Switch off with the card option `seasonal: false`.
+
 ## 3.2.0 – 12.12.2026
 
 ### Neu
