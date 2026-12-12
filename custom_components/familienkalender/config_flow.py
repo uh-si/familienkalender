@@ -22,6 +22,7 @@ from .const import (
     OPT_ALLDAY_TIME,
     OPT_ASSIST,
     OPT_SUBS,
+    OPT_FEEDS,
     OPT_BACKUP,
     OPT_BACKUP_KEEP,
     OPT_KIOSK,
@@ -54,15 +55,19 @@ from .announce import Announcer
 from .data import normalize_users
 from .subs import HOURS, SubError, async_fetch, expand_feed, normalize_subs, normalize_url
 from .ics import IcsError
-from .holidays_de import STATES, COUNTRIES
+from .holidays_de import AT_STATES, CH_CANTONS, COUNTRIES, STATES
 from .i18n import CALENDAR_NAME
+from .feed import ALL, ALL_NAME, links_text, new_token, normalize_feeds
 
 
 def _state_selector() -> sel.SelectSelector:
     return sel.SelectSelector(sel.SelectSelectorConfig(
         # Werte klein (Übersetzungsschlüssel erlauben nur a-z/0-9), gespeichert wird groß („BY“)
-        # Erst die deutschen Bundesländer, dann die Länder mit landesweiten Feiertagen
+        # Erst die deutschen und österreichischen Bundesländer, dann die Schweizer Kantone,
+        # dann die Länder mit landesweiten Feiertagen
         options=[sel.SelectOptionDict(value=k.lower(), label=v) for k, v in sorted(STATES.items(), key=lambda x: x[1])]
+        + [sel.SelectOptionDict(value=k.lower(), label=v[0]) for k, v in sorted(AT_STATES.items(), key=lambda x: x[1][0])]
+        + [sel.SelectOptionDict(value=k.lower(), label=v) for k, v in sorted(CH_CANTONS.items(), key=lambda x: x[1])]
         + [sel.SelectOptionDict(value=k.lower(), label=v) for k, v in COUNTRIES.items()],
         translation_key="state", mode=sel.SelectSelectorMode.DROPDOWN,
     ))
@@ -138,6 +143,7 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
     def __init__(self) -> None:
         self._slot: str | None = None
         self._abo: str | None = None
+        self._feeds: dict[str, str] | None = None
 
     @property
     def _o(self) -> dict[str, Any]:
@@ -145,8 +151,8 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init",
-                                    menu_options=["personen", "berechtigungen", "ansicht", "stundenplan", "abos", "wandtablet", "feiertage",
-                                                  "erinnerungen", "sprachansage", "sicherung"])
+                                    menu_options=["personen", "berechtigungen", "ansicht", "stundenplan", "abos", "handy_abo", "wandtablet",
+                                                  "feiertage", "erinnerungen", "sprachansage", "sicherung"])
 
     # ----------------------------------------------------- Personen
     async def async_step_personen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -185,6 +191,7 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             else:
                 u.update({"name": name, "color": _rgb_to_hex(user_input.get("color")), "active": active,
                           "notify": list(user_input.get("notify") or []), "lang": user_input.get("lang", "de"),
+                          "notify_changes": bool(user_input.get("notify_changes", True)),
                           "speak_media": list(user_input.get("speak_media") or []),
                           "speak_alexa": list(user_input.get("speak_alexa") or [])})
                 return self.async_create_entry(data={**self._o, OPT_USERS: normalize_users(users)})
@@ -203,6 +210,7 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             vol.Optional("notify", default=[n for n in u["notify"] if n in notify] or []): sel.SelectSelector(
                 sel.SelectSelectorConfig(options=notify, multiple=True, custom_value=True,
                                          mode=sel.SelectSelectorMode.DROPDOWN)),
+            vol.Required("notify_changes", default=u.get("notify_changes", True)): sel.BooleanSelector(),
             vol.Required("lang", default=u.get("lang", "de")): sel.SelectSelector(sel.SelectSelectorConfig(
                 options=list(LANGUAGES), translation_key="language", mode=sel.SelectSelectorMode.DROPDOWN)),
             vol.Optional("speak_media", default=u.get("speak_media", [])): sel.EntitySelector(
@@ -367,6 +375,62 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         if cur:
             schema[vol.Optional("delete", default=False)] = sel.BooleanSelector()
         return self.async_show_form(step_id="abo", data_schema=vol.Schema(schema), errors=errors)
+
+    # ----------------------------------------------------- Abo-Link für Handy-Kalender
+    def _feed_people(self) -> list[dict[str, Any]]:
+        return [u for u in normalize_users(self._o.get(OPT_USERS))
+                if u["active"] and u["name"] and not u.get("household") and not u.get("celebration")]
+
+    def _feed_links(self, feeds: dict[str, str]) -> str:
+        lang = (self.hass.config.language or "de")[:2]
+        if not feeds:
+            return {"de": "Zurzeit ist kein Abo-Link eingeschaltet.", "en": "No subscription link is switched on at the moment.",
+                    "hu": "Jelenleg nincs bekapcsolt feliratkozási link.", "es": "Ahora mismo no hay ningún enlace de suscripción activado.",
+                    "fr": "Aucun lien d'abonnement n'est activé pour le moment.",
+                    "it": "Al momento non è attivo alcun link di abbonamento."}.get(lang, "—")
+        text, external = links_text(self.hass, feeds, normalize_users(self._o.get(OPT_USERS)), lang)
+        if not external:
+            text += "\n\n" + {
+                "de": "⚠️ In Home Assistant ist keine Adresse für den Zugriff von außen eingerichtet (z. B. Home Assistant Cloud). "
+                      "Der Link funktioniert deshalb nur im Heimnetz.",
+                "en": "⚠️ Home Assistant has no address for access from outside (e.g. Home Assistant Cloud). "
+                      "The link therefore only works on your home network.",
+                "hu": "⚠️ A Home Assistantban nincs beállítva külső elérési cím (pl. Home Assistant Cloud). "
+                      "A link ezért csak az otthoni hálózaton működik.",
+                "es": "⚠️ Home Assistant no tiene configurada una dirección para el acceso desde fuera (p. ej., Home Assistant Cloud). "
+                      "Por eso el enlace solo funciona en la red de casa.",
+                "fr": "⚠️ Home Assistant n'a pas d'adresse pour l'accès depuis l'extérieur (p.\u00a0ex. Home Assistant Cloud). "
+                      "Le lien ne fonctionne donc que sur le réseau de la maison.",
+                "it": "⚠️ In Home Assistant non è configurato un indirizzo per l'accesso dall'esterno (ad es. Home Assistant Cloud). "
+                      "Per questo il link funziona solo nella rete di casa.",
+            }.get(lang, "")
+        return text
+
+    async def async_step_handy_abo(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        lang = (self.hass.config.language or "de")[:2]
+        people = self._feed_people()
+        allowed = {u["id"] for u in people} | {ALL}
+        current = {k: v for k, v in normalize_feeds(self._o.get(OPT_FEEDS), allowed).items()}
+        if user_input is not None:
+            chosen = [k for k in user_input.get("feeds") or [] if k in allowed]
+            renew = set(user_input.get("renew") or [])
+            self._feeds = {k: (current[k] if k in current and k not in renew else new_token()) for k in chosen}
+            return await self.async_step_handy_abo_links()
+        options = [sel.SelectOptionDict(value=u["id"], label=u["name"]) for u in people]
+        options.append(sel.SelectOptionDict(value=ALL, label=ALL_NAME.get(lang, ALL_NAME["en"])))
+        return self.async_show_form(step_id="handy_abo", data_schema=vol.Schema({
+            vol.Optional("feeds", default=list(current)): sel.SelectSelector(sel.SelectSelectorConfig(
+                options=options, multiple=True, mode=sel.SelectSelectorMode.LIST)),
+            vol.Optional("renew", default=[]): sel.SelectSelector(sel.SelectSelectorConfig(
+                options=options, multiple=True, mode=sel.SelectSelectorMode.LIST)),
+        }), description_placeholders={"links": self._feed_links(current)})
+
+    async def async_step_handy_abo_links(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        feeds = self._feeds or {}
+        if user_input is not None:
+            return self.async_create_entry(data={**self._o, OPT_FEEDS: feeds})
+        return self.async_show_form(step_id="handy_abo_links", data_schema=vol.Schema({}),
+                                    description_placeholders={"links": self._feed_links(feeds)})
 
     # ----------------------------------------------------- ICS-Sicherung
     async def async_step_sicherung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

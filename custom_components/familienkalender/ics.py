@@ -285,11 +285,17 @@ def _fold(line: str) -> str:
 FOR_LABEL = {"de": "Für", "en": "For", "hu": "Kinek", "es": "Para", "fr": "Pour", "it": "Per"}
 
 
-def build_ics(events: list[dict[str, Any]], user_names: dict[str, str], tz: tzinfo, lang: str = "de") -> str:
+def build_ics(events: list[dict[str, Any]], user_names: dict[str, str], tz: tzinfo, lang: str = "de",
+              calname: str | None = None, alarms: bool = True) -> str:
+    """ICS-Text. Für den Abo-Link: eigener Kalendername, ohne Alarme (die Push-Erinnerungen kommen
+    schon vom Familienkalender) und mit Hinweis, stündlich neu abzurufen."""
     tzname = getattr(tz, "key", None) or "UTC"
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Familienkalender//Home Assistant//DE",
-             "CALSCALE:GREGORIAN", f"X-WR-CALNAME:{CALENDAR_NAME.get(lang, CALENDAR_NAME['de'])}", f"X-WR-TIMEZONE:{tzname}"]
+             "CALSCALE:GREGORIAN", f"X-WR-CALNAME:{_escape(calname or CALENDAR_NAME.get(lang, CALENDAR_NAME['de']))}",
+             f"X-WR-TIMEZONE:{tzname}"]
+    if calname:
+        lines += ["METHOD:PUBLISH", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"]
     if tzname == "Europe/Berlin":
         lines += BERLIN_VTIMEZONE.split("\n")
 
@@ -334,7 +340,7 @@ def build_ics(events: list[dict[str, Any]], user_names: dict[str, str], tz: tzin
                     t = datetime.fromisoformat(ev["start"]).astimezone(tz).time()
                     d = datetime.combine(date.fromisoformat(x), t, tzinfo=tz)
                     lines.append(dt_prop("EXDATE", d.isoformat(), False))
-        for m in ev.get("reminders") or []:
+        for m in (ev.get("reminders") or []) if alarms else []:
             lines += ["BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{_escape(ev['title'])}",
                       f"TRIGGER:-PT{m}M", "END:VALARM"]
         lines.append("END:VEVENT")

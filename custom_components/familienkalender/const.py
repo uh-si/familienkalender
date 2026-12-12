@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "familienkalender"
-VERSION = "3.0.0"
+VERSION = "3.1.0"
 MAX_USERS = 10
 
 URL_BASE = "/familienkalender_static"
@@ -42,6 +42,7 @@ OPT_TT = "timetable"                 # Stundenplan-Funktion anzeigen
 OPT_TT_BLOCKS = "timetable_blocks"   # Schulzeit in Wochen-/Tagesansicht zeigen
 OPT_TT_REMIND = "timetable_remind_time"  # Uhrzeit der Erinnerung am Vorabend
 OPT_SUBS = "subscriptions"           # abonnierte Kalender (ICS-Links)
+OPT_FEEDS = "feeds"                  # Abo-Links für Handy-Kalender {person_id|"all": geheimer Schlüssel}
 OPT_ASSIST = "assist"                # Fragen über Assist beantworten
 
 HOUSEHOLD_ID = "hh"

@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Configurer le calendrier familial",
-        "description": "Choisissez votre Land allemand ou, hors d'Allemagne, votre pays. Il détermine les jours fériés. Les vacances scolaires ne sont disponibles que pour les Länder allemands.",
+        "description": "Choisissez votre Land allemand ou autrichien, votre canton suisse ou, dans les autres pays, votre pays. Il détermine les jours fériés. Les vacances scolaires sont disponibles pour l'Allemagne, l'Autriche et les cantons suisses aux vacances scolaires uniformes.",
         "data": {
-          "state": "Pays / Land",
+          "state": "Pays / Land / canton",
           "show_holidays": "Afficher les jours fériés",
           "show_school_holidays": "Afficher les vacances scolaires (mises à jour automatiquement)"
         },
         "data_description": {
-          "show_school_holidays": "Télécharge les vacances scolaires une fois par jour depuis Internet via l'API OpenHolidays (seul le Land est transmis, jamais vos événements). Si l'option est désactivée, le calendrier n'accède pas à Internet ; les jours fériés sont toujours calculés hors ligne. Les vacances scolaires ne sont disponibles que pour les Länder allemands."
+          "show_school_holidays": "Télécharge les vacances scolaires une fois par jour depuis Internet via l'API OpenHolidays (seul le Land ou le canton est transmis, jamais vos événements). Si l'option est désactivée, le calendrier n'accède pas à Internet ; les jours fériés sont toujours calculés hors ligne. Les vacances scolaires sont disponibles pour l'Allemagne, l'Autriche et les cantons suisses dont les vacances sont identiques dans tout le canton (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "personen": {
@@ -45,6 +45,7 @@
           "ansicht": "Affichage (plage horaire principale)",
           "stundenplan": "Emploi du temps",
           "abos": "S'abonner à des calendriers (collecte des déchets, école, club…)",
+          "handy_abo": "Calendrier sur le téléphone (lien d'abonnement pour iPhone, Android, Outlook)",
           "feiertage": "Jours fériés et vacances scolaires",
           "erinnerungen": "Rappels",
           "wandtablet": "Mode tablette murale (par compte)",
@@ -67,9 +68,13 @@
           "color": "Couleur",
           "active": "Active",
           "notify": "Envoyer la notification push à",
+          "notify_changes": "Push pour les événements nouveaux ou modifiés",
           "lang": "Langue des notifications push",
           "speak_media": "Annonce vocale sur les enceintes (lecteurs multimédias)",
           "speak_alexa": "Annonce vocale sur Alexa (Echo)"
+        },
+        "data_description": {
+          "notify_changes": "Envoie un message push lorsque quelqu'un d'autre ajoute ou modifie sur la carte un événement pour cette personne (p. ex. « 📅 Nouveau : Dentiste »). Les téléphones connectés avec le compte qui a fait la modification ne reçoivent aucun message."
         }
       },
       "berechtigungen": {
@@ -82,13 +87,13 @@
       "feiertage": {
         "title": "Jours fériés et vacances scolaires",
         "data": {
-          "state": "Pays / Land",
+          "state": "Pays / Land / canton",
           "show_holidays": "Afficher les jours fériés",
           "show_school_holidays": "Afficher les vacances scolaires",
           "assumption_by": "Assomption comme jour férié (Bavière uniquement, s'applique dans les communes à majorité catholique)"
         },
         "data_description": {
-          "show_school_holidays": "Télécharge les vacances scolaires une fois par jour depuis Internet via l'API OpenHolidays (seul le Land est transmis, jamais vos événements). Si l'option est désactivée, le calendrier n'accède pas à Internet ; les jours fériés sont toujours calculés hors ligne. Les vacances scolaires ne sont disponibles que pour les Länder allemands."
+          "show_school_holidays": "Télécharge les vacances scolaires une fois par jour depuis Internet via l'API OpenHolidays (seul le Land ou le canton est transmis, jamais vos événements). Si l'option est désactivée, le calendrier n'accède pas à Internet ; les jours fériés sont toujours calculés hors ligne. Les vacances scolaires sont disponibles pour l'Allemagne, l'Autriche et les cantons suisses dont les vacances sont identiques dans tout le canton (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "erinnerungen": {
@@ -184,6 +189,22 @@
           "user": "Les événements apparaissent dans cette couleur ; les rappels sont envoyés à cette personne.",
           "reminders": "Par exemple « 1 jour avant » pour la collecte des déchets (à l'heure définie pour les événements sur toute la journée sous Rappels)."
         }
+      },
+      "handy_abo": {
+        "title": "Calendrier sur le téléphone (lien d'abonnement)",
+        "description": "Avec un lien d'abonnement, les événements d'une personne apparaissent dans le calendrier de son téléphone (iPhone, Android/Google, Outlook), en lecture seule ; les modifications se font toujours ici, dans le calendrier familial. Le lien contient une clé secrète : toute personne qui la connaît peut lire les événements sans se connecter. Ne le transmettez donc qu'à la personne concernée. Pour que le téléphone se mette à jour aussi à l'extérieur, Home Assistant doit être accessible depuis Internet (p. ex. Home Assistant Cloud).\n\n{links}",
+        "data": {
+          "feeds": "Lien d'abonnement activé pour",
+          "renew": "Créer un nouveau lien pour (l'ancien lien ne fonctionne plus ensuite)"
+        },
+        "data_description": {
+          "feeds": "Le lien d'une personne affiche ses événements, ceux du foyer ainsi que les anniversaires et fêtes. « Tous » affiche tous les événements. Le désactiver rend le lien immédiatement invalide.",
+          "renew": "Au cas où un lien serait tombé entre de mauvaises mains. Il faut ensuite reconfigurer l'abonnement sur le téléphone avec le nouveau lien."
+        }
+      },
+      "handy_abo_links": {
+        "title": "Vos liens d'abonnement",
+        "description": "{links}\n\nComment faire : copiez le lien et ajoutez-le sur le téléphone comme abonnement de calendrier.\n• iPhone : dans Réglages, sous Calendrier, ajoutez un compte et choisissez un calendrier avec abonnement.\n• Google/Android : sur un ordinateur, sur calendar.google.com → Autres agendas (+) → À partir de l'URL.\n• Outlook : ajoutez un calendrier et choisissez l'abonnement à partir du web.\n\nLe téléphone récupère lui-même les événements (toutes les heures ou une fois par jour selon l'application), les modifications apparaissent donc avec un certain délai. Le réglage est enregistré lorsque vous confirmez cette fenêtre."
       }
     },
     "error": {
@@ -245,6 +266,41 @@
         "st": "Allemagne – Saxe-Anhalt",
         "sh": "Allemagne – Schleswig-Holstein",
         "th": "Allemagne – Thuringe",
+        "at-1": "Autriche – Burgenland",
+        "at-2": "Autriche – Carinthie",
+        "at-3": "Autriche – Basse-Autriche",
+        "at-4": "Autriche – Haute-Autriche",
+        "at-5": "Autriche – Salzbourg",
+        "at-6": "Autriche – Styrie",
+        "at-7": "Autriche – Tyrol",
+        "at-8": "Autriche – Vorarlberg",
+        "at-9": "Autriche – Vienne",
+        "ch-ag": "Suisse – Argovie",
+        "ch-ar": "Suisse – Appenzell Rhodes-Extérieures",
+        "ch-ai": "Suisse – Appenzell Rhodes-Intérieures",
+        "ch-bl": "Suisse – Bâle-Campagne",
+        "ch-bs": "Suisse – Bâle-Ville",
+        "ch-be": "Suisse – Berne",
+        "ch-fr": "Suisse – Fribourg",
+        "ch-ge": "Suisse – Genève",
+        "ch-gl": "Suisse – Glaris",
+        "ch-gr": "Suisse – Grisons",
+        "ch-ju": "Suisse – Jura",
+        "ch-lu": "Suisse – Lucerne",
+        "ch-ne": "Suisse – Neuchâtel",
+        "ch-nw": "Suisse – Nidwald",
+        "ch-ow": "Suisse – Obwald",
+        "ch-sh": "Suisse – Schaffhouse",
+        "ch-sz": "Suisse – Schwytz",
+        "ch-so": "Suisse – Soleure",
+        "ch-sg": "Suisse – Saint-Gall",
+        "ch-ti": "Suisse – Tessin",
+        "ch-tg": "Suisse – Thurgovie",
+        "ch-ur": "Suisse – Uri",
+        "ch-vd": "Suisse – Vaud",
+        "ch-vs": "Suisse – Valais",
+        "ch-zg": "Suisse – Zoug",
+        "ch-zh": "Suisse – Zurich",
         "es": "Espagne",
         "fr": "France",
         "it": "Italie",

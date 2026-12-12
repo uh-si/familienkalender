@@ -7,7 +7,13 @@ def mod(name, **kw):
     parent, _, child = name.rpartition(".")
     if parent: setattr(sys.modules[parent], child, m)
     return m
-mod("homeassistant"); mod("homeassistant.helpers"); mod("homeassistant.components"); mod("homeassistant.util")
+mod("homeassistant"); mod("homeassistant.helpers"); mod("homeassistant.components")
+def _slugify(text, *, separator="_"):
+    # wie homeassistant.util.slugify (python-slugify): Umlaute → ae/oe/ue nicht, sondern a/o/u
+    import unicodedata, re as _re
+    t = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    return _re.sub(r"[^a-z0-9]+", separator, t).strip(separator) or "unknown"
+mod("homeassistant.util", slugify=_slugify)
 class HomeAssistant: pass
 def _cb(f):
     # wie in HA: setzt ein Attribut – scheitert z. B. an property-Objekten
@@ -75,7 +81,11 @@ def async_sign_path(hass, path, exp, *, refresh_token_id=None, use_content_user=
 mod("homeassistant.components.http.auth", async_sign_path=async_sign_path)
 class NoURLAvailableError(Exception): pass
 EXT_URL = ["https://haus.example"]
-def get_url(hass, prefer_external=False, **k):
+INTERNAL_ONLY = [False]  # True: nur interne Adresse (http://homeassistant.local:8123) vorhanden
+def get_url(hass, prefer_external=False, allow_internal=True, **k):
+    if INTERNAL_ONLY[0]:
+        if not allow_internal: raise NoURLAvailableError()
+        return "http://homeassistant.local:8123"
     if not EXT_URL[0]: raise NoURLAvailableError()
     return EXT_URL[0]
 mod("homeassistant.helpers.network", get_url=get_url, NoURLAvailableError=NoURLAvailableError)
@@ -89,7 +99,9 @@ vol = mod("voluptuous", Schema=_V, Required=lambda k, **kw: k, Optional=lambda k
 class ClientError(Exception): pass
 mod("aiohttp", ClientError=ClientError)
 class _Resp:
-    def __init__(self, *a, status=200, text="", headers=None): self.a, self.status, self.headers = a, status, headers or {}
+    def __init__(self, *a, status=200, text="", headers=None, body=None, content_type=None, charset=None):
+        self.a, self.status, self.headers = a, status, headers or {}
+        self.text, self.body, self.content_type, self.charset = text, body, content_type, charset
 mod("aiohttp.web", Response=_Resp, FileResponse=_Resp)
 # --- Sensor-Plattform und Assist (für 2.3.0)
 Platform.SENSOR = "sensor"

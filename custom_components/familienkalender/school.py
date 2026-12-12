@@ -19,11 +19,18 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import STORAGE_KEY_SCHOOL
-from .holidays_de import is_germany
+from .holidays_de import school_code
 
 _LOGGER = logging.getLogger(__name__)
 API = "https://openholidaysapi.org/SchoolHolidays"
 ID_RE = re.compile(r"^[A-Za-z0-9-]{1,64}$")
+EXCEPTION_RE = re.compile(r"ausnahme|exception|eccezione|excepci", re.I)
+# Schweizer Kurznamen vereinheitlichen (die API nennt dieselben Ferien je Kanton verschieden)
+CH_NAMES = {
+    "Winter": "Winterferien", "Sport": "Sportferien", "Frühling": "Frühlingsferien", "Sommer": "Sommerferien",
+    "Herbst": "Herbstferien", "Ostern": "Osterferien", "Osternferien": "Osterferien", "Pfingsten": "Pfingstferien",
+    "Weihnachtsferien und Neujahr": "Weihnachtsferien", "Februarwoche": "Februarferien",
+}
 
 
 class SchoolHolidays:
@@ -51,8 +58,8 @@ class SchoolHolidays:
 
     @property
     def supported(self) -> bool:
-        """Schulferien gibt es nur für deutsche Bundesländer (bei ES/FR/IT/HU: keine)."""
-        return is_germany(self.state)
+        """Schulferien gibt es für DE, AT und die meisten Schweizer Kantone (bei ES/FR/IT/HU: keine)."""
+        return school_code(self.state) is not None
 
     async def async_update(self) -> bool:
         """Neu laden. Gibt True zurück, wenn sich etwas geändert hat."""
@@ -60,14 +67,15 @@ class SchoolHolidays:
             changed = bool(self.items)
             self.items, self.failures = [], 0
             return changed
+        country, subdivision = school_code(self.state)  # type: ignore[misc]
         session = async_get_clientsession(self.hass)
         year = dt_util.now().year
         found: dict[str, dict[str, str]] = {}
         try:
             for y in (year, year + 1, year + 2):
                 params = {
-                    "countryIsoCode": "DE",
-                    "subdivisionCode": f"DE-{self.state}",
+                    "countryIsoCode": country,
+                    "subdivisionCode": subdivision,
                     "languageIsoCode": "DE",
                     "validFrom": f"{y}-01-01",
                     "validTo": f"{y}-12-31",
@@ -78,10 +86,8 @@ class SchoolHolidays:
                     data = await resp.json(content_type=None)
                 if not isinstance(data, list):
                     raise ValueError("Unerwartete Antwort")
-                for item in data[:200]:
-                    parsed = self._parse(item)
-                    if parsed:
-                        found[parsed["id"]] = parsed
+                for parsed in self._filter(country, subdivision, [p for p in (self._parse(i) for i in data[:200]) if p]):
+                    found[parsed["id"]] = parsed
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             _LOGGER.info("Schulferien konnten nicht aktualisiert werden (%s) – nutze gespeicherte Daten", err)
             self.failures += 1
@@ -99,21 +105,49 @@ class SchoolHolidays:
         await self._store.async_save({"state": self.state, "items": self.items, "last_update": self.last_update})
         return changed
 
-    def _parse(self, item: Any) -> dict[str, str] | None:
+    def _parse(self, item: Any) -> dict[str, Any] | None:
+        """Ein Eintrag der API → {id, start, end, name} plus Hilfsfelder für _filter (beginnen mit _)."""
         try:
+            if str(item.get("type") or "School") != "School":
+                return None  # z. B. „Schulbeginn“ (BackToSchool) in der Schweiz
             names = item.get("name") or []
             name = next((n["text"] for n in names if n.get("language") == "DE"), names[0]["text"] if names else "Ferien")
-            parsed = {
+            name = re.sub(r"\s+", " ", str(name)).strip()[:100] or "Ferien"
+            parsed: dict[str, Any] = {
                 "id": str(item["id"]),
                 "start": date.fromisoformat(item["startDate"][:10]).isoformat(),
                 "end": date.fromisoformat(item["endDate"][:10]).isoformat(),
-                "name": str(name).strip()[:100] or "Ferien",
+                "name": name,
+                "_groups": [str(g.get("code") or "") for g in (item.get("groups") or []) if isinstance(g, dict)],
+                "_special": any(str(t).lower() == "exception" for t in (item.get("tags") or []))
+                or bool(EXCEPTION_RE.search(str(item.get("comment") or ""))),
             }
         except (KeyError, TypeError, ValueError, IndexError, AttributeError):
             return None
         if not ID_RE.match(parsed["id"]) or not self._valid(parsed):
             return None
         return parsed
+
+    @staticmethod
+    def _filter(country: str, subdivision: str, items: list[dict[str, Any]]) -> list[dict[str, str]]:
+        """Nur die Ferien, die für das ganze Gebiet gelten.
+
+        In der Schweiz liefert die API teils mehrere Varianten (Volksschule/Berufs- und Mittelschulen,
+        Sonderregeln einzelner Gemeinden). Genommen wird die Volksschule (Gruppe „…-VS“, der ganze Kanton
+        oder ohne Gruppe) ohne Ausnahmen; bleiben danach überlappende Einträge, ist die Lage nicht
+        eindeutig und es werden keine Ferien angezeigt.
+        """
+        if country == "CH":
+            items = [i for i in items if not i["_special"]
+                     and (not i["_groups"] or any(g == subdivision or g.endswith("-VS") for g in i["_groups"]))]
+            items = [{**i, "name": CH_NAMES.get(i["name"], i["name"])} for i in items]
+            ordered = sorted(items, key=lambda i: (i["start"], i["end"]))
+            for a, b in zip(ordered, ordered[1:]):
+                if b["start"] <= a["end"]:
+                    _LOGGER.info("Schulferien für die Schweiz nicht eindeutig (%s / %s) – werden nicht angezeigt",
+                                 a["name"], b["name"])
+                    return []
+        return [{k: v for k, v in i.items() if not k.startswith("_")} for i in items]
 
     def between(self, start: date, end: date) -> list[dict[str, str]]:
         """Ferien, die [start, end) berühren (Ende inklusive)."""

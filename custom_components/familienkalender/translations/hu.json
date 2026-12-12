@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Családi naptár beállítása",
-        "description": "Válaszd ki a német tartományt, Németországon kívül pedig az országot. Ebből adódnak az ünnepnapok. Iskolai szünetek csak a német tartományokhoz érhetők el.",
+        "description": "Válaszd ki a német vagy osztrák tartományt, a svájci kantont, más országban pedig az országot. Ebből adódnak az ünnepnapok. Iskolai szünetek Németországhoz, Ausztriához és az egységes szünetrendű svájci kantonokhoz érhetők el.",
         "data": {
-          "state": "Ország / német tartomány",
+          "state": "Ország / tartomány / kanton",
           "show_holidays": "Ünnepnapok megjelenítése",
           "show_school_holidays": "Iskolai szünetek megjelenítése (automatikusan frissül)"
         },
         "data_description": {
-          "show_school_holidays": "Az iskolai szüneteket naponta egyszer letölti az internetről az OpenHolidays API-n keresztül (csak a tartomány kerül átküldésre, az események soha). Kikapcsolva maga a naptár nem használja az internetet; az ünnepnapokat mindig offline számolja. Iskolai szünetek csak a német tartományokhoz érhetők el."
+          "show_school_holidays": "Az iskolai szüneteket naponta egyszer letölti az internetről az OpenHolidays API-n keresztül (csak a tartomány vagy a kanton kerül átküldésre, az események soha). Kikapcsolva maga a naptár nem használja az internetet; az ünnepnapokat mindig offline számolja. Iskolai szünetek Németországhoz, Ausztriához és az egész kantonban egységes szünetrendű svájci kantonokhoz érhetők el (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "personen": {
@@ -45,6 +45,7 @@
           "ansicht": "Nézet (alapidő)",
           "stundenplan": "Órarend",
           "abos": "Naptár előfizetése (szemétszállítás, iskola, egyesület …)",
+          "handy_abo": "Naptár a telefonon (feliratkozási link iPhone-hoz, Androidhoz, Outlookhoz)",
           "feiertage": "Ünnepnapok és iskolai szünetek",
           "erinnerungen": "Emlékeztetők",
           "wandtablet": "Fali tablet mód (fiókonként)",
@@ -67,9 +68,13 @@
           "color": "Szín",
           "active": "Aktív",
           "notify": "Push-értesítés küldése ide",
+          "notify_changes": "Push új és módosított eseményeknél",
           "lang": "A push-értesítések nyelve",
           "speak_media": "Hangos bejelentés hangszórón (médialejátszó)",
           "speak_alexa": "Hangos bejelentés Alexán (Echo)"
+        },
+        "data_description": {
+          "notify_changes": "Push-értesítést küld, ha valaki más a kártyán eseményt vesz fel vagy módosít ennek a személynek (pl. „📅 Új: Fogorvos”). Azok a telefonok, amelyek azzal a fiókkal vannak bejelentkezve, amelyről a változtatás történt, nem kapnak értesítést."
         }
       },
       "berechtigungen": {
@@ -82,13 +87,13 @@
       "feiertage": {
         "title": "Ünnepnapok és iskolai szünetek",
         "data": {
-          "state": "Ország / német tartomány",
+          "state": "Ország / tartomány / kanton",
           "show_holidays": "Ünnepnapok megjelenítése",
           "show_school_holidays": "Iskolai szünetek megjelenítése",
           "assumption_by": "Nagyboldogasszony ünnepnapként (csak Bajorország, a túlnyomóan katolikus településeken)"
         },
         "data_description": {
-          "show_school_holidays": "Az iskolai szüneteket naponta egyszer letölti az internetről az OpenHolidays API-n keresztül (csak a tartomány kerül átküldésre, az események soha). Kikapcsolva maga a naptár nem használja az internetet; az ünnepnapokat mindig offline számolja. Iskolai szünetek csak a német tartományokhoz érhetők el."
+          "show_school_holidays": "Az iskolai szüneteket naponta egyszer letölti az internetről az OpenHolidays API-n keresztül (csak a tartomány vagy a kanton kerül átküldésre, az események soha). Kikapcsolva maga a naptár nem használja az internetet; az ünnepnapokat mindig offline számolja. Iskolai szünetek Németországhoz, Ausztriához és az egész kantonban egységes szünetrendű svájci kantonokhoz érhetők el (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "erinnerungen": {
@@ -184,6 +189,22 @@
           "user": "Az események ebben a színben jelennek meg; az emlékeztetők ehhez a személyhez mennek.",
           "reminders": "Például szemétszállításhoz „1 nappal előtte” (időpont az egész napos eseményeknél beállított szerint, Emlékeztetők alatt)."
         }
+      },
+      "handy_abo": {
+        "title": "Naptár a telefonon (feliratkozási link)",
+        "description": "A feliratkozási linkkel egy személy eseményei megjelennek a telefonja naptárában (iPhone, Android/Google, Outlook) – csak megtekintésre; módosítani továbbra is itt, a családi naptárban lehet. A link titkos kulcsot tartalmaz: aki ismeri, bejelentkezés nélkül olvashatja az eseményeket. Ezért csak az adott személynek add tovább. Ahhoz, hogy a telefon útközben is frissüljön, a Home Assistantnak kívülről elérhetőnek kell lennie (pl. Home Assistant Cloud).\n\n{links}",
+        "data": {
+          "feeds": "Feliratkozási link bekapcsolva ennek",
+          "renew": "Új link létrehozása ennek (a régi link ezután nem működik)"
+        },
+        "data_description": {
+          "feeds": "Egy személy linkje az ő eseményeit, a háztartás eseményeit, valamint a születésnapokat és ünnepeket mutatja. A „Mindenki” az összes eseményt tartalmazza. Kikapcsolva a link azonnal érvénytelenné válik.",
+          "renew": "Arra az esetre, ha egy link illetéktelen kézbe került. Utána a telefonon az új linkkel újra be kell állítani a feliratkozást."
+        }
+      },
+      "handy_abo_links": {
+        "title": "A feliratkozási linkjeid",
+        "description": "{links}\n\nÍgy működik: másold ki a linket, és add hozzá a telefonon naptár-feliratkozásként.\n• iPhone: a Beállítások Naptár részében adj hozzá egy új fiókot, és válaszd az előfizetett naptárat.\n• Google/Android: számítógépen a calendar.google.com oldalon → Egyéb naptárak (+) → URL alapján.\n• Outlook: adj hozzá egy naptárat, és válaszd az internetes naptárra való feliratkozást.\n\nA telefon maga kéri le az eseményeket (a naptártól függően óránként vagy naponta), ezért a változások némi késéssel jelennek meg. A beállítás az ablak jóváhagyásakor mentődik."
       }
     },
     "error": {
@@ -245,6 +266,41 @@
         "st": "Németország – Szász-Anhalt",
         "sh": "Németország – Schleswig-Holstein",
         "th": "Németország – Türingia",
+        "at-1": "Ausztria – Burgenland",
+        "at-2": "Ausztria – Karintia",
+        "at-3": "Ausztria – Alsó-Ausztria",
+        "at-4": "Ausztria – Felső-Ausztria",
+        "at-5": "Ausztria – Salzburg",
+        "at-6": "Ausztria – Stájerország",
+        "at-7": "Ausztria – Tirol",
+        "at-8": "Ausztria – Vorarlberg",
+        "at-9": "Ausztria – Bécs",
+        "ch-ag": "Svájc – Aargau",
+        "ch-ar": "Svájc – Appenzell Ausserrhoden",
+        "ch-ai": "Svájc – Appenzell Innerrhoden",
+        "ch-bl": "Svájc – Bázel-Vidék",
+        "ch-bs": "Svájc – Bázel-Város",
+        "ch-be": "Svájc – Bern",
+        "ch-fr": "Svájc – Fribourg",
+        "ch-ge": "Svájc – Genf",
+        "ch-gl": "Svájc – Glarus",
+        "ch-gr": "Svájc – Graubünden",
+        "ch-ju": "Svájc – Jura",
+        "ch-lu": "Svájc – Luzern",
+        "ch-ne": "Svájc – Neuchâtel",
+        "ch-nw": "Svájc – Nidwalden",
+        "ch-ow": "Svájc – Obwalden",
+        "ch-sh": "Svájc – Schaffhausen",
+        "ch-sz": "Svájc – Schwyz",
+        "ch-so": "Svájc – Solothurn",
+        "ch-sg": "Svájc – St. Gallen",
+        "ch-ti": "Svájc – Ticino",
+        "ch-tg": "Svájc – Thurgau",
+        "ch-ur": "Svájc – Uri",
+        "ch-vd": "Svájc – Vaud",
+        "ch-vs": "Svájc – Valais",
+        "ch-zg": "Svájc – Zug",
+        "ch-zh": "Svájc – Zürich",
         "es": "Spanyolország",
         "fr": "Franciaország",
         "it": "Olaszország",

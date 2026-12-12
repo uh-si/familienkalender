@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Set up family calendar",
-        "description": "Choose your German federal state or – outside Germany – your country. It determines the public holidays. School holidays are only available for German federal states.",
+        "description": "Choose your German or Austrian federal state, your Swiss canton or – in other countries – your country. It determines the public holidays. School holidays are available for Germany, Austria and the Swiss cantons with uniform school holidays.",
         "data": {
-          "state": "Country / federal state",
+          "state": "Country / state / canton",
           "show_holidays": "Show public holidays",
           "show_school_holidays": "Show school holidays (updated automatically)"
         },
         "data_description": {
-          "show_school_holidays": "Downloads the school holidays once a day from the internet via the OpenHolidays API (only the state is sent, never your events). When switched off, the calendar itself does not access the internet; public holidays are always calculated offline. School holidays are only available for German federal states."
+          "show_school_holidays": "Downloads the school holidays once a day from the internet via the OpenHolidays API (only the state or canton is sent, never your events). When switched off, the calendar itself does not access the internet; public holidays are always calculated offline. School holidays are available for Germany, Austria and the Swiss cantons with canton-wide school holidays (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "personen": {
@@ -45,6 +45,7 @@
           "ansicht": "View (core hours)",
           "stundenplan": "Timetable",
           "abos": "Subscribe to calendars (waste collection, school, club …)",
+          "handy_abo": "Calendar on your phone (subscription link for iPhone, Android, Outlook)",
           "feiertage": "Public & school holidays",
           "erinnerungen": "Reminders",
           "wandtablet": "Wall tablet mode (per account)",
@@ -67,9 +68,13 @@
           "color": "Colour",
           "active": "Active",
           "notify": "Send push notification to",
+          "notify_changes": "Push for new and changed events",
           "lang": "Language of push notifications",
           "speak_media": "Voice announcement on speakers (media players)",
           "speak_alexa": "Voice announcement on Alexa (Echo)"
+        },
+        "data_description": {
+          "notify_changes": "Sends a push message when someone else adds or changes an event for this person on the card (e.g. “📅 New: Dentist”). Phones signed in with the account that made the change get no message."
         }
       },
       "berechtigungen": {
@@ -82,13 +87,13 @@
       "feiertage": {
         "title": "Public & school holidays",
         "data": {
-          "state": "Country / federal state",
+          "state": "Country / state / canton",
           "show_holidays": "Show public holidays",
           "show_school_holidays": "Show school holidays",
           "assumption_by": "Assumption Day as public holiday (Bavaria only, applies in predominantly Catholic municipalities)"
         },
         "data_description": {
-          "show_school_holidays": "Downloads the school holidays once a day from the internet via the OpenHolidays API (only the state is sent, never your events). When switched off, the calendar itself does not access the internet; public holidays are always calculated offline. School holidays are only available for German federal states."
+          "show_school_holidays": "Downloads the school holidays once a day from the internet via the OpenHolidays API (only the state or canton is sent, never your events). When switched off, the calendar itself does not access the internet; public holidays are always calculated offline. School holidays are available for Germany, Austria and the Swiss cantons with canton-wide school holidays (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "erinnerungen": {
@@ -184,6 +189,22 @@
           "user": "Events appear in this colour; reminders go to this person.",
           "reminders": "For example “1 day before” for waste collection (time as set for all-day events under Reminders)."
         }
+      },
+      "handy_abo": {
+        "title": "Calendar on your phone (subscription link)",
+        "description": "With a subscription link, a person's events appear in their phone's calendar (iPhone, Android/Google, Outlook) – read only; changes are still made here in the family calendar. The link contains a secret key: anyone who knows it can read the events without signing in. So only give it to the person it belongs to. For the phone to update while you're out, Home Assistant must be reachable from outside (e.g. Home Assistant Cloud).\n\n{links}",
+        "data": {
+          "feeds": "Subscription link switched on for",
+          "renew": "Create a new link for (the old link then stops working)"
+        },
+        "data_description": {
+          "feeds": "A person's link shows their events, household events and birthdays & special days. “Everyone” shows all events. Switching it off makes the link invalid immediately.",
+          "renew": "In case a link has fallen into the wrong hands. Afterwards the subscription on the phone has to be set up again with the new link."
+        }
+      },
+      "handy_abo_links": {
+        "title": "Your subscription links",
+        "description": "{links}\n\nHow it works: copy the link and add it on the phone as a calendar subscription.\n• iPhone: Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar.\n• Google/Android: on a computer at calendar.google.com → Other calendars (+) → From URL.\n• Outlook: Add calendar → Subscribe from web.\n\nThe phone fetches the events itself (hourly to daily, depending on the calendar app), so changes appear with some delay. The setting is saved when you confirm this dialog."
       }
     },
     "error": {
@@ -245,6 +266,41 @@
         "st": "Germany – Saxony-Anhalt",
         "sh": "Germany – Schleswig-Holstein",
         "th": "Germany – Thuringia",
+        "at-1": "Austria – Burgenland",
+        "at-2": "Austria – Carinthia",
+        "at-3": "Austria – Lower Austria",
+        "at-4": "Austria – Upper Austria",
+        "at-5": "Austria – Salzburg",
+        "at-6": "Austria – Styria",
+        "at-7": "Austria – Tyrol",
+        "at-8": "Austria – Vorarlberg",
+        "at-9": "Austria – Vienna",
+        "ch-ag": "Switzerland – Aargau",
+        "ch-ar": "Switzerland – Appenzell Ausserrhoden",
+        "ch-ai": "Switzerland – Appenzell Innerrhoden",
+        "ch-bl": "Switzerland – Basel-Landschaft",
+        "ch-bs": "Switzerland – Basel-Stadt",
+        "ch-be": "Switzerland – Bern",
+        "ch-fr": "Switzerland – Fribourg",
+        "ch-ge": "Switzerland – Geneva",
+        "ch-gl": "Switzerland – Glarus",
+        "ch-gr": "Switzerland – Graubünden",
+        "ch-ju": "Switzerland – Jura",
+        "ch-lu": "Switzerland – Lucerne",
+        "ch-ne": "Switzerland – Neuchâtel",
+        "ch-nw": "Switzerland – Nidwalden",
+        "ch-ow": "Switzerland – Obwalden",
+        "ch-sh": "Switzerland – Schaffhausen",
+        "ch-sz": "Switzerland – Schwyz",
+        "ch-so": "Switzerland – Solothurn",
+        "ch-sg": "Switzerland – St. Gallen",
+        "ch-ti": "Switzerland – Ticino",
+        "ch-tg": "Switzerland – Thurgau",
+        "ch-ur": "Switzerland – Uri",
+        "ch-vd": "Switzerland – Vaud",
+        "ch-vs": "Switzerland – Valais",
+        "ch-zg": "Switzerland – Zug",
+        "ch-zh": "Switzerland – Zurich",
         "es": "Spain",
         "fr": "France",
         "it": "Italy",

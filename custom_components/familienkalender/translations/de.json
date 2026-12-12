@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Familienplaner einrichten",
-        "description": "Wähle dein Bundesland oder – außerhalb Deutschlands – dein Land. Daraus ergeben sich die Feiertage. Schulferien gibt es nur für deutsche Bundesländer.",
+        "description": "Wähle dein Bundesland, deinen Kanton oder – in anderen Ländern – dein Land. Daraus ergeben sich die Feiertage. Schulferien gibt es für Deutschland, Österreich und die Schweizer Kantone mit einheitlichen Schulferien.",
         "data": {
-          "state": "Land / Bundesland",
+          "state": "Land / Bundesland / Kanton",
           "show_holidays": "Feiertage anzeigen",
           "show_school_holidays": "Schulferien anzeigen (werden automatisch aktualisiert)"
         },
         "data_description": {
-          "show_school_holidays": "Lädt die Schulferien einmal täglich aus dem Internet von der OpenHolidays API (übermittelt wird nur das Bundesland, keine Termine). Ausgeschaltet greift der Kalender selbst nicht auf das Internet zu; Feiertage werden immer offline berechnet. Schulferien gibt es nur für deutsche Bundesländer."
+          "show_school_holidays": "Lädt die Schulferien einmal täglich aus dem Internet von der OpenHolidays API (übermittelt wird nur das Bundesland bzw. der Kanton, keine Termine). Ausgeschaltet greift der Kalender selbst nicht auf das Internet zu; Feiertage werden immer offline berechnet. Schulferien gibt es für Deutschland, Österreich und die Schweizer Kantone mit kantonsweit einheitlichen Ferien (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "personen": {
@@ -45,6 +45,7 @@
           "ansicht": "Ansicht (Kernzeit)",
           "stundenplan": "Stundenplan",
           "abos": "Kalender abonnieren (Müllabfuhr, Schule, Verein …)",
+          "handy_abo": "Kalender aufs Handy (Abo-Link für iPhone, Android, Outlook)",
           "feiertage": "Feiertage & Schulferien",
           "erinnerungen": "Erinnerungen",
           "wandtablet": "Wandtablet-Modus (pro Konto)",
@@ -67,9 +68,13 @@
           "color": "Farbe",
           "active": "Aktiv",
           "notify": "Push-Benachrichtigung an",
+          "notify_changes": "Push bei neuen und geänderten Terminen",
           "lang": "Sprache der Push-Benachrichtigungen",
           "speak_media": "Sprachansage auf Lautsprecher (Mediaplayer)",
           "speak_alexa": "Sprachansage auf Alexa (Echo)"
+        },
+        "data_description": {
+          "notify_changes": "Schickt eine Push-Nachricht, wenn jemand anderes über die Karte einen Termin für diese Person einträgt oder ändert (z. B. „📅 Neu: Zahnarzt“). Handys, die mit dem Konto angemeldet sind, über das der Termin eingetragen wurde, bekommen keine Nachricht."
         }
       },
       "berechtigungen": {
@@ -82,13 +87,13 @@
       "feiertage": {
         "title": "Feiertage & Schulferien",
         "data": {
-          "state": "Land / Bundesland",
+          "state": "Land / Bundesland / Kanton",
           "show_holidays": "Feiertage anzeigen",
           "show_school_holidays": "Schulferien anzeigen",
           "assumption_by": "Mariä Himmelfahrt als Feiertag (nur Bayern, gilt in katholisch geprägten Gemeinden)"
         },
         "data_description": {
-          "show_school_holidays": "Lädt die Schulferien einmal täglich aus dem Internet von der OpenHolidays API (übermittelt wird nur das Bundesland, keine Termine). Ausgeschaltet greift der Kalender selbst nicht auf das Internet zu; Feiertage werden immer offline berechnet. Schulferien gibt es nur für deutsche Bundesländer."
+          "show_school_holidays": "Lädt die Schulferien einmal täglich aus dem Internet von der OpenHolidays API (übermittelt wird nur das Bundesland bzw. der Kanton, keine Termine). Ausgeschaltet greift der Kalender selbst nicht auf das Internet zu; Feiertage werden immer offline berechnet. Schulferien gibt es für Deutschland, Österreich und die Schweizer Kantone mit kantonsweit einheitlichen Ferien (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "erinnerungen": {
@@ -184,6 +189,22 @@
           "user": "In dieser Farbe erscheinen die Termine; die Erinnerungen gehen an diese Person.",
           "reminders": "Zum Beispiel für die Müllabfuhr „1 Tag vorher“ (Uhrzeit wie bei ganztägigen Terminen unter Erinnerungen)."
         }
+      },
+      "handy_abo": {
+        "title": "Kalender aufs Handy (Abo-Link)",
+        "description": "Mit einem Abo-Link erscheinen die Termine einer Person im Kalender ihres Handys (iPhone, Android/Google, Outlook) – nur zum Ansehen; geändert wird weiterhin hier im Familienkalender. Der Link enthält einen geheimen Schlüssel: Wer ihn kennt, kann die Termine ohne Anmeldung lesen. Gib ihn deshalb nur an die jeweilige Person weiter. Damit das Handy auch unterwegs aktualisiert, muss Home Assistant von außen erreichbar sein (z. B. Home Assistant Cloud).\n\n{links}",
+        "data": {
+          "feeds": "Abo-Link eingeschaltet für",
+          "renew": "Neuen Link erzeugen für (der alte Link funktioniert dann nicht mehr)"
+        },
+        "data_description": {
+          "feeds": "Der Link einer Person zeigt ihre Termine, die Haushalts-Termine sowie Geburts- und Festtage. „Alle“ zeigt sämtliche Termine. Ausschalten macht den Link sofort ungültig.",
+          "renew": "Für den Fall, dass ein Link in falsche Hände geraten ist. Danach muss das Abo auf dem Handy mit dem neuen Link neu eingerichtet werden."
+        }
+      },
+      "handy_abo_links": {
+        "title": "Deine Abo-Links",
+        "description": "{links}\n\nSo geht's: Link kopieren und auf dem Handy als Kalender-Abo hinzufügen.\n• iPhone: Einstellungen → Apps → Kalender → Kalender-Accounts → Account hinzufügen → Andere → Kalenderabo hinzufügen.\n• Google/Android: am Computer auf calendar.google.com → Weitere Kalender (+) → Per URL.\n• Outlook: Kalender hinzufügen → Aus dem Internet abonnieren.\n\nDas Handy fragt die Termine selbst ab (je nach Kalender stündlich bis täglich), Änderungen erscheinen also mit etwas Verzögerung. Gespeichert wird die Einstellung, sobald du dieses Fenster bestätigst."
       }
     },
     "error": {
@@ -245,6 +266,41 @@
         "st": "Deutschland – Sachsen-Anhalt",
         "sh": "Deutschland – Schleswig-Holstein",
         "th": "Deutschland – Thüringen",
+        "at-1": "Österreich – Burgenland",
+        "at-2": "Österreich – Kärnten",
+        "at-3": "Österreich – Niederösterreich",
+        "at-4": "Österreich – Oberösterreich",
+        "at-5": "Österreich – Salzburg",
+        "at-6": "Österreich – Steiermark",
+        "at-7": "Österreich – Tirol",
+        "at-8": "Österreich – Vorarlberg",
+        "at-9": "Österreich – Wien",
+        "ch-ag": "Schweiz – Aargau",
+        "ch-ar": "Schweiz – Appenzell Ausserrhoden",
+        "ch-ai": "Schweiz – Appenzell Innerrhoden",
+        "ch-bl": "Schweiz – Basel-Landschaft",
+        "ch-bs": "Schweiz – Basel-Stadt",
+        "ch-be": "Schweiz – Bern",
+        "ch-fr": "Schweiz – Freiburg",
+        "ch-ge": "Schweiz – Genf",
+        "ch-gl": "Schweiz – Glarus",
+        "ch-gr": "Schweiz – Graubünden",
+        "ch-ju": "Schweiz – Jura",
+        "ch-lu": "Schweiz – Luzern",
+        "ch-ne": "Schweiz – Neuenburg",
+        "ch-nw": "Schweiz – Nidwalden",
+        "ch-ow": "Schweiz – Obwalden",
+        "ch-sh": "Schweiz – Schaffhausen",
+        "ch-sz": "Schweiz – Schwyz",
+        "ch-so": "Schweiz – Solothurn",
+        "ch-sg": "Schweiz – St. Gallen",
+        "ch-ti": "Schweiz – Tessin",
+        "ch-tg": "Schweiz – Thurgau",
+        "ch-ur": "Schweiz – Uri",
+        "ch-vd": "Schweiz – Waadt",
+        "ch-vs": "Schweiz – Wallis",
+        "ch-zg": "Schweiz – Zug",
+        "ch-zh": "Schweiz – Zürich",
         "es": "Spanien",
         "fr": "Frankreich",
         "it": "Italien",

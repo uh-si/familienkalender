@@ -125,7 +125,7 @@ for l in LANGS:
     opts = json.load(open(f"{C}/translations/{l}.json", encoding="utf-8"))["selector"]["language"]["options"]
     check(f"HA {l}: alle 6 Sprachen in der Auswahl", sorted(opts) == sorted(LANGS), sorted(opts))
     st = json.load(open(f"{C}/translations/{l}.json", encoding="utf-8"))["selector"]["state"]["options"]
-    check(f"HA {l}: 16 Bundesländer + ES/FR/IT/HU", len(st) == 20 and all(k in st for k in ("es", "fr", "it", "hu")), len(st))
+    check(f"HA {l}: 16 Bundesländer + 9 AT + 26 CH + ES/FR/IT/HU", len(st) == 55 and all(k in st for k in ("es", "fr", "it", "hu", "at-9", "ch-zh")), len(st))
 
 # ------------------------------------------------------------------ 4./5. Feiertage
 from familienkalender import i18n, holidays_de as H

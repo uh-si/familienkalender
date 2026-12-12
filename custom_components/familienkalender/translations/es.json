@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Configurar el calendario familiar",
-        "description": "Elige tu estado federado alemán o, fuera de Alemania, tu país. De ahí se obtienen los días festivos. Las vacaciones escolares solo están disponibles para los estados federados de Alemania.",
+        "description": "Elige tu estado federado alemán o austriaco, tu cantón suizo o, en otros países, tu país. De ahí se obtienen los días festivos. Las vacaciones escolares están disponibles para Alemania, Austria y los cantones suizos con vacaciones escolares uniformes.",
         "data": {
-          "state": "País / estado federado",
+          "state": "País / estado federado / cantón",
           "show_holidays": "Mostrar días festivos",
           "show_school_holidays": "Mostrar vacaciones escolares (se actualizan automáticamente)"
         },
         "data_description": {
-          "show_school_holidays": "Descarga las vacaciones escolares una vez al día desde internet mediante la OpenHolidays API (solo se envía el estado federado, nunca tus eventos). Si está desactivado, el calendario no accede a internet; los festivos siempre se calculan sin conexión. Las vacaciones escolares solo están disponibles para los estados federados de Alemania."
+          "show_school_holidays": "Descarga las vacaciones escolares una vez al día desde internet mediante la OpenHolidays API (solo se envía el estado federado o el cantón, nunca tus eventos). Si está desactivado, el calendario no accede a internet; los festivos siempre se calculan sin conexión. Las vacaciones escolares están disponibles para Alemania, Austria y los cantones suizos con vacaciones uniformes en todo el cantón (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "personen": {
@@ -45,6 +45,7 @@
           "ansicht": "Vista (horario principal)",
           "stundenplan": "Horario escolar",
           "abos": "Suscribirse a calendarios (recogida de basura, colegio, club…)",
+          "handy_abo": "Calendario en el móvil (enlace de suscripción para iPhone, Android, Outlook)",
           "feiertage": "Días festivos y vacaciones escolares",
           "erinnerungen": "Recordatorios",
           "wandtablet": "Modo tableta de pared (por cuenta)",
@@ -67,9 +68,13 @@
           "color": "Color",
           "active": "Activa",
           "notify": "Enviar notificación push a",
+          "notify_changes": "Push para eventos nuevos y modificados",
           "lang": "Idioma de las notificaciones push",
           "speak_media": "Aviso por voz en altavoces (reproductores multimedia)",
           "speak_alexa": "Aviso por voz en Alexa (Echo)"
+        },
+        "data_description": {
+          "notify_changes": "Envía un mensaje push cuando otra persona añade o modifica en la tarjeta un evento para esta persona (p. ej., «📅 Nuevo: Dentista»). Los móviles con la sesión iniciada en la cuenta desde la que se hizo el cambio no reciben ningún mensaje."
         }
       },
       "berechtigungen": {
@@ -82,13 +87,13 @@
       "feiertage": {
         "title": "Días festivos y vacaciones escolares",
         "data": {
-          "state": "País / estado federado",
+          "state": "País / estado federado / cantón",
           "show_holidays": "Mostrar días festivos",
           "show_school_holidays": "Mostrar vacaciones escolares",
           "assumption_by": "Asunción como día festivo (solo Baviera; se aplica en los municipios de mayoría católica)"
         },
         "data_description": {
-          "show_school_holidays": "Descarga las vacaciones escolares una vez al día desde internet mediante la OpenHolidays API (solo se envía el estado federado, nunca tus eventos). Si está desactivado, el calendario no accede a internet; los festivos siempre se calculan sin conexión. Las vacaciones escolares solo están disponibles para los estados federados de Alemania."
+          "show_school_holidays": "Descarga las vacaciones escolares una vez al día desde internet mediante la OpenHolidays API (solo se envía el estado federado o el cantón, nunca tus eventos). Si está desactivado, el calendario no accede a internet; los festivos siempre se calculan sin conexión. Las vacaciones escolares están disponibles para Alemania, Austria y los cantones suizos con vacaciones uniformes en todo el cantón (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "erinnerungen": {
@@ -184,6 +189,22 @@
           "user": "Los eventos aparecen en este color; los recordatorios se envían a esta persona.",
           "reminders": "Por ejemplo, «1 día antes» para la recogida de basura (a la hora definida para los eventos de todo el día en Recordatorios)."
         }
+      },
+      "handy_abo": {
+        "title": "Calendario en el móvil (enlace de suscripción)",
+        "description": "Con un enlace de suscripción, los eventos de una persona aparecen en el calendario de su móvil (iPhone, Android/Google, Outlook), solo para consultarlos; los cambios se siguen haciendo aquí, en el calendario familiar. El enlace contiene una clave secreta: quien la conozca puede leer los eventos sin iniciar sesión. Por eso, compártelo solo con la persona correspondiente. Para que el móvil se actualice también fuera de casa, Home Assistant debe ser accesible desde fuera (p. ej., Home Assistant Cloud).\n\n{links}",
+        "data": {
+          "feeds": "Enlace de suscripción activado para",
+          "renew": "Crear un enlace nuevo para (el anterior deja de funcionar)"
+        },
+        "data_description": {
+          "feeds": "El enlace de una persona muestra sus eventos, los del hogar y los cumpleaños y fiestas. «Todos» muestra todos los eventos. Al desactivarlo, el enlace deja de ser válido de inmediato.",
+          "renew": "Por si un enlace ha caído en malas manos. Después hay que volver a configurar la suscripción en el móvil con el enlace nuevo."
+        }
+      },
+      "handy_abo_links": {
+        "title": "Tus enlaces de suscripción",
+        "description": "{links}\n\nCómo funciona: copia el enlace y añádelo en el móvil como suscripción de calendario.\n• iPhone: en Ajustes, dentro de Calendario, añade una cuenta nueva y elige un calendario suscrito.\n• Google/Android: en un ordenador, en calendar.google.com → Otros calendarios (+) → Desde URL.\n• Outlook: agrega un calendario y elige la suscripción desde la web.\n\nEl móvil consulta los eventos por sí mismo (cada hora o cada día, según la aplicación), así que los cambios aparecen con cierto retraso. La configuración se guarda al confirmar esta ventana."
       }
     },
     "error": {
@@ -245,6 +266,41 @@
         "st": "Alemania – Sajonia-Anhalt",
         "sh": "Alemania – Schleswig-Holstein",
         "th": "Alemania – Turingia",
+        "at-1": "Austria – Burgenland",
+        "at-2": "Austria – Carintia",
+        "at-3": "Austria – Baja Austria",
+        "at-4": "Austria – Alta Austria",
+        "at-5": "Austria – Salzburgo",
+        "at-6": "Austria – Estiria",
+        "at-7": "Austria – Tirol",
+        "at-8": "Austria – Vorarlberg",
+        "at-9": "Austria – Viena",
+        "ch-ag": "Suiza – Argovia",
+        "ch-ar": "Suiza – Appenzell Rodas Exteriores",
+        "ch-ai": "Suiza – Appenzell Rodas Interiores",
+        "ch-bl": "Suiza – Basilea-Campiña",
+        "ch-bs": "Suiza – Basilea-Ciudad",
+        "ch-be": "Suiza – Berna",
+        "ch-fr": "Suiza – Friburgo",
+        "ch-ge": "Suiza – Ginebra",
+        "ch-gl": "Suiza – Glaris",
+        "ch-gr": "Suiza – Grisones",
+        "ch-ju": "Suiza – Jura",
+        "ch-lu": "Suiza – Lucerna",
+        "ch-ne": "Suiza – Neuchâtel",
+        "ch-nw": "Suiza – Nidwalden",
+        "ch-ow": "Suiza – Obwalden",
+        "ch-sh": "Suiza – Schaffhausen",
+        "ch-sz": "Suiza – Schwyz",
+        "ch-so": "Suiza – Soleura",
+        "ch-sg": "Suiza – San Galo",
+        "ch-ti": "Suiza – Tesino",
+        "ch-tg": "Suiza – Turgovia",
+        "ch-ur": "Suiza – Uri",
+        "ch-vd": "Suiza – Vaud",
+        "ch-vs": "Suiza – Valais",
+        "ch-zg": "Suiza – Zug",
+        "ch-zh": "Suiza – Zúrich",
         "es": "España",
         "fr": "Francia",
         "it": "Italia",

@@ -1,6 +1,8 @@
 """WebSocket-Schnittstelle für die Dashboard-Karte – mit Rechteprüfung auf dem Server."""
 from __future__ import annotations
 
+import copy
+import logging
 from datetime import date
 from typing import Any
 
@@ -37,11 +39,13 @@ from .const import (
     PERM_WRITE,
     SIGNAL_CHANGED,
 )
-from .holidays_de import holidays_between, is_germany
+from .holidays_de import has_school, holidays_between
 from .ics import IcsError, build_ics, parse_ics
 from .model import EventError, occurrence_payload
 from .timetable import TimetableError
 from .pdf import MAX_PDF_B64, PdfError, async_push, decode_pdf, file_exists, pdf_dir, signed_path, write_pdf
+
+_LOGGER = logging.getLogger(__name__)
 
 MAX_ICS_BYTES = 3 * 1024 * 1024
 MAX_EVENTS_RESPONSE = 3000
@@ -131,7 +135,7 @@ async def ws_config(hass, connection, msg):
             "permissions": {"write": level in (PERM_WRITE, PERM_FULL), "delete": level == PERM_FULL,
                             "admin": bool(connection.user and connection.user.is_admin)},
             "state": entry.options.get(OPT_STATE),
-            "school": bool(o.get(OPT_SHOW_SCHOOL, True)) and is_germany(o.get(OPT_STATE, "BY")),
+            "school": bool(o.get(OPT_SHOW_SCHOOL, True)) and has_school(o.get(OPT_STATE, "BY")),
             "timetable": {"enabled": bool(o.get(OPT_TT, True)), "blocks": bool(o.get(OPT_TT_BLOCKS, True))},
             "view": {"day_start": int(o.get(OPT_DAY_START, 6)), "day_end": int(o.get(OPT_DAY_END, 20))},
         })
@@ -180,12 +184,28 @@ async def ws_conflicts(hass, connection, msg):
     await _guard(run)(hass, connection, msg)
 
 
+def _note_change(rt, kind: str, ev: dict, actor: str | None, old: dict | None = None, occurrence: str | None = None) -> None:
+    """Push bei neuen/geänderten Terminen vormerken. Darf das Speichern nie stören."""
+    changes = getattr(rt, "changes", None)
+    if changes is None:
+        return
+    try:
+        if kind == "create":
+            changes.note_create(ev, actor)
+        else:
+            changes.note_update(old, ev, occurrence, actor)
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning("Familienkalender: Push bei Änderung nicht vorgemerkt: %s", err)
+
+
 @websocket_api.websocket_command({vol.Required("type"): "familienkalender/create", vol.Required("event"): EVENT_SCHEMA})
 @websocket_api.async_response
 async def ws_create(hass, connection, msg):
     async def run(hass, connection, msg, entry, rt):
-        ev = rt.data.create(msg["event"], connection.user.id if connection.user else None)
+        actor = connection.user.id if connection.user else None
+        ev = rt.data.create(msg["event"], actor)
         connection.send_result(msg["id"], {"uid": ev["uid"]})
+        _note_change(rt, "create", ev, actor)
     await _guard(run, PERM_WRITE)(hass, connection, msg)
 
 
@@ -198,14 +218,16 @@ async def ws_create(hass, connection, msg):
 @websocket_api.async_response
 async def ws_update(hass, connection, msg):
     async def run(hass, connection, msg, entry, rt):
+        actor = connection.user.id if connection.user else None
+        old = copy.deepcopy(rt.data.events.get(msg["uid"]))
         try:
-            ev = rt.data.update(msg["uid"], msg["event"], msg.get("occurrence"),
-                                connection.user.id if connection.user else None)
+            ev = rt.data.update(msg["uid"], msg["event"], msg.get("occurrence"), actor)
         except ValueError as err:
             if isinstance(err, EventError):
                 raise
             raise EventError("Ungültiges Datum.", "date") from err
         connection.send_result(msg["id"], {"uid": ev["uid"]})
+        _note_change(rt, "update", ev, actor, old, msg.get("occurrence"))
     await _guard(run, PERM_WRITE)(hass, connection, msg)
 
 

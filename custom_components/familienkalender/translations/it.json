@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Configura il calendario di famiglia",
-        "description": "Scegli il tuo Land tedesco oppure, fuori dalla Germania, il tuo Paese. Da questo dipendono i giorni festivi. Le vacanze scolastiche sono disponibili solo per i Länder tedeschi.",
+        "description": "Scegli il tuo Land tedesco o austriaco, il tuo cantone svizzero oppure, negli altri Paesi, il tuo Paese. Da questo dipendono i giorni festivi. Le vacanze scolastiche sono disponibili per Germania, Austria e i cantoni svizzeri con vacanze scolastiche uniformi.",
         "data": {
-          "state": "Paese / Land",
+          "state": "Paese / Land / cantone",
           "show_holidays": "Mostra i giorni festivi",
           "show_school_holidays": "Mostra le vacanze scolastiche (aggiornate automaticamente)"
         },
         "data_description": {
-          "show_school_holidays": "Scarica le vacanze scolastiche una volta al giorno da Internet tramite l'API OpenHolidays (viene inviato solo il Land, mai i tuoi eventi). Se disattivato, il calendario non accede a Internet; le festività vengono sempre calcolate offline. Le vacanze scolastiche sono disponibili solo per i Länder tedeschi."
+          "show_school_holidays": "Scarica le vacanze scolastiche una volta al giorno da Internet tramite l'API OpenHolidays (viene inviato solo il Land o il cantone, mai i tuoi eventi). Se disattivato, il calendario non accede a Internet; le festività vengono sempre calcolate offline. Le vacanze scolastiche sono disponibili per Germania, Austria e i cantoni svizzeri con vacanze uniformi in tutto il cantone (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "personen": {
@@ -45,6 +45,7 @@
           "ansicht": "Visualizzazione (fascia oraria principale)",
           "stundenplan": "Orario scolastico",
           "abos": "Abbonati a calendari (raccolta rifiuti, scuola, associazione…)",
+          "handy_abo": "Calendario sul telefono (link di abbonamento per iPhone, Android, Outlook)",
           "feiertage": "Giorni festivi e vacanze scolastiche",
           "erinnerungen": "Promemoria",
           "wandtablet": "Modalità tablet a parete (per account)",
@@ -67,9 +68,13 @@
           "color": "Colore",
           "active": "Attiva",
           "notify": "Invia notifica push a",
+          "notify_changes": "Push per eventi nuovi e modificati",
           "lang": "Lingua delle notifiche push",
           "speak_media": "Annuncio vocale sugli altoparlanti (lettori multimediali)",
           "speak_alexa": "Annuncio vocale su Alexa (Echo)"
+        },
+        "data_description": {
+          "notify_changes": "Invia un messaggio push quando qualcun altro aggiunge o modifica dalla scheda un evento per questa persona (ad es. «📅 Nuovo: Dentista»). I telefoni collegati con l'account da cui è stata fatta la modifica non ricevono alcun messaggio."
         }
       },
       "berechtigungen": {
@@ -82,13 +87,13 @@
       "feiertage": {
         "title": "Giorni festivi e vacanze scolastiche",
         "data": {
-          "state": "Paese / Land",
+          "state": "Paese / Land / cantone",
           "show_holidays": "Mostra i giorni festivi",
           "show_school_holidays": "Mostra le vacanze scolastiche",
           "assumption_by": "Assunzione come giorno festivo (solo Baviera, vale nei comuni a maggioranza cattolica)"
         },
         "data_description": {
-          "show_school_holidays": "Scarica le vacanze scolastiche una volta al giorno da Internet tramite l'API OpenHolidays (viene inviato solo il Land, mai i tuoi eventi). Se disattivato, il calendario non accede a Internet; le festività vengono sempre calcolate offline. Le vacanze scolastiche sono disponibili solo per i Länder tedeschi."
+          "show_school_holidays": "Scarica le vacanze scolastiche una volta al giorno da Internet tramite l'API OpenHolidays (viene inviato solo il Land o il cantone, mai i tuoi eventi). Se disattivato, il calendario non accede a Internet; le festività vengono sempre calcolate offline. Le vacanze scolastiche sono disponibili per Germania, Austria e i cantoni svizzeri con vacanze uniformi in tutto il cantone (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG)."
         }
       },
       "erinnerungen": {
@@ -184,6 +189,22 @@
           "user": "Gli eventi compaiono in questo colore; i promemoria vanno a questa persona.",
           "reminders": "Ad esempio «1 giorno prima» per la raccolta rifiuti (all'ora impostata per gli eventi di tutto il giorno in Promemoria)."
         }
+      },
+      "handy_abo": {
+        "title": "Calendario sul telefono (link di abbonamento)",
+        "description": "Con un link di abbonamento, gli eventi di una persona compaiono nel calendario del suo telefono (iPhone, Android/Google, Outlook), solo in lettura; le modifiche si fanno sempre qui, nel calendario di famiglia. Il link contiene una chiave segreta: chi la conosce può leggere gli eventi senza accedere. Perciò condividilo solo con la persona interessata. Perché il telefono si aggiorni anche fuori casa, Home Assistant deve essere raggiungibile dall'esterno (ad es. Home Assistant Cloud).\n\n{links}",
+        "data": {
+          "feeds": "Link di abbonamento attivo per",
+          "renew": "Crea un nuovo link per (il vecchio link smette di funzionare)"
+        },
+        "data_description": {
+          "feeds": "Il link di una persona mostra i suoi eventi, quelli della casa e i compleanni e le ricorrenze. «Tutti» mostra tutti gli eventi. Disattivandolo, il link non è più valido da subito.",
+          "renew": "Nel caso in cui un link sia finito nelle mani sbagliate. Poi bisogna configurare di nuovo l'abbonamento sul telefono con il nuovo link."
+        }
+      },
+      "handy_abo_links": {
+        "title": "I tuoi link di abbonamento",
+        "description": "{links}\n\nCome funziona: copia il link e aggiungilo sul telefono come abbonamento al calendario.\n• iPhone: in Impostazioni, alla voce Calendario, aggiungi un account e scegli un calendario sottoscritto.\n• Google/Android: da computer su calendar.google.com → Altri calendari (+) → Da URL.\n• Outlook: aggiungi un calendario e scegli la sottoscrizione dal Web.\n\nIl telefono scarica gli eventi da solo (ogni ora o una volta al giorno, a seconda dell'app), quindi le modifiche compaiono con un certo ritardo. L'impostazione viene salvata quando confermi questa finestra."
       }
     },
     "error": {
@@ -245,6 +266,41 @@
         "st": "Germania – Sassonia-Anhalt",
         "sh": "Germania – Schleswig-Holstein",
         "th": "Germania – Turingia",
+        "at-1": "Austria – Burgenland",
+        "at-2": "Austria – Carinzia",
+        "at-3": "Austria – Bassa Austria",
+        "at-4": "Austria – Alta Austria",
+        "at-5": "Austria – Salisburgo",
+        "at-6": "Austria – Stiria",
+        "at-7": "Austria – Tirolo",
+        "at-8": "Austria – Vorarlberg",
+        "at-9": "Austria – Vienna",
+        "ch-ag": "Svizzera – Argovia",
+        "ch-ar": "Svizzera – Appenzello Esterno",
+        "ch-ai": "Svizzera – Appenzello Interno",
+        "ch-bl": "Svizzera – Basilea Campagna",
+        "ch-bs": "Svizzera – Basilea Città",
+        "ch-be": "Svizzera – Berna",
+        "ch-fr": "Svizzera – Friburgo",
+        "ch-ge": "Svizzera – Ginevra",
+        "ch-gl": "Svizzera – Glarona",
+        "ch-gr": "Svizzera – Grigioni",
+        "ch-ju": "Svizzera – Giura",
+        "ch-lu": "Svizzera – Lucerna",
+        "ch-ne": "Svizzera – Neuchâtel",
+        "ch-nw": "Svizzera – Nidvaldo",
+        "ch-ow": "Svizzera – Obvaldo",
+        "ch-sh": "Svizzera – Sciaffusa",
+        "ch-sz": "Svizzera – Svitto",
+        "ch-so": "Svizzera – Soletta",
+        "ch-sg": "Svizzera – San Gallo",
+        "ch-ti": "Svizzera – Ticino",
+        "ch-tg": "Svizzera – Turgovia",
+        "ch-ur": "Svizzera – Uri",
+        "ch-vd": "Svizzera – Vaud",
+        "ch-vs": "Svizzera – Vallese",
+        "ch-zg": "Svizzera – Zugo",
+        "ch-zh": "Svizzera – Zurigo",
         "es": "Spagna",
         "fr": "Francia",
         "it": "Italia",

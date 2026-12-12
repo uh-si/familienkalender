@@ -28,6 +28,8 @@ from .const import (
 from .holidays_de import holidays_between
 from .data import CalendarData
 from .pdf import PdfView
+from .feed import FeedView
+from .notify_changes import ChangeNotifier
 from .reminders import ReminderService
 from .safety import on_unload, optional, optional_async
 from .school import SchoolHolidays
@@ -49,6 +51,7 @@ class Runtime:
     timetable: Timetable | None = None
     subs: Subscriptions | None = None
     hub: Any = None
+    changes: Any = None  # Push bei neuen/geänderten Terminen (notify_changes.ChangeNotifier)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -59,6 +62,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     add_extra_js_url(hass, f"{URL_BASE}/{CARD_FILE}?v={VERSION}")
     async_register(hass)
     hass.http.register_view(PdfView(hass))
+    hass.http.register_view(FeedView(hass))  # Abo-Link für Handy-Kalender (aus, bis ein Admin ihn einschaltet)
     return True
 
 
@@ -142,6 +146,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         subs = Subscriptions(hass, data, [])
     await optional_async("Kalender-Abos laden", subs.async_load)
     entry.runtime_data = Runtime(data, school, reminders, backup, timetable, subs)
+    entry.runtime_data.changes = ChangeNotifier(hass, data)
+    on_unload(entry, entry.runtime_data.changes.stop, "Push bei Änderungen")
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 

@@ -1,5 +1,22 @@
 # Changelog / Änderungsprotokoll
 
+## 3.1.0 – 12.12.2026
+
+### Neu
+- **Österreich und Schweiz:** Feiertage für alle neun Bundesländer und alle 26 Kantone (offline berechnet) sowie Schulferien für Österreich und die Schweizer Kantone mit kantonsweit einheitlichen Ferien (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG). Auswahl unter *Konfigurieren → Feiertage & Schulferien* („Land / Bundesland / Kanton“).
+- **Push bei neuen und geänderten Terminen:** Trägt jemand anderes über die Karte einen Termin für dich ein oder ändert ihn, kommt eine Nachricht aufs Handy – „📅 Neu: Zahnarzt“ bzw. „✏️ Geändert: Zahnarzt“ mit Zeit, Personen und wer es war; bei verschobenen Terminen auch die alte Zeit. Mehrere Änderungen kurz hintereinander ergeben eine Nachricht. Wer selbst einträgt, bekommt nichts. Pro Person abschaltbar (*Konfigurieren → Personen*).
+- **Kalender aufs Handy (Abo-Link):** Termine einer Person – oder aller – als Kalender-Abo im iPhone-, Google-/Android- oder Outlook-Kalender, nur zum Ansehen. Aus, bis du ihn unter *Konfigurieren → Kalender aufs Handy* einschaltest. Jeder Link enthält einen geheimen Schlüssel, lässt sich jederzeit erneuern oder abschalten und zeigt nur die Termine dieser Person (plus Haushalt und Geburtstage). Für unterwegs muss Home Assistant von außen erreichbar sein (z. B. Home Assistant Cloud).
+
+### Hinweis zur Schweiz
+- In der Schweiz legen manche Bezirke und Gemeinden zusätzliche oder andere Feiertage fest (z. B. katholische Gemeinden im Aargau, Bucheggberg SO, Le Landeron NE). Der Familienplaner zeigt die **Hauptregel des Kantons** nach der Übersicht des Bundesamts für Justiz – für einzelne Gemeinden kann ein Tag fehlen oder zu viel sein. Solche Tage am besten als jährlichen Termin eintragen.
+- Schulferien gibt es nur für Kantone, deren Ferien im ganzen Kanton gleich sind. In den übrigen Kantonen (u. a. Zürich, Bern, Aargau, St. Gallen) legen Gemeinden oder Regionen die Ferien fest – dort werden keine Schulferien angezeigt.
+
+### English
+- **Austria and Switzerland:** public holidays for all nine Austrian states and all 26 Swiss cantons (calculated offline), plus school holidays for Austria and the Swiss cantons with canton-wide school holidays (BL, GE, GL, JU, LU, NE, NW, OW, SH, TI, UR, VD, ZG).
+- **Push for new and changed events:** when someone else adds or changes an event for you on the card, you get “📅 New: Dentist” / “✏️ Changed: Dentist” with time, people and who did it. Can be switched off per person.
+- **Calendar on your phone (subscription link):** a person's events – or everyone's – as a read-only subscription in the iPhone, Google/Android or Outlook calendar. Off until you switch it on; secret link per person that can be renewed or switched off at any time.
+- **Note on Switzerland:** some districts and municipalities have additional or different public holidays. The calendar shows the canton's main rule (Federal Office of Justice overview); individual days may differ for some municipalities. Cantons where municipalities set the school holidays (e.g. Zurich, Bern, Aargau, St. Gallen) show no school holidays.
+
 ## 3.0.0 – 11.12.2026
 
 ### Neu

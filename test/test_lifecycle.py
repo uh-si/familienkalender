@@ -283,6 +283,9 @@ async def main():
     rt.data.create({"title": "Zahnarzt", "users": ["u1"], "all_day": False,
                     "start": "2026-11-20T10:00:00+01:00", "end": "2026-11-20T11:00:00+01:00"}, None)
     await rt.data.async_flush()
+    # Push bei Änderung vorgemerkt (Zeitgeber 10 s) – das Neuladen muss ihn aufräumen
+    rt.changes.note_create(next(iter(rt.data.events.values())), None)
+    check("Push vorgemerkt: Zeitgeber läuft", sum(1 for k in ACTIVE if ACTIVE[k] == "call_later") >= 1, True)
 
     # --- jede Einstellung einzeln umschalten (aus → an), wie im Dialog „Konfigurieren“
     toggles = [OPT_SHOW_SCHOOL, OPT_SHOW_HOLIDAYS, OPT_TT, OPT_TT_BLOCKS, OPT_ASSIST, OPT_BACKUP]
@@ -292,13 +295,17 @@ async def main():
             check(f"Einstellung {key}={val}: geladen", (entry.state, entry.reason), (ConfigEntryState.LOADED, None))
         check(f"Einstellung {key}: keine Lecks", snapshot(hass), base)
     for opts, label in (({**BASE, OPT_SUBS: []}, "Abos entfernt"), (BASE, "Abo wieder da"),
-                        ({**BASE, OPT_DAY_START: 7, OPT_DAY_END: 19}, "Kernzeit"), ({**BASE, OPT_STATE: "NW"}, "Bundesland"), ({**BASE, OPT_STATE: "ES"}, "Spanien"), ({**BASE, OPT_STATE: "HU"}, "Ungarn"),
+                        ({**BASE, OPT_DAY_START: 7, OPT_DAY_END: 19}, "Kernzeit"), ({**BASE, OPT_STATE: "NW"}, "Bundesland"), ({**BASE, OPT_STATE: "ES"}, "Spanien"), ({**BASE, OPT_STATE: "AT-2"}, "Österreich"),
+                        ({**BASE, OPT_STATE: "CH-ZH"}, "Zürich"), ({**BASE, OPT_STATE: "CH-LU"}, "Luzern"), ({**BASE, OPT_STATE: "HU"}, "Ungarn"),
                         (BASE, "zurück")):
         await hass.config_entries.update(entry, opts)
         check(f"{label}: geladen", (entry.state, entry.reason), (ConfigEntryState.LOADED, None))
-        if label in ("Spanien", "Ungarn"):
+        if label in ("Spanien", "Ungarn", "Zürich"):
             cal_ids = [getattr(e, "_attr_unique_id", "") for e in hass.config_entries.ents.get("calendar", [])]
             check(f"{label}: kein Schulferien-Kalender", any("schul" in str(x) or "school" in str(x) for x in cal_ids), False)
+        if label in ("Österreich", "Luzern"):
+            cal_ids = [getattr(e, "_attr_unique_id", "") for e in hass.config_entries.ents.get("calendar", [])]
+            check(f"{label}: Schulferien-Kalender vorhanden", any("schul" in str(x) or "school" in str(x) for x in cal_ids), True)
     check("Nach allen Änderungen: keine Lecks", snapshot(hass), base)
 
     # mehrfaches Neuladen hintereinander

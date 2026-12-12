@@ -59,6 +59,8 @@ def normalize_users(raw: list[dict] | None) -> list[dict]:
             # Haushalt braucht keinen Namen und ist standardmäßig aktiv
             "active": bool(u.get("active", True)) if hh or fe else (bool(u.get("active")) and bool(name)),
             "notify": [str(n) for n in (u.get("notify") or []) if isinstance(n, str)][:10],
+            # Push, wenn jemand anderes einen Termin für die Person einträgt oder ändert (Standard: an)
+            "notify_changes": bool(u.get("notify_changes", True)),
             "lang": u.get("lang") if u.get("lang") in LANGUAGES else "de",
             # Sprachansagen: Lautsprecher (media_player.…) und Alexa (notify.…)
             "speak_media": [str(e) for e in (u.get("speak_media") or []) if str(e).startswith("media_player.")][:10],

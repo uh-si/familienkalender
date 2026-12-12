@@ -110,6 +110,35 @@ TXT = {
 }
 
 
+def when_text(data: CalendarData, o: Occurrence, lang: str) -> str:
+    """Zeitangabe für Push-Nachrichten, z. B. „Morgen, 15:00–16:00 Uhr“ oder „Fr, 18.12. (ganztägig)“."""
+    t = TXT.get(lang, TXT["de"])
+    tz = data.tz
+    today = dt_util.now().date()
+    day = o.day
+    if day == today:
+        d = t["today"]
+    elif day == today + timedelta(days=1):
+        d = t["tomorrow"]
+    else:
+        d = t["date"](t["wd"][day.weekday()], day)
+    if o.all_day:
+        return f"{d} ({t['allday']})"
+    s, e = o.start.astimezone(tz), o.end.astimezone(tz)  # type: ignore[union-attr]
+    return f"{d}, " + t["time"](f"{s:%H:%M}", f"{e:%H:%M}")
+
+
+def occurrence_text(data: CalendarData, o: Occurrence, lang: str) -> str:
+    """Text einer Push-Nachricht: Zeit, „Für: …“ und ggf. Ort (je eine Zeile)."""
+    t = TXT.get(lang, TXT["de"])
+    names = data.user_names(lang)
+    who = ", ".join(names.get(u, u) for u in o.event["users"])
+    parts = [when_text(data, o, lang), f"{t['for']}{COLON.get(lang, ':')} {who}"]
+    if o.event.get("location"):
+        parts.append(o.event["location"])
+    return "\n".join(parts)
+
+
 def _allday_time(value: str | None) -> time:
     try:
         h, m = (value or "08:00").split(":")[:2]
@@ -161,27 +190,7 @@ class ReminderService:
             self.hass.async_create_task(self._send(o, m))
 
     def _text(self, o: Occurrence, lang: str) -> str:
-        t = TXT.get(lang, TXT["de"])
-        tz = self.data.tz
-        today = dt_util.now().date()
-        day = o.day
-        if day == today:
-            d = t["today"]
-        elif day == today + timedelta(days=1):
-            d = t["tomorrow"]
-        else:
-            d = t["date"](t["wd"][day.weekday()], day)
-        if o.all_day:
-            when = f"{d} ({t['allday']})"
-        else:
-            s, e = o.start.astimezone(tz), o.end.astimezone(tz)  # type: ignore[union-attr]
-            when = f"{d}, " + t["time"](f"{s:%H:%M}", f"{e:%H:%M}")
-        names = self.data.user_names(lang)
-        who = ", ".join(names.get(u, u) for u in o.event["users"])
-        parts = [when, f"{t['for']}{COLON.get(lang, ':')} {who}"]
-        if o.event.get("location"):
-            parts.append(o.event["location"])
-        return "\n".join(parts)
+        return occurrence_text(self.data, o, lang)
 
     def _speech(self, o: Occurrence, lang: str) -> str:
         """Satz für die Sprachansage, z. B. „Erinnerung für Lena: Zahnarzt, heute um 15:00 Uhr.“"""
