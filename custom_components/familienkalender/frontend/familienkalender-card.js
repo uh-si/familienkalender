@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "3.1.0";
+const FK_CARD_VERSION = "3.2.0";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch, Spanisch, Französisch, Italienisch ---------- */
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
@@ -2087,6 +2087,67 @@ const fkTtSheet = (m) => {
   return cv;
 };
 
+/* ----- Weihnachtsmann: 1.–26. Dezember einmal am Tag je Gerät (Kartenoption seasonal: false schaltet ab) ----- */
+const fkNow = () => (window.__fkNow ? new Date(window.__fkNow) : new Date()); // Tests können das Datum vorgeben
+const FK_SANTA = { day: null }; // auch bei mehreren Karten auf einer Seite nur einmal
+const FK_SANTA_SVG = `<svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
+<g class="bob">
+  <g class="leg back"><path d="M58 104 l-4 34" stroke="#b71c1c" stroke-width="15" stroke-linecap="round"/><path d="M45 136 h20 a6 6 0 0 1 6 6 v4 h-30 v-4 a6 6 0 0 1 4-6z" fill="#263238"/></g>
+  <path d="M30 52 q-14 6 -16 30 q-2 26 14 34 q18 6 30 -6 q8 -10 4 -30 q-4 -22 -18 -28 q-8 -3 -14 0z" fill="#8d6e63"/>
+  <path d="M26 56 q8 -6 18 -2" stroke="#6d4c41" stroke-width="3" fill="none"/>
+  <path d="M40 60 q-2 -14 8 -16 q10 -1 12 10 q-6 -4 -12 -2 q-6 2 -8 8z" fill="#a1887f"/>
+  <path d="M50 58 q22 -6 40 4 q8 18 6 42 q-2 8 -12 8 h-30 q-10 0 -12 -10 q-2 -24 8 -44z" fill="#d32f2f"/>
+  <path d="M40 104 q24 6 56 0 v8 q-28 6 -56 0z" fill="#fafafa"/>
+  <rect x="44" y="84" width="54" height="8" rx="2" fill="#212121"/>
+  <rect x="72" y="82.5" width="11" height="11" rx="2" fill="none" stroke="#fbc02d" stroke-width="2.6"/>
+  <path d="M71 60 v24" stroke="#fafafa" stroke-width="5"/>
+  <g class="leg front"><path d="M80 106 l4 32" stroke="#c62828" stroke-width="15" stroke-linecap="round"/><path d="M75 136 h20 a6 6 0 0 1 6 6 v4 h-30 v-4 a6 6 0 0 1 4-6z" fill="#37474f"/></g>
+  <g class="arm"><path d="M66 64 q-10 8 -18 0" stroke="#d32f2f" stroke-width="12" stroke-linecap="round" fill="none"/><rect x="43" y="56" width="6" height="12" rx="3" fill="#fafafa" transform="rotate(-30 46 62)"/><ellipse cx="41" cy="58" rx="6.5" ry="5.5" fill="#37474f"/></g>
+  <circle cx="80" cy="40" r="17" fill="#ffd8bf"/>
+  <path d="M62 40 q-2 24 18 30 q20 -6 18 -30 q-6 8 -18 8 q-12 0 -18 -8z" fill="#fafafa"/>
+  <path d="M75 51 q6 -5 12 0 q6 -5 12 0 q-6 4 -12 1 q-6 3 -12 -1z" fill="#eeeeee"/>
+  <circle cx="87" cy="45" r="4.2" fill="#ef9a9a"/>
+  <circle cx="83" cy="39.5" r="2" fill="#3e2723"/><circle cx="92" cy="40" r="1.8" fill="#3e2723"/>
+  <path d="M80 35.5 q3 -2 6 -1 M89 35.5 q3 -1.5 5 0" stroke="#e0e0e0" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <g class="hat"><path d="M63 25 q4 -22 26 -18 q14 4 18 18 l-6 2 q-6 -10 -16 -10 q-12 0 -16 10z" fill="#d32f2f"/><path d="M93 9 q16 4 18 22" stroke="#d32f2f" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="112" cy="33" r="7" fill="#fafafa"/><rect x="60" y="22" width="44" height="9" rx="4.5" fill="#fafafa"/></g>
+</g></svg>`;
+const FK_SANTA_CSS = `
+:host { all: initial; }
+.wrap { position: fixed; inset: 0; pointer-events: none; z-index: 10000; overflow: hidden; }
+.santa { position: absolute; bottom: 6vh; left: 0; width: clamp(90px, 13vw, 150px); animation: fk-walk var(--d, 7s) linear forwards;
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
+.santa svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bob { animation: fk-bob .5s ease-in-out infinite; transform-origin: 70px 150px; }
+.leg { transform-box: view-box; }
+.leg.back { transform-origin: 58px 104px; animation: fk-step .5s ease-in-out infinite; }
+.leg.front { transform-origin: 80px 106px; animation: fk-step .5s ease-in-out infinite reverse; }
+.arm { transform-origin: 64px 64px; animation: fk-arm .5s ease-in-out infinite; }
+.hat { transform-origin: 85px 26px; animation: fk-hat .5s ease-in-out infinite; }
+.flake { position: absolute; top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(120,160,200,.35), 0 0 6px rgba(120,160,200,.6);
+  animation: fk-fall linear forwards; opacity: 0; }
+@keyframes fk-walk { 0% { transform: translateX(-20vw); opacity: 0; } 4% { opacity: 1; } 96% { opacity: 1; } 100% { transform: translateX(110vw); opacity: 0; } }
+@keyframes fk-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes fk-step { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+@keyframes fk-arm { 0%,100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+@keyframes fk-hat { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@keyframes fk-fall { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .95; } 90% { opacity: .95; } 100% { transform: translate(var(--dx), 105vh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wrap { display: none; } }
+`;
+function fkSanta(duration = 7000) {
+  if (!document.body) return null;
+  const host = document.createElement("div");
+  const root = host.attachShadow({ mode: "open" });
+  let flakes = "";
+  for (let i = 0; i < 18; i++) {
+    const s = 4 + Math.random() * 6, x = Math.random() * 100, dl = Math.random() * duration * 0.55, du = duration * (0.55 + Math.random() * 0.4);
+    flakes += `<i class="flake" style="left:${x}vw;width:${s}px;height:${s}px;--dx:${(Math.random() * 16 - 8).toFixed(1)}vw;animation-duration:${du | 0}ms;animation-delay:${dl | 0}ms"></i>`;
+  }
+  root.innerHTML = `<style>${FK_SANTA_CSS}</style><div class="wrap" aria-hidden="true">${flakes}<div class="santa" style="--d:${duration}ms">${FK_SANTA_SVG}</div></div>`;
+  document.body.appendChild(host);
+  setTimeout(() => host.remove(), duration + 300);
+  return host;
+}
+
 class FamilienkalenderCard extends HTMLElement {
   constructor() {
     super();
@@ -2153,8 +2214,9 @@ class FamilienkalenderCard extends HTMLElement {
     }
     this._ro.observe(this);
     if (this._hass && this._loaded && !this._unsub) this._subscribe();
-    if (this._loaded) { this._kioskSetup(); this._render(); }
+    if (this._loaded) { this._kioskSetup(); this._render(); this._maybeSanta(); }
     else if (this._hass && this._error) { this._retries = 0; this._init(); }
+    if (!this._visFn) { this._visFn = () => this._maybeSanta(); document.addEventListener("visibilitychange", this._visFn); }
   }
   disconnectedCallback() {
     this._ro && this._ro.disconnect();
@@ -2164,6 +2226,8 @@ class FamilienkalenderCard extends HTMLElement {
     if (this._outside) { window.removeEventListener("click", this._outside, true); this._outside = null; }
     if (this._unsub) { this._unsub.then((u) => u && u()).catch(() => {}); this._unsub = null; }
     clearTimeout(this._retryT);
+    clearTimeout(this._santaT); this._santaT = null;
+    if (this._visFn) { document.removeEventListener("visibilitychange", this._visFn); this._visFn = null; }
   }
 
   async _init() {
@@ -2196,6 +2260,27 @@ class FamilienkalenderCard extends HTMLElement {
     this._ttLoad();
     this._subscribe();
     await this._load();
+    this._maybeSanta();
+  }
+
+  /* Weihnachtsmann einmal am Tag zeigen (1.–26.12.): nicht nachts auf dem Wandtablet, nicht bei
+     „Bewegung reduzieren“, nicht wenn die Karte gerade unsichtbar ist. */
+  _maybeSanta() {
+    if (this._cfg.seasonal === false || !this._loaded || !this.isConnected) return;
+    const now = fkNow();
+    if (now.getMonth() !== 11 || now.getDate() > 26) return;
+    if (document.visibilityState === "hidden" || this._night || this._inNight(now) || !this.clientWidth) return;
+    try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (_) { /* egal */ }
+    const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    if (FK_SANTA.day === day || this._santaT) return;
+    try { if (localStorage.getItem("familienkalender-santa") === day) { FK_SANTA.day = day; return; } } catch (_) { /* egal */ }
+    this._santaT = setTimeout(() => {
+      this._santaT = null;
+      if (!this.isConnected || FK_SANTA.day === day || document.visibilityState === "hidden") return;
+      FK_SANTA.day = day;
+      try { localStorage.setItem("familienkalender-santa", day); } catch (_) { /* egal */ }
+      fkSanta();
+    }, 900);
   }
 
   _subscribe() {
@@ -4156,6 +4241,7 @@ class FamilienkalenderCard extends HTMLElement {
     }
     const night = this._inNight(new Date()) && idle > 60000;
     if (night !== !!this._night) { this._night = night; this._applyNight(); }
+    this._maybeSanta(); // Wandtablet bleibt offen: einmal am Tag, sobald die Nacht vorbei ist
   }
 
   _flattenTheme() {

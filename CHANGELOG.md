@@ -1,5 +1,13 @@
 # Changelog / Änderungsprotokoll
 
+## 3.2.0 – 12.12.2026
+
+### Neu
+- **🎅 Weihnachtszeit:** Vom 1. bis 26. Dezember läuft beim Öffnen des Kalenders einmal am Tag der Weihnachtsmann mit seinem Sack durchs Bild, dazu ein paar Schneeflocken – auf Handy, PC und Wandtablet (dort nicht nachts). Die Bedienung wird dabei nicht blockiert. Bei „Bewegung reduzieren“ im Betriebssystem erscheint er nicht. Abschalten mit der Kartenoption `seasonal: false`.
+
+### English
+- **🎅 Christmas season:** from 1 to 26 December, Santa with his sack walks across the screen once a day when the calendar opens, with a few snowflakes – on phone, PC and wall tablet (not at night). It never blocks the calendar and is skipped when “reduce motion” is enabled. Switch off with the card option `seasonal: false`.
+
 ## 3.1.0 – 12.12.2026
 
 ### Neu
