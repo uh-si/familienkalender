@@ -48,7 +48,7 @@ jobs:
           cd "$RUNNER_TEMP/ha"
           git sparse-checkout set --no-cone '/homeassistant/*.py' '/homeassistant/helpers/' '/homeassistant/util/' \
             '/homeassistant/auth/' '/homeassistant/components/__init__.py' \
-            $(for c in calendar sensor repairs diagnostics http websocket_api conversation frontend lovelace; do echo "/homeassistant/components/$c/"; done)
+            $(for c in calendar sensor repairs diagnostics http websocket_api conversation frontend lovelace file_upload; do echo "/homeassistant/components/$c/"; done)
       - name: Schnittstellen abgleichen
         env:
           HA_SRC: ${{ runner.temp }}/ha
