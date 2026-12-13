@@ -3,7 +3,7 @@
  * Eigenständig, keine externen Abhängigkeiten.
  */
 (() => {
-const FK_CARD_VERSION = "3.3.0";
+const FK_CARD_VERSION = "3.4.0";
 
 /* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch, Spanisch, Französisch, Italienisch ---------- */
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);

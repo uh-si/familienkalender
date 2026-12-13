@@ -168,13 +168,13 @@
       },
       "abos": {
         "title": "Naptár előfizetése",
-        "description": "Az előfizetett naptárakat a rendszer rendszeresen letölti egy linkről (ICS/iCal), és csak olvasható módon jeleníti meg – pl. szemétszállítás, iskolai vagy egyesületi naptár, megosztott Google- vagy iCloud-naptár. A Home Assistant ehhez az internetről tölti le az adatokat; a saját eseményeid nem hagyják el a Home Assistantot.\n\n{status}",
+        "description": "Az előfizetett naptárakat a rendszer rendszeresen beolvassa, és csak olvasható módon jeleníti meg – pl. szemétszállítás, iskolai vagy egyesületi naptár. Forrás lehet egy link (ICS/iCal, akár megosztott Google- vagy iCloud-naptár), egy másik Home Assistant-naptár vagy egy ICS-fájl. A saját eseményeid nem hagyják el a Home Assistantot.\n\n{status}",
         "data": {
           "abo": "Előfizetés kiválasztása vagy új hozzáadása"
         }
       },
       "abo": {
-        "title": "Előfizetés",
+        "title": "Előfizetés linkkel",
         "description": "A linket a szolgáltatónál általában „Naptár előfizetése”, „iCal” vagy „Titkos cím iCal formátumban” (Google) néven találod. A webcal:// linkek is működnek.",
         "data": {
           "name": "Név",
@@ -186,6 +186,50 @@
           "delete": "Előfizetés törlése"
         },
         "data_description": {
+          "user": "Az események ebben a színben jelennek meg; az emlékeztetők ehhez a személyhez mennek.",
+          "reminders": "Például szemétszállításhoz „1 nappal előtte” (időpont az egész napos eseményeknél beállított szerint, Emlékeztetők alatt)."
+        }
+      },
+      "abo_neu": {
+        "title": "Új előfizetés",
+        "description": "Honnan származnak az események?",
+        "menu_options": {
+          "abo": "🔗 Link az internetről (ICS/iCal, webcal)",
+          "abo_kalender": "📅 Naptár a Home Assistantból (pl. Schulmanager, Google, szemétszállítás)",
+          "abo_datei": "📄 ICS-fájl (feltöltés vagy elérési út)"
+        }
+      },
+      "abo_kalender": {
+        "title": "Előfizetés Home Assistant-naptárból",
+        "description": "Egy másik Home Assistant-naptár eseményeit jeleníti meg a Családi tervezőben – pl. dolgozatokat és iskolai eseményeket a „Schulmanager Online” integrációból, egy Google-naptárat vagy a szemétszállítást a „Waste Collection Schedule” integrációból. Az események csak olvashatók; módosítani az eredeti naptárban lehet őket.",
+        "data": {
+          "entity": "Naptár",
+          "name": "Név (üresen hagyva = a naptár neve)",
+          "user": "Kinél jelenjen meg",
+          "hours": "Újraolvasás gyakorisága",
+          "reminders": "Emlékeztető ezekhez az eseményekhez",
+          "active": "Előfizetés aktív",
+          "delete": "Előfizetés törlése"
+        },
+        "data_description": {
+          "user": "Az események ebben a színben jelennek meg; az emlékeztetők ehhez a személyhez mennek.",
+          "reminders": "Például szemétszállításhoz „1 nappal előtte” (időpont az egész napos eseményeknél beállított szerint, Emlékeztetők alatt)."
+        }
+      },
+      "abo_datei": {
+        "title": "Előfizetés ICS-fájlból",
+        "description": "Olyan naptárakhoz, amelyekre nem lehet előfizetni – pl. letölthető szemétszállítási naptár. Töltsd fel a fájlt (ide kerül: {folder}), vagy add meg egy /config, /share vagy /media alatti fájl elérési útját, pl. /config/szemet.ics. Ha a fájl megváltozik, a Családi tervező 15 percen belül átveszi a változásokat. Új évben egyszerűen töltsd fel itt az új fájlt.",
+        "data": {
+          "upload": "ICS-fájl feltöltése",
+          "path": "vagy a fájl elérési útja",
+          "name": "Név (üresen hagyva = fájlnév)",
+          "user": "Kinél jelenjen meg",
+          "reminders": "Emlékeztető ezekhez az eseményekhez",
+          "active": "Előfizetés aktív",
+          "delete": "Előfizetés törlése"
+        },
+        "data_description": {
+          "path": "Feltöltéskor automatikusan kitöltődik.",
           "user": "Az események ebben a színben jelennek meg; az emlékeztetők ehhez a személyhez mennek.",
           "reminders": "Például szemétszállításhoz „1 nappal előtte” (időpont az egész napos eseményeknél beállított szerint, Emlékeztetők alatt)."
         }
@@ -214,7 +258,14 @@
       "abo_fetch": "A naptárat nem sikerült letölteni. Helyes a link, és nyilvános vagy megosztott a naptár?",
       "abo_ics": "Ezen a linken nincs ICS formátumú naptár.",
       "abo_big": "A naptár túl nagy (max. 5 MB).",
-      "abo_name": "Adj meg egy nevet."
+      "abo_name": "Adj meg egy nevet.",
+      "abo_entity_missing": "Válassz egy naptárat.",
+      "abo_own": "A Családi tervező saját naptáraira nem lehet előfizetni.",
+      "abo_entity": "Ez a naptár jelenleg nem ad vissza eseményeket. Be van töltve a hozzá tartozó integráció?",
+      "abo_file": "A fájl nem található, vagy nem olvasható.",
+      "abo_file_missing": "Tölts fel egy fájlt, vagy adj meg egy elérési utat.",
+      "abo_path": "Csak /config, /share vagy /media alatti .ics fájlok engedélyezettek.",
+      "abo_file_ics": "A fájl nem ICS formátumú naptár."
     }
   },
   "selector": {
@@ -376,8 +427,8 @@
   },
   "issues": {
     "abo_failed": {
-      "title": "A(z) „{name}” naptár-előfizetés nem tölthető le",
-      "description": "A(z) „{name}” előfizetett naptárat többször egymás után nem sikerült letölteni. Továbbra is a legutóbb letöltött {count} esemény látható (állapot: {since}).\n\nEllenőrizd a Családi tervező beállításaiban (Naptár előfizetése), hogy a link még helyes-e – egyes szolgáltatók évváltáskor megváltoztatják. Az értesítés magától eltűnik, amint a letöltés ismét sikerül."
+      "title": "A(z) „{name}” naptár-előfizetés nem tölthető be",
+      "description": "A(z) „{name}” előfizetett naptárat többször egymás után nem sikerült betölteni. Továbbra is a legutóbb betöltött {count} esemény látható (állapot: {since}).\n\nEllenőrizd a Családi tervező beállításaiban (Naptár előfizetése), hogy a link, a fájl, illetve a naptár még helyes-e – egyes szolgáltatók évváltáskor megváltoztatják a linket. Az értesítés magától eltűnik, amint a betöltés ismét sikerül."
     },
     "school_failed": {
       "title": "Az iskolai szünetek nem frissülnek",

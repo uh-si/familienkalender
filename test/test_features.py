@@ -386,11 +386,14 @@ async def main():
     fl.hass = hass; fl.config_entry = entry
     fl.async_show_form = lambda **k: {"type": "form", **k}
     fl.async_create_entry = lambda data: {"type": "create", "data": data}
+    fl.async_show_menu = lambda **k: {"type": "menu", **k}
     async def no_service(): return []
     hass.async_add_executor_job = lambda f, *a: asyncio.sleep(0, f(*a))
     r = await fl.async_step_abos()
     has("Status im Abo-Menü", r["description_placeholders"]["status"], "Müllabfuhr", "Termine")
     r = await fl.async_step_abos({"abo": "new"})
+    check("neues Abo: Auswahl der Art", (r["type"], r["step_id"]), ("menu", "abo_neu"))
+    r = await fl.async_step_abo()
     check("neues Abo: Formular", (r["type"], r["step_id"]), ("form", "abo"))
     feed["err"] = None
     r = await fl.async_step_abo({"name": "Schule", "url": "webcal://schule.example/k.ics", "user": "u3", "hours": "24", "reminders": ["1440"], "active": True})

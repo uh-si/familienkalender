@@ -1,5 +1,17 @@
 # Changelog / Änderungsprotokoll
 
+## 3.4.0 – 13.12.2026
+
+### Neu
+- **📅 Abo aus einem Home-Assistant-Kalender:** Termine eines anderen Kalenders aus Home Assistant erscheinen im Familienplaner – z. B. Klassenarbeiten und Schultermine aus *Schulmanager Online*, ein Google-Kalender oder die Müllabfuhr aus *Waste Collection Schedule*. Auswahl unter *Konfigurieren → Kalender abonnieren → Neues Abo → Kalender aus Home Assistant*; Person, Erinnerung und Häufigkeit wie bei Link-Abos. Die Termine sind nur lesbar.
+- **📄 Abo aus einer ICS-Datei:** Für Kalender, die sich nicht abonnieren lassen (z. B. Müllkalender zum Herunterladen): Datei im Einstellungsdialog hochladen (gespeichert unter `/config/familienkalender_abos/`) oder den Pfad einer Datei unter `/config`, `/share` oder `/media` angeben. Ändert sich die Datei, werden die Termine innerhalb von 15 Minuten aktualisiert; für ein neues Jahr einfach die neue Datei hochladen.
+- Neue Abos fragen zuerst nach der Quelle: Link, Kalender aus Home Assistant oder ICS-Datei. Bestehende Abos bleiben unverändert.
+
+### English
+- **📅 Subscribe to a Home Assistant calendar:** events from another calendar in Home Assistant appear in the family planner – e.g. tests and school events from *Schulmanager Online*, a Google calendar or waste collection from *Waste Collection Schedule*. Read-only, with person, reminder and refresh interval like link subscriptions.
+- **📄 Subscribe to an ICS file:** for calendars that cannot be subscribed to (e.g. a downloadable waste collection calendar): upload the file in the settings dialog (stored in `/config/familienkalender_abos/`) or enter the path of a file in `/config`, `/share` or `/media`. Changes to the file are picked up within 15 minutes.
+- New subscriptions first ask for the source: link, Home Assistant calendar or ICS file. Existing subscriptions are unchanged.
+
 ## 3.3.0 – 12.12.2026
 
 ### Neu

@@ -168,13 +168,13 @@
       },
       "abos": {
         "title": "Subscribe to calendars",
-        "description": "Subscribed calendars are downloaded regularly from a link (ICS/iCal) and shown read-only – e.g. waste collection, school or club calendars, a shared Google or iCloud calendar. Home Assistant fetches them from the internet; your own events never leave Home Assistant.\n\n{status}",
+        "description": "Subscribed calendars are read regularly and shown read-only – e.g. waste collection, school or club calendars. The source can be a link (ICS/iCal, including a shared Google or iCloud calendar), another calendar in Home Assistant or an ICS file. Your own events never leave Home Assistant.\n\n{status}",
         "data": {
           "abo": "Choose a subscription or add a new one"
         }
       },
       "abo": {
-        "title": "Subscription",
+        "title": "Subscription via link",
         "description": "Providers usually call the link “Subscribe”, “iCal” or “Secret address in iCal format” (Google). webcal:// links work too.",
         "data": {
           "name": "Name",
@@ -186,6 +186,50 @@
           "delete": "Delete this subscription"
         },
         "data_description": {
+          "user": "Events appear in this colour; reminders go to this person.",
+          "reminders": "For example “1 day before” for waste collection (time as set for all-day events under Reminders)."
+        }
+      },
+      "abo_neu": {
+        "title": "New subscription",
+        "description": "Where do the events come from?",
+        "menu_options": {
+          "abo": "🔗 Link from the internet (ICS/iCal, webcal)",
+          "abo_kalender": "📅 Calendar from Home Assistant (e.g. Schulmanager, Google, waste collection)",
+          "abo_datei": "📄 ICS file (upload or enter a path)"
+        }
+      },
+      "abo_kalender": {
+        "title": "Subscription from a Home Assistant calendar",
+        "description": "Shows the events of another calendar in Home Assistant in the family planner – e.g. tests and school events from “Schulmanager Online”, a Google calendar or waste collection from “Waste Collection Schedule”. The events are read-only; change them in the original calendar.",
+        "data": {
+          "entity": "Calendar",
+          "name": "Name (leave empty = calendar name)",
+          "user": "Show for",
+          "hours": "Read again every",
+          "reminders": "Reminder for these events",
+          "active": "Subscription active",
+          "delete": "Delete this subscription"
+        },
+        "data_description": {
+          "user": "Events appear in this colour; reminders go to this person.",
+          "reminders": "For example “1 day before” for waste collection (time as set for all-day events under Reminders)."
+        }
+      },
+      "abo_datei": {
+        "title": "Subscription from an ICS file",
+        "description": "For calendars that cannot be subscribed to – e.g. a waste collection calendar offered as a download. Upload the file (it is stored in {folder}) or enter the path of a file in /config, /share or /media, e.g. /config/waste.ics. When the file changes, the family planner picks up the changes within 15 minutes. For a new year, simply upload the new file here.",
+        "data": {
+          "upload": "Upload ICS file",
+          "path": "or path to the file",
+          "name": "Name (leave empty = file name)",
+          "user": "Show for",
+          "reminders": "Reminder for these events",
+          "active": "Subscription active",
+          "delete": "Delete this subscription"
+        },
+        "data_description": {
+          "path": "Filled in automatically when you upload a file.",
           "user": "Events appear in this colour; reminders go to this person.",
           "reminders": "For example “1 day before” for waste collection (time as set for all-day events under Reminders)."
         }
@@ -214,7 +258,14 @@
       "abo_fetch": "The calendar could not be downloaded. Is the link correct and the calendar public or shared?",
       "abo_ics": "This link does not point to a calendar in ICS format.",
       "abo_big": "The calendar is too large (max. 5 MB).",
-      "abo_name": "Please enter a name."
+      "abo_name": "Please enter a name.",
+      "abo_entity_missing": "Please choose a calendar.",
+      "abo_own": "The family planner's own calendars cannot be subscribed to.",
+      "abo_entity": "This calendar does not return any events at the moment. Is its integration loaded?",
+      "abo_file": "The file was not found or cannot be read.",
+      "abo_file_missing": "Please upload a file or enter a path.",
+      "abo_path": "Only .ics files in /config, /share or /media are allowed.",
+      "abo_file_ics": "The file is not a calendar in ICS format."
     }
   },
   "selector": {
@@ -376,8 +427,8 @@
   },
   "issues": {
     "abo_failed": {
-      "title": "Calendar subscription “{name}” cannot be downloaded",
-      "description": "The subscribed calendar “{name}” could not be downloaded several times in a row. The {count} events downloaded last are still shown (as of {since}).\n\nPlease check under Family planner → Configure → Subscribe to calendars whether the link is still correct – some providers change it at the turn of the year. This notice disappears on its own once downloading works again."
+      "title": "Calendar subscription “{name}” cannot be loaded",
+      "description": "The subscribed calendar “{name}” could not be loaded several times in a row. The {count} events loaded last are still shown (as of {since}).\n\nPlease check under Family planner → Configure → Subscribe to calendars whether the link, file or calendar is still correct – some providers change their link at the turn of the year. This notice disappears on its own once loading works again."
     },
     "school_failed": {
       "title": "School holidays are no longer updated",

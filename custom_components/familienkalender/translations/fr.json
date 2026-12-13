@@ -168,13 +168,13 @@
       },
       "abos": {
         "title": "S'abonner à des calendriers",
-        "description": "Les calendriers abonnés sont téléchargés régulièrement depuis un lien (ICS/iCal) et affichés en lecture seule – p. ex. collecte des déchets, calendrier de l'école ou du club, calendrier Google ou iCloud partagé. Home Assistant les récupère sur Internet ; vos propres événements ne quittent jamais Home Assistant.\n\n{status}",
+        "description": "Les calendriers abonnés sont lus régulièrement et affichés en lecture seule – p. ex. collecte des déchets, calendrier de l'école ou du club. La source peut être un lien (ICS/iCal, y compris un calendrier Google ou iCloud partagé), un autre calendrier de Home Assistant ou un fichier ICS. Vos propres événements ne quittent jamais Home Assistant.\n\n{status}",
         "data": {
           "abo": "Choisissez un abonnement ou ajoutez-en un"
         }
       },
       "abo": {
-        "title": "Abonnement",
+        "title": "Abonnement par lien",
         "description": "Les fournisseurs appellent généralement ce lien « S'abonner », « iCal » ou « Adresse secrète au format iCal » (Google). Les liens webcal:// fonctionnent aussi.",
         "data": {
           "name": "Nom",
@@ -186,6 +186,50 @@
           "delete": "Supprimer cet abonnement"
         },
         "data_description": {
+          "user": "Les événements apparaissent dans cette couleur ; les rappels sont envoyés à cette personne.",
+          "reminders": "Par exemple « 1 jour avant » pour la collecte des déchets (à l'heure définie pour les événements sur toute la journée sous Rappels)."
+        }
+      },
+      "abo_neu": {
+        "title": "Nouvel abonnement",
+        "description": "D'où viennent les événements ?",
+        "menu_options": {
+          "abo": "🔗 Lien Internet (ICS/iCal, webcal)",
+          "abo_kalender": "📅 Calendrier de Home Assistant (p. ex. Schulmanager, Google, collecte des déchets)",
+          "abo_datei": "📄 Fichier ICS (téléverser ou indiquer un chemin)"
+        }
+      },
+      "abo_kalender": {
+        "title": "Abonnement à un calendrier de Home Assistant",
+        "description": "Affiche dans le planificateur familial les événements d'un autre calendrier de Home Assistant – p. ex. les contrôles et événements scolaires de « Schulmanager Online », un calendrier Google ou la collecte des déchets de « Waste Collection Schedule ». Les événements sont en lecture seule ; modifiez-les dans le calendrier d'origine.",
+        "data": {
+          "entity": "Calendrier",
+          "name": "Nom (vide = nom du calendrier)",
+          "user": "Afficher pour",
+          "hours": "Fréquence de lecture",
+          "reminders": "Rappel pour ces événements",
+          "active": "Abonnement actif",
+          "delete": "Supprimer cet abonnement"
+        },
+        "data_description": {
+          "user": "Les événements apparaissent dans cette couleur ; les rappels sont envoyés à cette personne.",
+          "reminders": "Par exemple « 1 jour avant » pour la collecte des déchets (à l'heure définie pour les événements sur toute la journée sous Rappels)."
+        }
+      },
+      "abo_datei": {
+        "title": "Abonnement à un fichier ICS",
+        "description": "Pour les calendriers auxquels on ne peut pas s'abonner – p. ex. un calendrier de collecte des déchets proposé en téléchargement. Téléversez le fichier (il est enregistré dans {folder}) ou indiquez le chemin d'un fichier dans /config, /share ou /media, p. ex. /config/dechets.ics. Si le fichier change, le planificateur familial reprend les modifications dans les 15 minutes. Pour une nouvelle année, il suffit de téléverser ici le nouveau fichier.",
+        "data": {
+          "upload": "Téléverser un fichier ICS",
+          "path": "ou chemin du fichier",
+          "name": "Nom (vide = nom du fichier)",
+          "user": "Afficher pour",
+          "reminders": "Rappel pour ces événements",
+          "active": "Abonnement actif",
+          "delete": "Supprimer cet abonnement"
+        },
+        "data_description": {
+          "path": "Rempli automatiquement lors du téléversement.",
           "user": "Les événements apparaissent dans cette couleur ; les rappels sont envoyés à cette personne.",
           "reminders": "Par exemple « 1 jour avant » pour la collecte des déchets (à l'heure définie pour les événements sur toute la journée sous Rappels)."
         }
@@ -214,7 +258,14 @@
       "abo_fetch": "Le calendrier n'a pas pu être téléchargé. Le lien est-il correct et le calendrier est-il public ou partagé ?",
       "abo_ics": "Ce lien ne mène pas à un calendrier au format ICS.",
       "abo_big": "Le calendrier est trop volumineux (5 Mo max.).",
-      "abo_name": "Veuillez saisir un nom."
+      "abo_name": "Veuillez saisir un nom.",
+      "abo_entity_missing": "Veuillez choisir un calendrier.",
+      "abo_own": "Impossible de s'abonner aux calendriers du planificateur familial lui-même.",
+      "abo_entity": "Ce calendrier ne renvoie aucun événement pour le moment. Son intégration est-elle chargée ?",
+      "abo_file": "Le fichier est introuvable ou illisible.",
+      "abo_file_missing": "Veuillez téléverser un fichier ou indiquer un chemin.",
+      "abo_path": "Seuls les fichiers .ics dans /config, /share ou /media sont autorisés.",
+      "abo_file_ics": "Le fichier n'est pas un calendrier au format ICS."
     }
   },
   "selector": {
@@ -376,8 +427,8 @@
   },
   "issues": {
     "abo_failed": {
-      "title": "Impossible de télécharger l'abonnement « {name} »",
-      "description": "Le calendrier abonné « {name} » n'a pas pu être téléchargé plusieurs fois de suite. Les {count} événements téléchargés en dernier restent affichés (état : {since}).\n\nVérifiez sous Planificateur familial → Configurer → S'abonner à des calendriers si le lien est toujours correct – certains fournisseurs le changent en début d'année. Ce message disparaît de lui-même dès que le téléchargement fonctionne à nouveau."
+      "title": "Impossible de charger l'abonnement « {name} »",
+      "description": "Le calendrier abonné « {name} » n'a pas pu être chargé plusieurs fois de suite. Les {count} événements chargés en dernier restent affichés (état : {since}).\n\nVérifiez sous Planificateur familial → Configurer → S'abonner à des calendriers si le lien, le fichier ou le calendrier est toujours correct – certains fournisseurs changent leur lien en début d'année. Ce message disparaît de lui-même dès que le chargement fonctionne à nouveau."
     },
     "school_failed": {
       "title": "Les vacances scolaires ne sont plus mises à jour",

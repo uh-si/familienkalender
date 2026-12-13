@@ -59,7 +59,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             "with_exceptions": sum(1 for ev in events if ev.get("exdates")),
             "birthdays": sum(1 for ev in events if ev.get("birth_year")),
         },
-        "subscriptions": [{"id": s["id"], "active": s["active"], "ok": s["ok"], "error": s["error"],
+        "subscriptions": [{"id": s["id"], "kind": s.get("kind", "url"), "active": s["active"], "ok": s["ok"], "error": s["error"],
                            "events": s["count"], "last_fetch": s["fetched"]} for s in subs],
         "school_holidays": {"state": rt.school.state, "periods": len(rt.school.items),
                             "last_update": rt.school.last_update, "failures": getattr(rt.school, "failures", 0)},

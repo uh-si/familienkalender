@@ -133,3 +133,17 @@ sys.modules["homeassistant.helpers"].issue_registry = _ir
 sys.modules["homeassistant.const"].__version__ = "2026.11.3"
 from datetime import timezone as _tz
 sys.modules["homeassistant.util.dt"].as_utc = lambda d: d.astimezone(_tz.utc)
+# --- Abo aus Home-Assistant-Kalender und ICS-Datei (3.4.0)
+REG_ENTRIES = []  # [types.SimpleNamespace(entity_id=…, config_entry_id=…)]
+def _entries_for_config_entry(reg, entry_id): return [e for e in REG_ENTRIES if e.config_entry_id == entry_id]
+_er = mod("homeassistant.helpers.entity_registry", async_get=lambda hass: object(),
+          async_entries_for_config_entry=_entries_for_config_entry)
+sys.modules["homeassistant.helpers"].entity_registry = _er
+UPLOADS = {}  # file_id → Pfad einer Datei (wie file_upload: wird nach dem Lesen entfernt)
+import contextlib as _cl
+@_cl.contextmanager
+def process_uploaded_file(hass, file_id):
+    if file_id not in UPLOADS: raise ValueError("File does not exist")
+    try: yield __import__("pathlib").Path(UPLOADS[file_id])
+    finally: UPLOADS.pop(file_id, None)
+mod("homeassistant.components.file_upload", process_uploaded_file=process_uploaded_file)

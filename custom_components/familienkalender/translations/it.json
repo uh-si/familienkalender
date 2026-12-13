@@ -168,13 +168,13 @@
       },
       "abos": {
         "title": "Abbonati a calendari",
-        "description": "I calendari in abbonamento vengono scaricati regolarmente da un link (ICS/iCal) e mostrati in sola lettura, ad es. raccolta rifiuti, calendario della scuola o dell'associazione, un calendario Google o iCloud condiviso. Home Assistant li scarica da Internet; i tuoi eventi non lasciano mai Home Assistant.\n\n{status}",
+        "description": "I calendari in abbonamento vengono letti regolarmente e mostrati in sola lettura, ad es. raccolta rifiuti, calendario della scuola o dell'associazione. La fonte può essere un link (ICS/iCal, anche un calendario Google o iCloud condiviso), un altro calendario di Home Assistant o un file ICS. I tuoi eventi non lasciano mai Home Assistant.\n\n{status}",
         "data": {
           "abo": "Scegli un abbonamento o aggiungine uno nuovo"
         }
       },
       "abo": {
-        "title": "Abbonamento",
+        "title": "Abbonamento tramite link",
         "description": "Di solito i fornitori chiamano il link «Abbonati», «iCal» o «Indirizzo segreto in formato iCal» (Google). Funzionano anche i link webcal://.",
         "data": {
           "name": "Nome",
@@ -186,6 +186,50 @@
           "delete": "Elimina questo abbonamento"
         },
         "data_description": {
+          "user": "Gli eventi compaiono in questo colore; i promemoria vanno a questa persona.",
+          "reminders": "Ad esempio «1 giorno prima» per la raccolta rifiuti (all'ora impostata per gli eventi di tutto il giorno in Promemoria)."
+        }
+      },
+      "abo_neu": {
+        "title": "Nuovo abbonamento",
+        "description": "Da dove provengono gli eventi?",
+        "menu_options": {
+          "abo": "🔗 Link da Internet (ICS/iCal, webcal)",
+          "abo_kalender": "📅 Calendario di Home Assistant (ad es. Schulmanager, Google, raccolta rifiuti)",
+          "abo_datei": "📄 File ICS (carica o indica un percorso)"
+        }
+      },
+      "abo_kalender": {
+        "title": "Abbonamento a un calendario di Home Assistant",
+        "description": "Mostra nel pianificatore familiare gli eventi di un altro calendario di Home Assistant, ad es. verifiche ed eventi scolastici da «Schulmanager Online», un calendario Google o la raccolta rifiuti da «Waste Collection Schedule». Gli eventi sono in sola lettura; si modificano nel calendario originale.",
+        "data": {
+          "entity": "Calendario",
+          "name": "Nome (vuoto = nome del calendario)",
+          "user": "Mostra per",
+          "hours": "Frequenza di lettura",
+          "reminders": "Promemoria per questi eventi",
+          "active": "Abbonamento attivo",
+          "delete": "Elimina questo abbonamento"
+        },
+        "data_description": {
+          "user": "Gli eventi compaiono in questo colore; i promemoria vanno a questa persona.",
+          "reminders": "Ad esempio «1 giorno prima» per la raccolta rifiuti (all'ora impostata per gli eventi di tutto il giorno in Promemoria)."
+        }
+      },
+      "abo_datei": {
+        "title": "Abbonamento a un file ICS",
+        "description": "Per i calendari a cui non ci si può abbonare, ad es. un calendario della raccolta rifiuti offerto come download. Carica il file (viene salvato in {folder}) oppure indica il percorso di un file in /config, /share o /media, ad es. /config/rifiuti.ics. Se il file cambia, il pianificatore familiare recepisce le modifiche entro 15 minuti. Per un nuovo anno basta caricare qui il nuovo file.",
+        "data": {
+          "upload": "Carica file ICS",
+          "path": "oppure percorso del file",
+          "name": "Nome (vuoto = nome del file)",
+          "user": "Mostra per",
+          "reminders": "Promemoria per questi eventi",
+          "active": "Abbonamento attivo",
+          "delete": "Elimina questo abbonamento"
+        },
+        "data_description": {
+          "path": "Compilato automaticamente quando carichi un file.",
           "user": "Gli eventi compaiono in questo colore; i promemoria vanno a questa persona.",
           "reminders": "Ad esempio «1 giorno prima» per la raccolta rifiuti (all'ora impostata per gli eventi di tutto il giorno in Promemoria)."
         }
@@ -214,7 +258,14 @@
       "abo_fetch": "Non è stato possibile scaricare il calendario. Il link è corretto e il calendario è pubblico o condiviso?",
       "abo_ics": "Questo link non porta a un calendario in formato ICS.",
       "abo_big": "Il calendario è troppo grande (max 5 MB).",
-      "abo_name": "Inserisci un nome."
+      "abo_name": "Inserisci un nome.",
+      "abo_entity_missing": "Scegli un calendario.",
+      "abo_own": "Non è possibile abbonarsi ai calendari del pianificatore familiare stesso.",
+      "abo_entity": "Al momento questo calendario non restituisce eventi. La sua integrazione è caricata?",
+      "abo_file": "Il file non è stato trovato o non è leggibile.",
+      "abo_file_missing": "Carica un file oppure indica un percorso.",
+      "abo_path": "Sono consentiti solo file .ics in /config, /share o /media.",
+      "abo_file_ics": "Il file non è un calendario in formato ICS."
     }
   },
   "selector": {
@@ -376,8 +427,8 @@
   },
   "issues": {
     "abo_failed": {
-      "title": "Impossibile scaricare l'abbonamento al calendario «{name}»",
-      "description": "Il download del calendario in abbonamento «{name}» non è riuscito più volte di seguito. Restano visibili i {count} eventi scaricati l'ultima volta (ultimo aggiornamento: {since}).\n\nControlla in Pianificatore familiare → Configura → Abbonati a calendari se il link è ancora corretto: alcuni fornitori lo cambiano all'inizio dell'anno. Questo avviso scompare da solo non appena il download funziona di nuovo."
+      "title": "Impossibile caricare l'abbonamento al calendario «{name}»",
+      "description": "Il caricamento del calendario in abbonamento «{name}» non è riuscito più volte di seguito. Restano visibili i {count} eventi caricati l'ultima volta (ultimo aggiornamento: {since}).\n\nControlla in Pianificatore familiare → Configura → Abbonati a calendari se il link, il file o il calendario sono ancora corretti: alcuni fornitori cambiano il link all'inizio dell'anno. Questo avviso scompare da solo non appena il caricamento funziona di nuovo."
     },
     "school_failed": {
       "title": "Le vacanze scolastiche non vengono più aggiornate",

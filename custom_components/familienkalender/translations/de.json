@@ -168,13 +168,13 @@
       },
       "abos": {
         "title": "Kalender abonnieren",
-        "description": "Abonnierte Kalender werden regelmäßig über einen Link (ICS/iCal) abgerufen und nur gelesen angezeigt – z. B. Müllabfuhr, Schul- oder Vereinskalender, ein freigegebener Google- oder iCloud-Kalender. Home Assistant holt die Daten dafür aus dem Internet; deine eigenen Termine verlassen Home Assistant nicht.\n\n{status}",
+        "description": "Abonnierte Kalender werden regelmäßig gelesen und nur zum Ansehen angezeigt – z. B. Müllabfuhr, Schul- oder Vereinskalender. Als Quelle gehen ein Link (ICS/iCal, auch ein freigegebener Google- oder iCloud-Kalender), ein anderer Kalender aus Home Assistant oder eine ICS-Datei. Deine eigenen Termine verlassen Home Assistant dabei nicht.\n\n{status}",
         "data": {
           "abo": "Abo wählen oder neu anlegen"
         }
       },
       "abo": {
-        "title": "Abo",
+        "title": "Abo über einen Link",
         "description": "Den Link findest du beim Anbieter meist unter „Kalender abonnieren“, „iCal“ oder „Geheime Adresse im iCal-Format“ (Google). Links mit webcal:// funktionieren auch.",
         "data": {
           "name": "Name",
@@ -186,6 +186,50 @@
           "delete": "Dieses Abo löschen"
         },
         "data_description": {
+          "user": "In dieser Farbe erscheinen die Termine; die Erinnerungen gehen an diese Person.",
+          "reminders": "Zum Beispiel für die Müllabfuhr „1 Tag vorher“ (Uhrzeit wie bei ganztägigen Terminen unter Erinnerungen)."
+        }
+      },
+      "abo_neu": {
+        "title": "Neues Abo",
+        "description": "Woher kommen die Termine?",
+        "menu_options": {
+          "abo": "🔗 Link aus dem Internet (ICS/iCal, webcal)",
+          "abo_kalender": "📅 Kalender aus Home Assistant (z. B. Schulmanager, Google, Müllabfuhr)",
+          "abo_datei": "📄 ICS-Datei (hochladen oder Pfad angeben)"
+        }
+      },
+      "abo_kalender": {
+        "title": "Abo aus einem Home-Assistant-Kalender",
+        "description": "Zeigt die Termine eines anderen Kalenders aus Home Assistant im Familienplaner an – z. B. Klassenarbeiten und Schultermine aus „Schulmanager Online“, einen Google-Kalender oder die Müllabfuhr aus „Waste Collection Schedule“. Die Termine werden nur gelesen; ändern lassen sie sich im Original-Kalender.",
+        "data": {
+          "entity": "Kalender",
+          "name": "Name (leer lassen = Name des Kalenders)",
+          "user": "Anzeigen bei",
+          "hours": "Neu lesen alle",
+          "reminders": "Erinnerung für diese Termine",
+          "active": "Abo aktiv",
+          "delete": "Dieses Abo löschen"
+        },
+        "data_description": {
+          "user": "In dieser Farbe erscheinen die Termine; die Erinnerungen gehen an diese Person.",
+          "reminders": "Zum Beispiel für die Müllabfuhr „1 Tag vorher“ (Uhrzeit wie bei ganztägigen Terminen unter Erinnerungen)."
+        }
+      },
+      "abo_datei": {
+        "title": "Abo aus einer ICS-Datei",
+        "description": "Für Kalender, die sich nicht abonnieren lassen – z. B. ein Müllkalender zum Herunterladen. Lade die Datei hoch (sie wird unter {folder} gespeichert) oder gib den Pfad einer Datei unter /config, /share oder /media an, z. B. /config/muellkalender.ics. Ändert sich die Datei, übernimmt der Familienplaner das innerhalb von 15 Minuten. Für ein neues Jahr einfach hier die neue Datei hochladen.",
+        "data": {
+          "upload": "ICS-Datei hochladen",
+          "path": "oder Pfad zur Datei",
+          "name": "Name (leer lassen = Dateiname)",
+          "user": "Anzeigen bei",
+          "reminders": "Erinnerung für diese Termine",
+          "active": "Abo aktiv",
+          "delete": "Dieses Abo löschen"
+        },
+        "data_description": {
+          "path": "Beim Hochladen wird der Pfad automatisch eingetragen.",
           "user": "In dieser Farbe erscheinen die Termine; die Erinnerungen gehen an diese Person.",
           "reminders": "Zum Beispiel für die Müllabfuhr „1 Tag vorher“ (Uhrzeit wie bei ganztägigen Terminen unter Erinnerungen)."
         }
@@ -214,7 +258,14 @@
       "abo_fetch": "Der Kalender konnte nicht abgerufen werden. Stimmt der Link und ist der Kalender öffentlich bzw. freigegeben?",
       "abo_ics": "Unter diesem Link liegt kein Kalender im ICS-Format.",
       "abo_big": "Der Kalender ist zu groß (max. 5 MB).",
-      "abo_name": "Bitte einen Namen angeben."
+      "abo_name": "Bitte einen Namen angeben.",
+      "abo_entity_missing": "Bitte einen Kalender auswählen.",
+      "abo_own": "Die Kalender des Familienplaners selbst lassen sich nicht abonnieren.",
+      "abo_entity": "Dieser Kalender liefert zurzeit keine Termine. Ist die zugehörige Integration geladen?",
+      "abo_file": "Die Datei wurde nicht gefunden oder lässt sich nicht lesen.",
+      "abo_file_missing": "Bitte eine Datei hochladen oder einen Pfad angeben.",
+      "abo_path": "Erlaubt sind nur .ics-Dateien unter /config, /share oder /media.",
+      "abo_file_ics": "Die Datei ist kein Kalender im ICS-Format."
     }
   },
   "selector": {
@@ -377,7 +428,7 @@
   "issues": {
     "abo_failed": {
       "title": "Kalender-Abo „{name}“ lässt sich nicht laden",
-      "description": "Das abonnierte Kalender „{name}“ konnte mehrmals hintereinander nicht abgerufen werden. Angezeigt werden weiter die zuletzt geladenen {count} Termine (Stand: {since}).\n\nBitte prüfe unter Familienplaner → Konfigurieren → Kalender abonnieren, ob der Link noch stimmt – manche Anbieter ändern ihn zum Jahreswechsel. Der Hinweis verschwindet von selbst, sobald der Abruf wieder klappt."
+      "description": "Der abonnierte Kalender „{name}“ konnte mehrmals hintereinander nicht geladen werden. Angezeigt werden weiter die zuletzt geladenen {count} Termine (Stand: {since}).\n\nBitte prüfe unter Familienplaner → Konfigurieren → Kalender abonnieren, ob Link, Datei bzw. Kalender noch stimmen – manche Anbieter ändern den Link zum Jahreswechsel. Der Hinweis verschwindet von selbst, sobald das Laden wieder klappt."
     },
     "school_failed": {
       "title": "Schulferien werden nicht mehr aktualisiert",

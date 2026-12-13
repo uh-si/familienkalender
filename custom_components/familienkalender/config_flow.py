@@ -9,7 +9,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
-from homeassistant.helpers import selector as sel
+from homeassistant.helpers import entity_registry as er, selector as sel
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -53,7 +53,10 @@ from .const import (
 )
 from .announce import Announcer
 from .data import normalize_users
-from .subs import HOURS, SubError, async_fetch, expand_feed, normalize_subs, normalize_url
+from .subs import (
+    HOURS, SubError, async_fetch, async_fetch_entity, expand_feed, normalize_subs, normalize_url, read_file,
+    read_upload, remove_upload, resolve_path, write_upload,
+)
 from .ics import IcsError
 from .holidays_de import AT_STATES, CH_CANTONS, COUNTRIES, STATES
 from .i18n import CALENDAR_NAME
@@ -314,16 +317,21 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                          "es": "error de descarga – ", "fr": "échec du téléchargement – ", "it": "download non riuscito – "}.get(lang, "") + count
             else:
                 state = count
-            lines.append(f"• {st['name']}: {state} ({when})")
+            icon = {"entity": "📅", "file": "📄"}.get(st.get("kind"), "🔗")
+            lines.append(f"• {icon} {st['name']}: {state} ({when})")
         return "\n".join(lines)
 
     async def async_step_abos(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         subs = normalize_subs(self._o.get(OPT_SUBS), {u["id"] for u in normalize_users(self._o.get(OPT_USERS))})
         if user_input is not None:
             choice = user_input["abo"]
-            self._abo = None if choice == "new" else choice
-            return await self.async_step_abo()
-        options = [sel.SelectOptionDict(value=s["id"], label=f"🔗 {s['name']} {'✓' if s['active'] else '✗'}") for s in subs]
+            cur = next((s for s in subs if s["id"] == choice), None)
+            self._abo = cur["id"] if cur else None
+            if not cur:
+                return await self.async_step_abo_neu()
+            return await {"entity": self.async_step_abo_kalender, "file": self.async_step_abo_datei}.get(cur["kind"], self.async_step_abo)()
+        icon = {"url": "🔗", "entity": "📅", "file": "📄"}
+        options = [sel.SelectOptionDict(value=s["id"], label=f"{icon[s['kind']]} {s['name']} {'✓' if s['active'] else '✗'}") for s in subs]
         if len(subs) < 10:
             options.append(sel.SelectOptionDict(value="new", label="+"))
         return self.async_show_form(step_id="abos", data_schema=vol.Schema({
@@ -334,13 +342,13 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
     async def async_step_abo(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         user_ids = {u["id"] for u in normalize_users(self._o.get(OPT_USERS))}
         subs = normalize_subs(self._o.get(OPT_SUBS), user_ids)
-        cur = next((s for s in subs if s["id"] == self._abo), None)
+        cur = next((s for s in subs if s["id"] == self._abo and s["kind"] == "url"), None)
         errors: dict[str, str] = {}
         if user_input is not None:
             if cur and user_input.get("delete"):
                 return self.async_create_entry(data={**self._o, OPT_SUBS: [s for s in subs if s["id"] != cur["id"]]})
             sub = {"id": cur["id"] if cur else secrets.token_hex(4), "name": str(user_input.get("name") or "").strip()[:60],
-                   "url": str(user_input.get("url") or "").strip(), "user": user_input.get("user"),
+                   "kind": "url", "url": str(user_input.get("url") or "").strip(), "user": user_input.get("user"),
                    "hours": int(user_input.get("hours") or 6), "active": bool(user_input.get("active", True)),
                    "reminders": [int(x) for x in user_input.get("reminders") or []]}
             try:
@@ -375,6 +383,137 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         if cur:
             schema[vol.Optional("delete", default=False)] = sel.BooleanSelector()
         return self.async_show_form(step_id="abo", data_schema=vol.Schema(schema), errors=errors)
+
+    async def async_step_abo_neu(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Art des neuen Abos wählen: Link, Home-Assistant-Kalender oder ICS-Datei."""
+        self._abo = None
+        return self.async_show_menu(step_id="abo_neu", menu_options=["abo", "abo_kalender", "abo_datei"])
+
+    def _sub_common(self, d: dict, hours: bool) -> dict:
+        schema: dict = {
+            vol.Required("user", default=d["user"]): sel.SelectSelector(sel.SelectSelectorConfig(
+                options=self._user_options(), mode=sel.SelectSelectorMode.DROPDOWN)),
+        }
+        if hours:
+            schema[vol.Required("hours", default=str(d["hours"]))] = sel.SelectSelector(sel.SelectSelectorConfig(
+                options=[str(h) for h in HOURS], translation_key="abo_hours", mode=sel.SelectSelectorMode.DROPDOWN))
+        schema[vol.Optional("reminders", default=[str(x) for x in d["reminders"]])] = _reminder_selector()
+        schema[vol.Required("active", default=bool(d["active"]))] = sel.BooleanSelector()
+        return schema
+
+    def _own_calendars(self) -> list[str]:
+        try:
+            reg = er.async_get(self.hass)
+            return sorted(e.entity_id for e in er.async_entries_for_config_entry(reg, self.config_entry.entry_id)
+                          if e.entity_id.startswith("calendar."))
+        except (AttributeError, KeyError):
+            return []
+
+    async def async_step_abo_kalender(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Abo aus einem anderen Kalender in Home Assistant (calendar.*)."""
+        user_ids = {u["id"] for u in normalize_users(self._o.get(OPT_USERS))}
+        subs = normalize_subs(self._o.get(OPT_SUBS), user_ids)
+        cur = next((s for s in subs if s["id"] == self._abo and s["kind"] == "entity"), None)
+        own = self._own_calendars()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if cur and user_input.get("delete"):
+                return self.async_create_entry(data={**self._o, OPT_SUBS: [s for s in subs if s["id"] != cur["id"]]})
+            ent = str(user_input.get("entity") or "").strip()
+            st = self.hass.states.get(ent) if ent.startswith("calendar.") else None
+            name = str(user_input.get("name") or "").strip()[:60]
+            if not name and st is not None:
+                name = str(st.attributes.get("friendly_name") or ent)[:60]
+            sub = {"id": cur["id"] if cur else secrets.token_hex(4), "name": name, "kind": "entity", "entity": ent,
+                   "user": user_input.get("user"), "hours": int(user_input.get("hours") or 1),
+                   "active": bool(user_input.get("active", True)),
+                   "reminders": [int(x) for x in user_input.get("reminders") or []]}
+            if st is None:
+                errors["entity"] = "abo_entity_missing"
+            elif ent in own:
+                errors["entity"] = "abo_own"
+            elif sub["active"] and (not cur or cur["entity"] != ent):
+                try:  # Probe: liefert der Kalender Termine?
+                    await async_fetch_entity(self.hass, ent, dt_util.get_default_time_zone(),
+                                             {**sub, "user": sub["user"] or "hh"}, dt_util.now().date())
+                except SubError as err:
+                    errors["entity"] = err.code
+            if not errors:
+                new = [s for s in subs if s["id"] != sub["id"]] + [sub]
+                return self.async_create_entry(data={**self._o, OPT_SUBS: normalize_subs(new, user_ids)})
+        d = cur or {"name": "", "entity": None, "user": "hh", "hours": 1, "active": True, "reminders": []}
+        if user_input:
+            d = {**d, **{k: v for k, v in user_input.items() if k in d}}
+        schema: dict = {
+            vol.Required("entity", **({"default": d["entity"]} if d.get("entity") else {})): sel.EntitySelector(
+                sel.EntitySelectorConfig(domain="calendar", exclude_entities=own)),
+            vol.Optional("name", default=d["name"] or ""): sel.TextSelector(),
+            **self._sub_common(d, hours=True),
+        }
+        if cur:
+            schema[vol.Optional("delete", default=False)] = sel.BooleanSelector()
+        return self.async_show_form(step_id="abo_kalender", data_schema=vol.Schema(schema), errors=errors)
+
+    async def async_step_abo_datei(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Abo aus einer ICS-Datei: hochladen oder Pfad unter /config, /share oder /media."""
+        user_ids = {u["id"] for u in normalize_users(self._o.get(OPT_USERS))}
+        subs = normalize_subs(self._o.get(OPT_SUBS), user_ids)
+        cur = next((s for s in subs if s["id"] == self._abo and s["kind"] == "file"), None)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if cur and user_input.get("delete"):
+                await self.hass.async_add_executor_job(remove_upload, self.hass, cur["path"])
+                return self.async_create_entry(data={**self._o, OPT_SUBS: [s for s in subs if s["id"] != cur["id"]]})
+            sid = cur["id"] if cur else secrets.token_hex(4)
+            upload = user_input.get("upload")
+            path = str(user_input.get("path") or "").strip()
+            name = str(user_input.get("name") or "").strip()[:60]
+            sub = {"id": sid, "name": name, "kind": "file", "path": path, "user": user_input.get("user"),
+                   "hours": 6, "active": bool(user_input.get("active", True)),
+                   "reminders": [int(x) for x in user_input.get("reminders") or []]}
+            field = "upload" if upload else "path"
+            data: bytes | None = None
+            try:
+                if upload:
+                    data, stem = await self.hass.async_add_executor_job(read_upload, self.hass, upload)
+                    text = data.decode("utf-8-sig", errors="replace")
+                    sub["name"] = sub["name"] or stem[:60]
+                else:
+                    if not path:
+                        raise SubError("Keine Datei angegeben.", "abo_file_missing")
+                    real = await self.hass.async_add_executor_job(resolve_path, self.hass, path)
+                    sub["path"] = str(real)
+                    sub["name"] = sub["name"] or real.stem[:60]
+                    text = None
+                    if sub["active"]:
+                        text, _stamp = await self.hass.async_add_executor_job(read_file, self.hass, sub["path"])
+                if text is not None:
+                    await self.hass.async_add_executor_job(expand_feed, text, dt_util.get_default_time_zone(),
+                                                           {**sub, "user": sub["user"] or "hh"}, dt_util.now().date())
+                if data is not None:
+                    sub["path"] = await self.hass.async_add_executor_job(write_upload, self.hass, sid, data)
+            except SubError as err:
+                errors[field] = "abo_file_ics" if err.code == "abo_ics" else err.code
+            except (IcsError, ValueError):
+                errors[field] = "abo_file_ics"
+            if not errors:
+                if cur and cur["path"] != sub["path"]:
+                    await self.hass.async_add_executor_job(remove_upload, self.hass, cur["path"])
+                new = [s for s in subs if s["id"] != sub["id"]] + [sub]
+                return self.async_create_entry(data={**self._o, OPT_SUBS: normalize_subs(new, user_ids)})
+        d = cur or {"name": "", "path": "", "user": "hh", "hours": 6, "active": True, "reminders": []}
+        if user_input:
+            d = {**d, **{k: v for k, v in user_input.items() if k in d}}
+        schema: dict = {
+            vol.Optional("upload"): sel.FileSelector(sel.FileSelectorConfig(accept=".ics,text/calendar")),
+            vol.Optional("path", default=d["path"] or ""): sel.TextSelector(),
+            vol.Optional("name", default=d["name"] or ""): sel.TextSelector(),
+            **self._sub_common(d, hours=False),
+        }
+        if cur:
+            schema[vol.Optional("delete", default=False)] = sel.BooleanSelector()
+        return self.async_show_form(step_id="abo_datei", data_schema=vol.Schema(schema), errors=errors,
+                                    description_placeholders={"folder": self.hass.config.path("familienkalender_abos")})
 
     # ----------------------------------------------------- Abo-Link für Handy-Kalender
     def _feed_people(self) -> list[dict[str, Any]]:

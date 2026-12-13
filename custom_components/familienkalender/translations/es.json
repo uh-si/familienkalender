@@ -168,13 +168,13 @@
       },
       "abos": {
         "title": "Suscribirse a calendarios",
-        "description": "Los calendarios suscritos se descargan periódicamente desde un enlace (ICS/iCal) y se muestran solo para lectura: p. ej., la recogida de basura, el calendario del colegio o del club, o un calendario compartido de Google o iCloud. Home Assistant los descarga de internet; tus propios eventos nunca salen de Home Assistant.\n\n{status}",
+        "description": "Los calendarios suscritos se leen periódicamente y se muestran solo para lectura: p. ej., la recogida de basura o el calendario del colegio o del club. La fuente puede ser un enlace (ICS/iCal, también un calendario compartido de Google o iCloud), otro calendario de Home Assistant o un archivo ICS. Tus propios eventos nunca salen de Home Assistant.\n\n{status}",
         "data": {
           "abo": "Elige una suscripción o añade una nueva"
         }
       },
       "abo": {
-        "title": "Suscripción",
+        "title": "Suscripción mediante enlace",
         "description": "Los proveedores suelen llamar al enlace «Suscribirse», «iCal» o «Dirección secreta en formato iCal» (Google). También funcionan los enlaces webcal://.",
         "data": {
           "name": "Nombre",
@@ -186,6 +186,50 @@
           "delete": "Eliminar esta suscripción"
         },
         "data_description": {
+          "user": "Los eventos aparecen en este color; los recordatorios se envían a esta persona.",
+          "reminders": "Por ejemplo, «1 día antes» para la recogida de basura (a la hora definida para los eventos de todo el día en Recordatorios)."
+        }
+      },
+      "abo_neu": {
+        "title": "Nueva suscripción",
+        "description": "¿De dónde vienen los eventos?",
+        "menu_options": {
+          "abo": "🔗 Enlace de internet (ICS/iCal, webcal)",
+          "abo_kalender": "📅 Calendario de Home Assistant (p. ej., Schulmanager, Google, recogida de basura)",
+          "abo_datei": "📄 Archivo ICS (subir o indicar una ruta)"
+        }
+      },
+      "abo_kalender": {
+        "title": "Suscripción a un calendario de Home Assistant",
+        "description": "Muestra en el planificador familiar los eventos de otro calendario de Home Assistant: p. ej., exámenes y eventos escolares de «Schulmanager Online», un calendario de Google o la recogida de basura de «Waste Collection Schedule». Los eventos son de solo lectura; se modifican en el calendario original.",
+        "data": {
+          "entity": "Calendario",
+          "name": "Nombre (vacío = nombre del calendario)",
+          "user": "Mostrar para",
+          "hours": "Volver a leer cada",
+          "reminders": "Recordatorio para estos eventos",
+          "active": "Suscripción activa",
+          "delete": "Eliminar esta suscripción"
+        },
+        "data_description": {
+          "user": "Los eventos aparecen en este color; los recordatorios se envían a esta persona.",
+          "reminders": "Por ejemplo, «1 día antes» para la recogida de basura (a la hora definida para los eventos de todo el día en Recordatorios)."
+        }
+      },
+      "abo_datei": {
+        "title": "Suscripción a un archivo ICS",
+        "description": "Para calendarios a los que no es posible suscribirse, p. ej., un calendario de recogida de basura que se ofrece para descargar. Sube el archivo (se guarda en {folder}) o indica la ruta de un archivo en /config, /share o /media, p. ej., /config/basura.ics. Si el archivo cambia, el planificador familiar aplica los cambios en un plazo de 15 minutos. Para un año nuevo, basta con subir aquí el archivo nuevo.",
+        "data": {
+          "upload": "Subir archivo ICS",
+          "path": "o ruta del archivo",
+          "name": "Nombre (vacío = nombre del archivo)",
+          "user": "Mostrar para",
+          "reminders": "Recordatorio para estos eventos",
+          "active": "Suscripción activa",
+          "delete": "Eliminar esta suscripción"
+        },
+        "data_description": {
+          "path": "Se rellena automáticamente al subir un archivo.",
           "user": "Los eventos aparecen en este color; los recordatorios se envían a esta persona.",
           "reminders": "Por ejemplo, «1 día antes» para la recogida de basura (a la hora definida para los eventos de todo el día en Recordatorios)."
         }
@@ -214,7 +258,14 @@
       "abo_fetch": "No se ha podido descargar el calendario. ¿Es correcto el enlace y el calendario es público o está compartido?",
       "abo_ics": "Este enlace no apunta a un calendario en formato ICS.",
       "abo_big": "El calendario es demasiado grande (máx. 5 MB).",
-      "abo_name": "Introduce un nombre."
+      "abo_name": "Introduce un nombre.",
+      "abo_entity_missing": "Elige un calendario.",
+      "abo_own": "No es posible suscribirse a los propios calendarios del planificador familiar.",
+      "abo_entity": "Este calendario no devuelve eventos en este momento. ¿Está cargada su integración?",
+      "abo_file": "No se ha encontrado el archivo o no se puede leer.",
+      "abo_file_missing": "Sube un archivo o indica una ruta.",
+      "abo_path": "Solo se permiten archivos .ics en /config, /share o /media.",
+      "abo_file_ics": "El archivo no es un calendario en formato ICS."
     }
   },
   "selector": {
@@ -376,8 +427,8 @@
   },
   "issues": {
     "abo_failed": {
-      "title": "No se puede descargar la suscripción de calendario «{name}»",
-      "description": "El calendario suscrito «{name}» no se ha podido descargar varias veces seguidas. Se siguen mostrando los {count} eventos descargados la última vez (estado: {since}).\n\nComprueba en Planificador familiar → Configurar → Suscribirse a calendarios si el enlace sigue siendo correcto; algunos proveedores lo cambian a principios de año. Este aviso desaparece por sí solo en cuanto la descarga vuelva a funcionar."
+      "title": "No se puede cargar la suscripción de calendario «{name}»",
+      "description": "El calendario suscrito «{name}» no se ha podido cargar varias veces seguidas. Se siguen mostrando los {count} eventos cargados la última vez (estado: {since}).\n\nComprueba en Planificador familiar → Configurar → Suscribirse a calendarios si el enlace, el archivo o el calendario siguen siendo correctos; algunos proveedores cambian el enlace a principios de año. Este aviso desaparece por sí solo en cuanto la carga vuelva a funcionar."
     },
     "school_failed": {
       "title": "Las vacaciones escolares ya no se actualizan",
