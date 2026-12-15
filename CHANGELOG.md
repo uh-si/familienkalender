@@ -1,5 +1,22 @@
 # Changelog / Änderungsprotokoll
 
+## 3.6.0 – 15.12.2026
+
+### Neu
+- **🐰 Ostern:** Von Karfreitag bis Ostermontag hoppelt beim Öffnen des Kalenders ein Osterhase durchs Bild, setzt sich kurz und schaut sich um – dazu ein Regen aus bunten Ostereiern und Kirschblüten und der Gruß „Frohe Ostern“.
+- **Kartenoption `animation_speed: slow | normal | fast`:** Tempo von Weihnachtsmann, Osterhase und Feuerwerk. Standard ist `slow` (langsamer als bisher).
+
+### Geändert
+- **🎅 Weihnachtsmann neu gestaltet:** Er fliegt mit Schlitten und zwei Rentieren in einem Bogen über den Bildschirm, winkt und zieht eine goldene Funkenspur hinter sich her; dazu Schneefall und der Gruß „Frohe Weihnachten“.
+- Die Grüße erscheinen in der Sprache des Geräts.
+- Wie bisher: bei jedem Öffnen, höchstens alle 2 Minuten, nicht nachts auf dem Wandtablet, die Bedienung bleibt möglich; abschalten mit `seasonal: false`.
+
+### English
+- **🐰 Easter:** from Good Friday to Easter Monday an Easter bunny hops across the screen when the calendar opens, sits down and looks around – with a shower of colourful eggs and cherry blossoms and an Easter greeting.
+- **Card option `animation_speed: slow | normal | fast`:** speed of Santa, the Easter bunny and the fireworks. Default is `slow` (slower than before).
+- **🎅 Santa redesigned:** he flies across the screen with sleigh and two reindeer, waves and leaves a golden sparkle trail; with snowfall and a Christmas greeting.
+- Greetings appear in the device language. As before: each time the calendar opens, at most every 2 minutes, not at night on the wall tablet; switch off with `seasonal: false`.
+
 ## 3.5.0 – 15.12.2026
 
 ### Geändert

@@ -29,7 +29,7 @@
 - **Rechte pro Benutzer:** nur lesen, schreiben oder auch löschen.
 - **Wandtablet-Modus** mit Uhr, Nachtabdunklung und automatischer Rückkehr zu heute.
 - **Hell- und Dunkelmodus** passend zum Theme.
-- 🎅 **In der Weihnachtszeit** (1.–26. Dezember) läuft bei jedem Öffnen der Weihnachtsmann durchs Bild, 🎆 **an Silvester und Neujahr** gibt es ein Feuerwerk mit „Happy New Year“ – abschaltbar.
+- 🎅 **In der Weihnachtszeit** (1.–26. Dezember) fliegt bei jedem Öffnen der Weihnachtsmann mit Schlitten und Rentieren übers Bild, 🐰 **an Ostern** (Karfreitag bis Ostermontag) hoppelt der Osterhase durch einen Eier- und Blütenregen, 🎆 **an Silvester und Neujahr** gibt es ein Feuerwerk mit „Happy New Year“ – Tempo einstellbar, abschaltbar.
 - **Drucken oder PDF:** Monat oder Woche als A4-Kalenderblatt (farbig oder schwarz-weiß). Drucken im Browser oder auf jedem Gerät ein PDF erstellen – es liegt unter *Medien › Familienkalender* und lässt sich per Push aufs Handy schicken.
 - **ICS-Import/-Export** und wöchentliche Sicherung.
 - **Kalender abonnieren** (nur lesen): Müllabfuhr, Schul- oder Vereinskalender, freigegebene Google- oder iCloud-Kalender über ihren ICS-/webcal-Link, **andere Kalender aus Home Assistant** (z. B. Klassenarbeiten aus *Schulmanager Online*, Google, *Waste Collection Schedule*) oder eine **ICS-Datei** (hochladen oder unter `/config`, `/share`, `/media` ablegen) – automatisch aktuell, mit eigener Erinnerung.
@@ -78,8 +78,9 @@ day_start: 6            # Kernzeit in Woche/Tag (Standard: Konfigurieren → Ans
 day_end: 20
 week_numbers: true
 language: de            # de | en | hu | es | fr | it (Standard: Sprache des Geräts)
-seasonal: false         # Weihnachtsmann (1.–26.12.) und Feuerwerk (31.12./1.1.) ausschalten
-reduce_motion: true     # beides aus, wenn im System „Bewegung reduzieren“ eingestellt ist
+seasonal: false         # Weihnachtsmann (1.–26.12.), Osterhase und Feuerwerk (31.12./1.1.) ausschalten
+reduce_motion: true     # Animationen aus, wenn im System „Bewegung reduzieren“ eingestellt ist
+animation_speed: slow   # Tempo der Animationen: slow (Standard) | normal | fast
 ```
 
 ## Datenschutz & Internetzugriff
@@ -130,7 +131,7 @@ Dies ist ein Community-Projekt. Es wird nicht vom Home-Assistant-Projekt erstell
 - **Permissions per Home Assistant user:** read only, write, or write and delete.
 - **Wall tablet mode** per user: clock and date in the header, dims at night, returns to today after inactivity.
 - **Light and dark mode** – follows your Home Assistant theme.
-- 🎅 **Christmas season** (1–26 December): Santa walks across the screen each time the calendar opens, 🎆 **New Year's Eve and New Year's Day** bring fireworks with “Happy New Year” – can be switched off.
+- 🎅 **Christmas season** (1–26 December): Santa flies across the screen with sleigh and reindeer each time the calendar opens, 🐰 **Easter** (Good Friday to Easter Monday): the Easter bunny hops through a shower of eggs and blossoms, 🎆 **New Year's Eve and New Year's Day** bring fireworks with “Happy New Year” – adjustable speed, can be switched off.
 - **Print or PDF:** a month or week as an A4 calendar sheet (colour or black & white). Print from the browser, or create a PDF on any device – it is stored under *Media › Familienkalender* and can be sent to a phone as a push notification.
 - **ICS import and export**, automatic weekly ICS backup.
 - **Subscribe to calendars** (read-only): waste collection, school or club calendars, shared Google or iCloud calendars via their ICS/webcal link, **other calendars in Home Assistant** (e.g. tests from *Schulmanager Online*, Google, *Waste Collection Schedule*) or an **ICS file** (upload it or place it in `/config`, `/share`, `/media`) – refreshed automatically, with their own reminder.
@@ -179,8 +180,9 @@ day_start: 6            # core hours in week/day view (default: Configure → Vi
 day_end: 20
 week_numbers: true
 language: en            # de | en | hu | es | fr | it (default: device language)
-seasonal: false         # switch off Santa (1–26 Dec) and the fireworks (31 Dec / 1 Jan)
-reduce_motion: true     # hide both when “Reduce motion” is set in the system
+seasonal: false         # switch off Santa (1–26 Dec), the Easter bunny and the fireworks (31 Dec / 1 Jan)
+reduce_motion: true     # hide the animations when “Reduce motion” is set in the system
+animation_speed: slow   # animation speed: slow (default) | normal | fast
 ```
 
 ### Privacy & internet access
@@ -291,4 +293,4 @@ Telepítés: **Beállítások → Marketplace** (vagy a fenti link) → *Familie
 
 ## Lizenz / License
 
-[MIT](LICENSE) – (c) U. Hartung
+[MIT](LICENSE) – © 2026 U. Hartung

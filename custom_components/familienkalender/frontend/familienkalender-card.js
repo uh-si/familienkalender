@@ -1,5 +1,5 @@
 (() => {
-const FK_CARD_VERSION = "3.5.0";
+const FK_CARD_VERSION = "3.6.0";
 
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
 const frDay = (d) => (d === 1 ? "1er" : String(d));
@@ -2009,63 +2009,234 @@ const fkTtSheet = (m) => {
 const fkNow = () => (window.__fkNow ? new Date(window.__fkNow) : new Date());
 const FK_SEASONAL_GAP = 120000;
 const FK_SANTA = { last: 0, host: null };
-const FK_SANTA_SVG = `<svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
-<g class="bob">
-  <g class="leg back"><path d="M58 104 l-4 34" stroke="#b71c1c" stroke-width="15" stroke-linecap="round"/><path d="M45 136 h20 a6 6 0 0 1 6 6 v4 h-30 v-4 a6 6 0 0 1 4-6z" fill="#263238"/></g>
-  <path d="M30 52 q-14 6 -16 30 q-2 26 14 34 q18 6 30 -6 q8 -10 4 -30 q-4 -22 -18 -28 q-8 -3 -14 0z" fill="#8d6e63"/>
-  <path d="M26 56 q8 -6 18 -2" stroke="#6d4c41" stroke-width="3" fill="none"/>
-  <path d="M40 60 q-2 -14 8 -16 q10 -1 12 10 q-6 -4 -12 -2 q-6 2 -8 8z" fill="#a1887f"/>
-  <path d="M50 58 q22 -6 40 4 q8 18 6 42 q-2 8 -12 8 h-30 q-10 0 -12 -10 q-2 -24 8 -44z" fill="#d32f2f"/>
-  <path d="M40 104 q24 6 56 0 v8 q-28 6 -56 0z" fill="#fafafa"/>
-  <rect x="44" y="84" width="54" height="8" rx="2" fill="#212121"/>
-  <rect x="72" y="82.5" width="11" height="11" rx="2" fill="none" stroke="#fbc02d" stroke-width="2.6"/>
-  <path d="M71 60 v24" stroke="#fafafa" stroke-width="5"/>
-  <g class="leg front"><path d="M80 106 l4 32" stroke="#c62828" stroke-width="15" stroke-linecap="round"/><path d="M75 136 h20 a6 6 0 0 1 6 6 v4 h-30 v-4 a6 6 0 0 1 4-6z" fill="#37474f"/></g>
-  <g class="arm"><path d="M66 64 q-10 8 -18 0" stroke="#d32f2f" stroke-width="12" stroke-linecap="round" fill="none"/><rect x="43" y="56" width="6" height="12" rx="3" fill="#fafafa" transform="rotate(-30 46 62)"/><ellipse cx="41" cy="58" rx="6.5" ry="5.5" fill="#37474f"/></g>
-  <circle cx="80" cy="40" r="17" fill="#ffd8bf"/>
-  <path d="M62 40 q-2 24 18 30 q20 -6 18 -30 q-6 8 -18 8 q-12 0 -18 -8z" fill="#fafafa"/>
-  <path d="M75 51 q6 -5 12 0 q6 -5 12 0 q-6 4 -12 1 q-6 3 -12 -1z" fill="#eeeeee"/>
-  <circle cx="87" cy="45" r="4.2" fill="#ef9a9a"/>
-  <circle cx="83" cy="39.5" r="2" fill="#3e2723"/><circle cx="92" cy="40" r="1.8" fill="#3e2723"/>
-  <path d="M80 35.5 q3 -2 6 -1 M89 35.5 q3 -1.5 5 0" stroke="#e0e0e0" stroke-width="2" stroke-linecap="round" fill="none"/>
-  <g class="hat"><path d="M63 25 q4 -22 26 -18 q14 4 18 18 l-6 2 q-6 -10 -16 -10 q-12 0 -16 10z" fill="#d32f2f"/><path d="M93 9 q16 4 18 22" stroke="#d32f2f" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="112" cy="33" r="7" fill="#fafafa"/><rect x="60" y="22" width="44" height="9" rx="4.5" fill="#fafafa"/></g>
-</g></svg>`;
-const FK_SANTA_CSS = `
+const FK_DUR = { santa: { slow: 12000, normal: 8500, fast: 6000 }, bunny: { slow: 12000, normal: 8500, fast: 6000 }, fw: { slow: 8000, normal: 5500, fast: 4500 } };
+const FK_GREET = {
+  xmas: { de: "Frohe Weihnachten", en: "Merry Christmas", hu: "Boldog karácsonyt", es: "Feliz Navidad", fr: "Joyeux Noël", it: "Buon Natale" },
+  easter: { de: "Frohe Ostern", en: "Happy Easter", hu: "Boldog húsvétot", es: "Felices Pascuas", fr: "Joyeuses Pâques", it: "Buona Pasqua" },
+};
+function fkEaster(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+function fkIsEaster(now) {
+  const e = fkEaster(now.getFullYear()), t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.round((t - e) / 86400000);
+  return diff >= -2 && diff <= 1;
+}
+const FK_SEASON_CSS = `
 :host { all: initial; }
 .wrap { position: fixed; inset: 0; pointer-events: none; z-index: 10000; overflow: hidden; }
-.santa { position: absolute; bottom: 6vh; left: 0; width: clamp(90px, 13vw, 150px); animation: fk-walk var(--d, 7s) linear forwards;
-  filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
-.santa svg { display: block; width: 100%; height: auto; overflow: visible; }
-.bob { animation: fk-bob .5s ease-in-out infinite; transform-origin: 70px 150px; }
-.leg { transform-box: view-box; }
-.leg.back { transform-origin: 58px 104px; animation: fk-step .5s ease-in-out infinite; }
-.leg.front { transform-origin: 80px 106px; animation: fk-step .5s ease-in-out infinite reverse; }
-.arm { transform-origin: 64px 64px; animation: fk-arm .5s ease-in-out infinite; }
-.hat { transform-origin: 85px 26px; animation: fk-hat .5s ease-in-out infinite; }
-.flake { position: absolute; top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(120,160,200,.35), 0 0 6px rgba(120,160,200,.6);
-  animation: fk-fall linear forwards; opacity: 0; }
-@keyframes fk-walk { 0% { transform: translateX(-20vw); opacity: 0; } 4% { opacity: 1; } 96% { opacity: 1; } 100% { transform: translateX(110vw); opacity: 0; } }
-@keyframes fk-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes fk-step { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
-@keyframes fk-arm { 0%,100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
-@keyframes fk-hat { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
-@keyframes fk-fall { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .95; } 90% { opacity: .95; } 100% { transform: translate(var(--dx), 105vh); opacity: 0; } }
+.fig { position: absolute; left: 0; top: 0; will-change: transform; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.p { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.p svg { display: block; width: 100%; height: auto; }
+.flake { position: absolute; left: 0; top: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(120,160,200,.35), 0 0 6px rgba(120,160,200,.6); }
+.spark { position: absolute; left: 0; top: 0; width: 7px; height: 7px; border-radius: 50%; background: #fff8c4; box-shadow: 0 0 6px 2px rgba(255,215,64,.9); }
+.title { position: absolute; left: 4vw; right: 4vw; top: 30%; text-align: center; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800; font-size: clamp(32px, 7vw, 88px); line-height: 1.1; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(255,255,255,.85)); }
 `;
-function fkSanta(duration = 7000) {
-  if (!document.body) return null;
-  const host = document.createElement("div");
-  const root = host.attachShadow({ mode: "open" });
-  let flakes = "";
-  for (let i = 0; i < 18; i++) {
-    const s = 4 + Math.random() * 6, x = Math.random() * 100, dl = Math.random() * duration * 0.55, du = duration * (0.55 + Math.random() * 0.4);
-    flakes += `<i class="flake" style="left:${x}vw;width:${s}px;height:${s}px;--dx:${(Math.random() * 16 - 8).toFixed(1)}vw;animation-duration:${du | 0}ms;animation-delay:${dl | 0}ms"></i>`;
-  }
-  root.innerHTML = `<style>${FK_SANTA_CSS}</style><div class="wrap" aria-hidden="true">${flakes}<div class="santa" style="--d:${duration}ms">${FK_SANTA_SVG}</div></div>`;
-  document.body.appendChild(host);
-  setTimeout(() => host.remove(), duration + 300);
-  return host;
+const FK_BUNNY_SVG = `<svg viewBox="0 -14 220 176" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <radialGradient id="bf" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#c39d76"/><stop offset=".6" stop-color="#9f7a56"/><stop offset="1" stop-color="#7a5a3c"/></radialGradient>
+ <radialGradient id="bh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#b48d67"/><stop offset="1" stop-color="#6f5036"/></radialGradient>
+ <radialGradient id="bb" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#f6ecdd"/><stop offset="1" stop-color="#d8c2a2"/></radialGradient>
+ <radialGradient id="be" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5b3a22"/><stop offset=".55" stop-color="#2a170b"/><stop offset="1" stop-color="#120802"/></radialGradient>
+ <linearGradient id="bea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a88360"/><stop offset="1" stop-color="#7d5c3f"/></linearGradient>
+</defs>
+<ellipse cx="110" cy="160" rx="80" ry="7" fill="rgba(0,0,0,.18)" class="b-shadow"/>
+<g class="b-all">
+ <g class="b-ear2" style="transform-origin:166px 60px"><path d="M156 62 C140 26 138 -4 150 -10 C162 -12 170 20 170 60Z" fill="#7a5a3c"/><path d="M158 56 C147 28 146 2 152 -3 C159 -2 163 24 165 56Z" fill="#c99590" opacity=".7"/></g>
+ <circle cx="40" cy="112" r="15" fill="#fbf7f0"/><circle cx="44" cy="116" r="9" fill="#eee5d8"/>
+ <g class="b-hind" style="transform-origin:80px 128px"><path d="M50 150 C58 141 102 140 114 147 C119 152 112 159 101 159 L57 159 C48 159 45 155 50 150Z" fill="#7d5c3f"/>
+  <path d="M60 156 C75 152 95 152 108 155" stroke="#c9ad8a" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/></g>
+ <path d="M48 118 C44 80 80 60 122 64 C152 67 170 84 171 106 C172 130 150 148 118 149 L70 149 C55 147 48 134 48 118Z" fill="url(#bf)"/>
+ <ellipse cx="80" cy="118" rx="35" ry="29" fill="url(#bh)"/>
+ <path d="M60 104 C70 96 90 94 104 102" stroke="#c9a681" stroke-width="2.5" fill="none" opacity=".55" stroke-linecap="round"/>
+ <path d="M70 80 C86 72 104 70 118 72" stroke="#c9a681" stroke-width="2" fill="none" opacity=".4" stroke-linecap="round"/>
+ <path d="M138 98 C157 102 168 120 160 138 C152 149 136 149 131 141 C127 124 129 108 138 98Z" fill="url(#bb)"/>
+ <g class="b-fore" style="transform-origin:150px 122px"><path d="M144 124 C148 138 150 149 148 158 L162 158 C164 149 160 135 156 122Z" fill="#9a7553"/><ellipse cx="157" cy="158" rx="10" ry="4.5" fill="#efe3d2"/></g>
+ <g class="b-head" style="transform-origin:160px 92px">
+  <g class="b-ear" style="transform-origin:168px 58px"><path d="M160 60 C148 22 152 -10 168 -12 C182 -10 182 22 175 60Z" fill="url(#bea)"/>
+   <path d="M163 54 C155 24 158 -2 168 -4 C177 -2 176 26 170 54Z" fill="#e7b4ab"/></g>
+  <ellipse cx="174" cy="80" rx="31" ry="26" fill="url(#bf)"/>
+  <ellipse cx="190" cy="92" rx="17" ry="12" fill="url(#bb)"/>
+  <ellipse cx="184" cy="73" rx="7.5" ry="8" fill="url(#be)"/><circle cx="186.5" cy="70" r="2.3" fill="#fff"/><circle cx="182" cy="77" r="1" fill="#fff" opacity=".6"/>
+  <path class="b-lid" d="M176 65 C180 63 189 63 192 66 L192 66 C189 66 180 66 176 65Z" fill="#9f7a56" style="transform-origin:184px 65px"/>
+  <path d="M176 66 C180 63 188 63 191 67" stroke="#5b3d26" stroke-width="1.4" fill="none" opacity=".5"/>
+  <g class="b-nose" style="transform-origin:203px 86px"><path d="M201 84 C203 82 207 83 206 86 C205 89 201 89 200 87Z" fill="#d98c8c"/>
+   <g stroke="#f4ede2" stroke-width=".9" opacity=".85" stroke-linecap="round"><path d="M200 90 L222 86"/><path d="M200 92 L223 94"/><path d="M199 94 L218 101"/></g></g>
+  <path d="M203 89 C203 93 199 95 196 94" stroke="#6b4a33" stroke-width="1.3" fill="none"/>
+ </g>
+</g></svg>`;
+const FK_EGG_COLORS = [["#ef5350", "#ffeb3b"], ["#42a5f5", "#ffffff"], ["#66bb6a", "#fff176"], ["#ab47bc", "#f8bbd0"], ["#ffa726", "#4fc3f7"], ["#ec407a", "#b2ff59"], ["#26c6da", "#fff59d"]];
+function fkEgg(i) {
+  const [a, b] = FK_EGG_COLORS[i % FK_EGG_COLORS.length], id = "eg" + i;
+  const deco = i % 3 === 0 ? `<path d="M0 20 q4 -4 8 0 q4 4 8 0 q4 -4 8 0 q4 4 8 0" stroke="${b}" stroke-width="3" fill="none"/>`
+    : i % 3 === 1 ? `<circle cx="10" cy="14" r="2.6" fill="${b}"/><circle cx="20" cy="17" r="2.6" fill="${b}"/><circle cx="14" cy="26" r="2.6" fill="${b}"/><circle cx="23" cy="28" r="2" fill="${b}"/>`
+    : `<rect x="0" y="16" width="30" height="4" fill="${b}"/><rect x="0" y="24" width="30" height="2.5" fill="${b}" opacity=".8"/>`;
+  const P = "M15 1 C27 1 29 22 29 26 C29 33 23 37 15 37 C7 37 1 33 1 26 C1 22 3 1 15 1z";
+  return `<svg viewBox="0 0 30 38" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${id}"><path d="${P}"/></clipPath><radialGradient id="${id}s" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs><g clip-path="url(#${id})"><rect width="30" height="38" fill="${a}"/>${deco}<rect width="30" height="38" fill="url(#${id}s)"/></g></svg>`;
 }
-
+const FK_BLOSSOM = (c) => `<svg viewBox="-12 -12 24 24" xmlns="http://www.w3.org/2000/svg">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-6" rx="4.2" ry="6.5" fill="${c}" transform="rotate(${a})"/>`).join("")}<circle r="2.6" fill="#ffd54f"/></svg>`;
+const FK_SLEIGH_SVG = `<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e53935"/><stop offset="1" stop-color="#8e1414"/></linearGradient>
+ <linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87050"/><stop offset="1" stop-color="#6d4429"/></linearGradient>
+ <radialGradient id="sk" cx=".6" cy=".4" r=".7"><stop offset="0" stop-color="#ffdcc4"/><stop offset="1" stop-color="#e8a98a"/></radialGradient>
+ <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe082"/><stop offset=".5" stop-color="#ffb300"/><stop offset="1" stop-color="#ffe082"/></linearGradient>
+</defs>
+${[0, 1].map((i) => {
+  const x = 350 + i * 132;
+  return `<g class="deer d${i}" style="transform-origin:${x + 40}px 120px">
+  <g class="lb" style="transform-origin:${x + 10}px 122px"><path d="M${x + 12} 118 L${x + 2} 146" stroke="#5d3a22" stroke-width="7" stroke-linecap="round"/><g class="lb2" style="transform-origin:${x + 2}px 146px"><path d="M${x + 2} 146 L${x + 8} 170" stroke="#5d3a22" stroke-width="5" stroke-linecap="round"/><path d="M${x + 5} 170 h7 v4 h-8z" fill="#2b1a10"/></g></g>
+  <g class="lf" style="transform-origin:${x + 66}px 120px"><path d="M${x + 66} 116 L${x + 76} 144" stroke="#5d3a22" stroke-width="6" stroke-linecap="round"/><g class="lf2" style="transform-origin:${x + 76}px 144px"><path d="M${x + 76} 144 L${x + 70} 168" stroke="#5d3a22" stroke-width="5" stroke-linecap="round"/><path d="M${x + 66} 168 h7 v4 h-8z" fill="#2b1a10"/></g></g>
+  <path d="M${x - 6} 104 C${x - 8} 86 ${x + 30} 80 ${x + 62} 86 C${x + 80} 90 ${x + 86} 106 ${x + 76} 118 C${x + 64} 130 ${x + 20} 132 ${x + 4} 124 C${x - 4} 120 ${x - 6} 112 ${x - 6} 104Z" fill="url(#dr)"/>
+  <path d="M${x + 6} 120 C${x + 26} 126 ${x + 56} 126 ${x + 72} 116" stroke="#e8d3b8" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/>
+  <path d="M${x - 6} 100 C${x - 14} 96 ${x - 16} 90 ${x - 10} 88 C${x - 6} 92 ${x - 4} 96 ${x - 2} 98Z" fill="#f5f0e6"/>
+  <path d="M${x + 60} 92 C${x + 66} 74 ${x + 74} 60 ${x + 82} 52 L${x + 94} 58 C${x + 88} 68 ${x + 82} 84 ${x + 80} 100Z" fill="url(#dr)"/>
+  <path d="M${x + 80} 50 C${x + 92} 44 ${x + 106} 50 ${x + 112} 60 C${x + 114} 66 ${x + 108} 68 ${x + 100} 66 C${x + 92} 64 ${x + 84} 62 ${x + 80} 58Z" fill="#9c6644"/>
+  <path d="M${x + 82} 48 c-4 -6 -2 -12 4 -10 c2 4 0 8 -4 10z" fill="#7a4a2e"/>
+  <circle cx="${x + 96}" cy="54" r="2.4" fill="#1a0f08"/><circle cx="${x + 96.8}" cy="53.2" r=".8" fill="#fff"/>
+  ${i === 1 ? `<circle cx="${x + 113}" cy="62" r="5.5" fill="#ff1744"/><circle class="glow" cx="${x + 113}" cy="62" r="12" fill="#ff5252" opacity=".35" style="transform-origin:${x + 113}px 62px"/>` : `<ellipse cx="${x + 112}" cy="62" rx="3.4" ry="3" fill="#2b1a10"/>`}
+  <g stroke="#8a6a4a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M${x + 86} 46 C${x + 80} 30 ${x + 70} 22 ${x + 60} 20 M${x + 78} 32 L${x + 82} 18 M${x + 70} 24 L${x + 70} 12"/><path d="M${x + 92} 46 C${x + 92} 30 ${x + 98} 20 ${x + 108} 16 M${x + 95} 30 L${x + 106} 28 M${x + 98} 22 L${x + 98} 10"/></g>
+  <path d="M${x + 76} 72 C${x + 82} 78 ${x + 90} 80 ${x + 96} 76" stroke="#c62828" stroke-width="4" fill="none"/><circle cx="${x + 86}" cy="80" r="3" fill="url(#gd)"/>
+  <path d="M${x - 2} 102 C${x + 30} 96 ${x + 60} 96 ${x + 76} 104" stroke="#b71c1c" stroke-width="5" fill="none"/>
+  </g>`;
+}).join("")}
+<path d="M230 96 C280 92 330 98 348 104 M424 104 C440 100 460 100 480 104" stroke="#4e342e" stroke-width="2.2" fill="none"/>
+<path d="M196 92 C240 88 300 90 352 100" stroke="#3e2723" stroke-width="1.6" fill="none"/>
+<g class="sleigh">
+ <path d="M26 176 C10 176 4 160 16 154 M16 154 C40 166 220 168 268 160 C286 156 296 144 288 132 C284 126 276 128 278 136" stroke="url(#gd)" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M70 160 v-20 M140 162 v-22 M214 160 v-22" stroke="#bf9a3a" stroke-width="5" stroke-linecap="round"/>
+ <path d="M30 140 C20 140 14 112 34 104 C40 102 48 104 54 108 L60 64 C62 54 72 48 84 50 C140 56 200 58 240 70 C266 78 270 110 254 132 C246 142 232 144 220 144 Z" fill="url(#sl)"/>
+ <path d="M58 108 C100 104 190 106 260 118" stroke="url(#gd)" stroke-width="4" fill="none"/>
+ <path d="M64 66 C110 60 190 64 240 74" stroke="url(#gd)" stroke-width="3" fill="none"/>
+ <path d="M34 104 C26 96 24 84 34 78 C42 74 50 80 46 88" stroke="url(#gd)" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M60 60 C46 22 90 10 116 34 C126 44 122 60 112 62 Z" fill="#8d6e63"/><path d="M76 30 C84 24 96 24 104 30" stroke="#5d4037" stroke-width="2" fill="none"/>
+ <rect x="68" y="14" width="22" height="20" rx="2" fill="#1e88e5" transform="rotate(-10 79 24)"/><rect x="77" y="13" width="3" height="22" fill="#fdd835" transform="rotate(-10 79 24)"/>
+ <rect x="92" y="22" width="20" height="18" rx="2" fill="#43a047" transform="rotate(8 102 31)"/><rect x="100" y="21" width="3" height="20" fill="#e53935" transform="rotate(8 102 31)"/>
+ <rect x="56" y="30" width="16" height="16" rx="2" fill="#fdd835" transform="rotate(-20 64 38)"/>
+ <g class="santa">
+  <path d="M136 70 C136 46 150 36 168 36 C188 36 200 50 200 72 Z" fill="#c62828"/>
+  <path d="M136 70 C150 74 186 74 200 70" stroke="#fafafa" stroke-width="6" fill="none"/>
+  <g class="wave" style="transform-origin:150px 50px"><path d="M150 50 C140 40 134 26 132 14" stroke="#c62828" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M130 22 h8" stroke="#fafafa" stroke-width="5" stroke-linecap="round"/><ellipse cx="131" cy="10" rx="7" ry="8" fill="#2e7d32"/></g>
+  <circle cx="176" cy="20" r="15" fill="url(#sk)"/>
+  <path d="M160 22 C156 40 166 54 178 56 C192 54 198 40 194 24 C190 30 184 32 178 32 C170 32 164 28 160 22Z" fill="#fafafa"/>
+  <path d="M170 31 C176 27 184 27 190 31 C184 34 176 34 170 31Z" fill="#f2f2f2"/>
+  <circle cx="190" cy="24" r="3.6" fill="#f08080"/><ellipse cx="185" cy="16" rx="1.8" ry="2.2" fill="#3e2723"/>
+  <path d="M180 11 C183 9 188 9 190 11" stroke="#f5f5f5" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M160 12 C160 -4 178 -10 192 0 C196 4 196 8 194 10Z" fill="#c62828"/><path d="M164 0 C154 -10 140 -6 136 4" stroke="#c62828" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="135" cy="7" r="6" fill="#fafafa"/>
+  <rect x="158" y="6" width="38" height="8" rx="4" fill="#fafafa"/>
+  <path d="M190 56 C204 60 214 70 226 80" stroke="#c62828" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="228" cy="82" rx="7" ry="6" fill="#2e7d32"/>
+ </g>
+ <path d="M228 82 C280 86 320 94 352 102" stroke="#3e2723" stroke-width="1.6" fill="none"/>
+</g></svg>`;
+const fkAnim = (el, k, o) => { try { return el.animate(k, o); } catch (_) { return null; } };
+function fkLayer(duration) {
+  if (!document.body) return null;
+  const host = document.createElement("div"), root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>${FK_SEASON_CSS}</style><div class="wrap" aria-hidden="true"></div>`;
+  document.body.appendChild(host);
+  setTimeout(() => host.remove(), duration + 400);
+  const wrap = root.querySelector(".wrap");
+  const add = (cls, html, style) => { const e = document.createElement("div"); e.className = cls; if (html) e.innerHTML = html; if (style) Object.assign(e.style, style); wrap.appendChild(e); return e; };
+  return { host, add, W: Math.max(320, window.innerWidth || 1000), H: Math.max(320, window.innerHeight || 700) };
+}
+function fkTitle(L, text, grad, t0, dur) {
+  const t = L.add("title", "", { backgroundImage: grad });
+  t.textContent = text;
+  fkAnim(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.05)", offset: 0.15 }, { opacity: 1, transform: "scale(1)", offset: 0.25 }, { opacity: 1, transform: "scale(1)", offset: 0.85 }, { opacity: 0, transform: "scale(1.02)" }], { duration: dur, delay: t0, fill: "both", easing: "ease-out" });
+}
+function fkSanta(duration = 12000) {
+  const L = fkLayer(duration);
+  if (!L) return null;
+  const { W, H, add } = L, D = duration;
+  for (let i = 0; i < 70; i++) {
+    const s = 3 + Math.random() * 6, f = add("flake", "", { width: s + "px", height: s + "px" }), x = Math.random() * W, dx = (Math.random() * 14 - 7) * W / 100;
+    fkAnim(f, [{ transform: `translate(${x}px,-12px)`, opacity: 0 }, { opacity: 0.95, offset: 0.1 }, { opacity: 0.95, offset: 0.88 }, { transform: `translate(${x + dx}px,${H + 20}px)`, opacity: 0 }], { duration: D * (0.55 + Math.random() * 0.4), delay: Math.random() * D * 0.5, fill: "both", easing: "linear" });
+  }
+  const SW = Math.min(Math.max(W * 0.55, Math.min(W * 0.92, 340)), 680, H * 1.3), SH = SW * 230 / 640, F = D * 0.86;
+  const yB = Math.max(H * 0.1, H * 0.7 - SH), yT = H * 0.05;
+  const path = (p) => [-SW + (W + SW * 1.15) * p, yB - Math.sin(Math.PI * Math.min(1, p * 1.1)) * (yB - yT) * 0.9 - p * (yB - yT) * 0.25 + Math.sin(p * 14) * H * 0.01];
+  for (let i = 0; i < 70; i++) {
+    const p = i / 70, [x, y] = path(p), s = add("spark", "", {}), t = p * F;
+    fkAnim(s, [{ transform: `translate(${x + SW * 0.06}px,${y + SH * 0.72}px) scale(1)`, opacity: 0 }, { opacity: 1, offset: 0.08 }, { transform: `translate(${x + SW * 0.06 - 30 - Math.random() * 50}px,${y + SH * 0.72 + 20 + Math.random() * 50}px) scale(.2)`, opacity: 0 }], { duration: 1600, delay: t, fill: "both", easing: "ease-out" });
+  }
+  const fig = add("fig santa", FK_SLEIGH_SVG, { width: SW + "px" }), fr = [];
+  for (let i = 0; i <= 60; i++) {
+    const p = i / 60, [x, y] = path(p), [x2, y2] = path(Math.min(1, p + 0.01)), r = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI * 0.6;
+    fr.push({ transform: `translate(${x}px,${y}px) rotate(${r.toFixed(2)}deg)`, offset: p });
+  }
+  fkAnim(fig, fr, { duration: F, fill: "both", easing: "linear" });
+  const G = 520, it = Math.ceil(D / G);
+  fig.querySelectorAll(".deer").forEach((d, i) => {
+    const o = { duration: G, iterations: it, delay: -i * 160, easing: "ease-in-out" };
+    fkAnim(d, [{ transform: "translateY(0) rotate(0)" }, { transform: "translateY(-6px) rotate(-3deg)", offset: 0.5 }, { transform: "translateY(0) rotate(0)" }], o);
+    fkAnim(d.querySelector(".lf"), [{ transform: "rotate(-40deg)" }, { transform: "rotate(25deg)", offset: 0.5 }, { transform: "rotate(-40deg)" }], o);
+    fkAnim(d.querySelector(".lf2"), [{ transform: "rotate(10deg)" }, { transform: "rotate(-70deg)", offset: 0.5 }, { transform: "rotate(10deg)" }], o);
+    fkAnim(d.querySelector(".lb"), [{ transform: "rotate(35deg)" }, { transform: "rotate(-30deg)", offset: 0.5 }, { transform: "rotate(35deg)" }], o);
+    fkAnim(d.querySelector(".lb2"), [{ transform: "rotate(50deg)" }, { transform: "rotate(0deg)", offset: 0.5 }, { transform: "rotate(50deg)" }], o);
+    const g = d.querySelector(".glow");
+    if (g) fkAnim(g, [{ transform: "scale(.8)", opacity: 0.25 }, { transform: "scale(1.25)", opacity: 0.55 }, { transform: "scale(.8)", opacity: 0.25 }], { duration: 900, iterations: Math.ceil(D / 900) });
+  });
+  fkAnim(fig.querySelector(".sleigh"), [{ transform: "translateY(0) rotate(0)" }, { transform: "translateY(4px) rotate(1deg)", offset: 0.5 }, { transform: "translateY(0) rotate(0)" }], { duration: G * 2, iterations: Math.ceil(D / G / 2), easing: "ease-in-out" });
+  const wv = fig.querySelector(".wave");
+  fkAnim(wv, [{ transform: "rotate(0)" }, { transform: "rotate(0)", offset: 0.25 }, { transform: "rotate(-28deg)", offset: 0.32 }, { transform: "rotate(6deg)", offset: 0.39 }, { transform: "rotate(-28deg)", offset: 0.46 }, { transform: "rotate(6deg)", offset: 0.53 }, { transform: "rotate(-28deg)", offset: 0.6 }, { transform: "rotate(0)", offset: 0.68 }, { transform: "rotate(0)" }], { duration: D, fill: "both" });
+  fkTitle(L, FK_GREET.xmas[LANG] || FK_GREET.xmas.en, "linear-gradient(180deg,#fff3c4 0%,#ffc107 42%,#c62828 100%)", D * 0.3, D * 0.62);
+  return L.host;
+}
+function fkBunny(duration = 12000) {
+  const L = fkLayer(duration);
+  if (!L) return null;
+  const { W, H, add } = L, D = duration;
+  const BL = ["#f8bbd0", "#fce4ec", "#ffffff", "#f48fb1", "#fff59d"];
+  for (let i = 0; i < 34; i++) {
+    const s = 12 + Math.random() * 12, e = add("p", FK_BLOSSOM(BL[i % BL.length]), { width: s + "px" }), x = Math.random() * W, sw = 20 + Math.random() * 50, fr = [];
+    for (let k = 0; k <= 8; k++) { const p = k / 8; fr.push({ transform: `translate(${x + Math.sin(p * 6 + i) * sw}px,${-30 + (H + 60) * p}px) rotate(${p * (200 + i * 13)}deg)`, opacity: p === 0 || p === 1 ? 0 : 0.95, offset: p }); }
+    fkAnim(e, fr, { duration: D * (0.5 + Math.random() * 0.4), delay: Math.random() * D * 0.5, fill: "both", easing: "linear" });
+  }
+  for (let i = 0; i < 20; i++) {
+    const sz = 0.75 + Math.random() * 0.6, e = add("p", fkEgg(i), { width: `clamp(${18 * sz}px,${2.5 * sz}vw,${36 * sz}px)` }), x = Math.random() * W, sw = 15 + Math.random() * 35, fr = [];
+    for (let k = 0; k <= 8; k++) { const p = k / 8; fr.push({ transform: `translate(${x + Math.sin(p * 5 + i) * sw}px,${-60 + (H + 120) * p}px) rotate(${Math.sin(p * 5 + i * 2) * 28}deg)`, opacity: p === 0 || p === 1 ? 0 : 1, offset: p }); }
+    fkAnim(e, fr, { duration: D * (0.5 + Math.random() * 0.3), delay: Math.random() * D * 0.45, fill: "both", easing: "linear" });
+  }
+  const BW = Math.min(240, Math.max(130, Math.min(W * 0.18, H * 0.3))), BH = BW * 176 / 220, GY = H * 0.95 - BH;
+  const fig = add("fig bunny", FK_BUNNY_SVG, { width: BW + "px" });
+  const sitX = Math.min(W * 0.6, W - BW * 1.6), outX = W + BW * 0.2, hh = Math.min(H * 0.16, BH * 1.1);
+  const segs = [[0.0, 0.33, -BW, sitX, 3], [0.68, 0.94, sitX, outX, 3]], fr = [];
+  const push = (p, x, y, r) => fr.push({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`, offset: p });
+  push(0, -BW, GY, 0);
+  segs.forEach(([a, b, x0, x1, n], si) => {
+    for (let h = 0; h < n; h++) {
+      for (let k = 1; k <= 8; k++) {
+        const q = (h + k / 8) / n, p = a + (b - a) * q, u = k / 8, x = x0 + (x1 - x0) * q, y = GY - Math.sin(Math.PI * u) * hh, r = u < 0.5 ? -14 * Math.sin(Math.PI * u * 2) : 10 * Math.sin(Math.PI * (u - 0.5) * 2);
+        push(p, x, y, r);
+      }
+    }
+    if (si === 0) push(0.68, sitX, GY, 0);
+  });
+  fkAnim(fig, fr, { duration: D, fill: "both", easing: "linear" });
+  const hopMs = (D * 0.33) / 3, hopMs2 = (D * 0.26) / 3;
+  [[0, hopMs], [D * 0.68, hopMs2]].forEach(([dl, ms]) => {
+    const o = { duration: ms, delay: dl, iterations: 3, easing: "ease-in-out" };
+    fkAnim(fig.querySelector(".b-hind"), [{ transform: "rotate(0)" }, { transform: "rotate(-38deg) translateX(-8px)", offset: 0.4 }, { transform: "rotate(-8deg)", offset: 0.75 }, { transform: "rotate(0)" }], o);
+    fkAnim(fig.querySelector(".b-fore"), [{ transform: "rotate(0)" }, { transform: "rotate(-25deg)", offset: 0.3 }, { transform: "rotate(38deg)", offset: 0.7 }, { transform: "rotate(0)" }], o);
+    fkAnim(fig.querySelector(".b-ear"), [{ transform: "rotate(0)" }, { transform: "rotate(-24deg)", offset: 0.45 }, { transform: "rotate(-6deg)", offset: 0.8 }, { transform: "rotate(0)" }], o);
+    fkAnim(fig.querySelector(".b-ear2"), [{ transform: "rotate(0)" }, { transform: "rotate(-28deg)", offset: 0.45 }, { transform: "rotate(-6deg)", offset: 0.8 }, { transform: "rotate(0)" }], o);
+    fkAnim(fig.querySelector(".b-shadow"), [{ transform: "scaleX(1)", opacity: 1 }, { transform: "scaleX(.6)", opacity: 0.4, offset: 0.5 }, { transform: "scaleX(1)", opacity: 1 }], { ...o, easing: "ease-in-out" });
+  });
+  const sit = { duration: D * 0.35, delay: D * 0.33, fill: "none", easing: "ease-in-out" };
+  fkAnim(fig.querySelector(".b-head"), [{ transform: "rotate(0)" }, { transform: "rotate(-14deg)", offset: 0.15 }, { transform: "rotate(-14deg)", offset: 0.4 }, { transform: "rotate(6deg)", offset: 0.55 }, { transform: "rotate(6deg)", offset: 0.75 }, { transform: "rotate(0)" }], sit);
+  fkAnim(fig.querySelector(".b-ear"), [{ transform: "rotate(0)" }, { transform: "rotate(-16deg)", offset: 0.2 }, { transform: "rotate(4deg)", offset: 0.3 }, { transform: "rotate(-16deg)", offset: 0.6 }, { transform: "rotate(2deg)", offset: 0.7 }, { transform: "rotate(0)" }], sit);
+  fkAnim(fig.querySelector(".b-ear2"), [{ transform: "rotate(0)" }, { transform: "rotate(10deg)", offset: 0.45 }, { transform: "rotate(-4deg)", offset: 0.55 }, { transform: "rotate(0)" }], sit);
+  fkAnim(fig.querySelector(".b-nose"), [{ transform: "translate(0,0)" }, { transform: "translate(-1px,-1.5px)", offset: 0.5 }, { transform: "translate(0,0)" }], { duration: 260, iterations: Math.ceil(D / 260), easing: "ease-in-out" });
+  fkAnim(fig.querySelector(".b-lid"), [{ transform: "scaleY(1)" }, { transform: "scaleY(1)", offset: 0.4 }, { transform: "scaleY(14)", offset: 0.45 }, { transform: "scaleY(1)", offset: 0.5 }, { transform: "scaleY(1)" }], { duration: D * 0.35, delay: D * 0.33 });
+  fkTitle(L, FK_GREET.easter[LANG] || FK_GREET.easter.en, "linear-gradient(180deg,#fff59d 0%,#ffa726 42%,#d81b60 100%)", D * 0.3, D * 0.62);
+  return L.host;
+}
 const FK_FW = { last: 0, midnight: null, host: null };
 const FK_FW_CSS = `
 :host { all: initial; }
@@ -2086,7 +2257,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 `;
 function fkRand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const FK_FW_COLORS = [["#ff5252", "#ffb3b3"], ["#ffd740", "#fff3b0"], ["#69f0ae", "#c8ffe4"], ["#40c4ff", "#b8ecff"], ["#e040fb", "#f6c1ff"], ["#ffffff", "#ffe9a8"], ["#ff9100", "#ffd3a0"]];
-function fkFireworksPlan(seed) {
+function fkFireworksPlan(seed, sc = 1) {
   const r = fkRand(seed), bursts = [];
   const times = [0.1, 0.35, 0.6, 0.6, 0.95, 1.2, 1.45, 1.45, 1.8, 2.05, 2.3, 2.3, 2.6, 2.85, 3.1, 3.1, 3.4, 3.65];
   times.forEach((t0, i) => {
@@ -2095,7 +2266,7 @@ function fkFireworksPlan(seed) {
       const a = (k / n) * Math.PI * 2 + r() * 0.15, sp = 0.55 + r() * 0.45;
       parts.push({ a, sp, tw: r() });
     }
-    bursts.push({ t0, x: (i % 2 ? 0.08 + r() * 0.4 : 0.52 + r() * 0.4), y: 0.12 + r() * 0.36, rise: 0.75 + r() * 0.25, size: 0.2 + r() * 0.14,
+    bursts.push({ t0: t0 * sc, x: (i % 2 ? 0.08 + r() * 0.4 : 0.52 + r() * 0.4), y: 0.12 + r() * 0.36, rise: 0.75 + r() * 0.25, size: 0.2 + r() * 0.14,
       col: FK_FW_COLORS[Math.floor(r() * FK_FW_COLORS.length)], ring: i % 4 === 3, parts });
   });
   return bursts;
@@ -2147,7 +2318,7 @@ function fkFireworks(year, duration = 5500) {
   root.innerHTML = `<style>${FK_FW_CSS}</style><div class="wrap" aria-hidden="true" style="--d:${duration}ms"><canvas></canvas>
     <div class="txt"><div class="t1">Happy New Year</div><div class="t2">${year}</div></div></div>`;
   document.body.appendChild(host);
-  const cv = root.querySelector("canvas"), ctx = cv.getContext("2d"), plan = fkFireworksPlan(Date.now() & 0xffff);
+  const cv = root.querySelector("canvas"), ctx = cv.getContext("2d"), plan = fkFireworksPlan(Date.now() & 0xffff, Math.max(1, (duration - 1900) / 3600));
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const size = () => { cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); };
   size();
@@ -2283,6 +2454,11 @@ class FamilienkalenderCard extends HTMLElement {
     try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) { return false; }
   }
 
+  _speed() {
+    const v = String(this._cfg.animation_speed || "slow").toLowerCase();
+    return v === "normal" || v === "fast" ? v : "slow";
+  }
+
   _maybeNewYear(midnight = false) {
     if (this._cfg.seasonal === false || !this._loaded || !this.isConnected) return;
     const now = fkNow(), m = now.getMonth(), d = now.getDate();
@@ -2301,14 +2477,14 @@ class FamilienkalenderCard extends HTMLElement {
       if (FK_FW.host && FK_FW.host.isConnected) return;
       if (!midnight && Date.now() - FK_FW.last < FK_SEASONAL_GAP) return;
       FK_FW.last = Date.now();
-      FK_FW.host = fkFireworks(year);
+      FK_FW.host = fkFireworks(year, FK_DUR.fw[this._speed()]);
     }, midnight ? 0 : 700);
   }
 
   _maybeSanta() {
     if (this._cfg.seasonal === false || !this._loaded || !this.isConnected) return;
-    const now = fkNow();
-    if (now.getMonth() !== 11 || now.getDate() > 26) return;
+    const now = fkNow(), xmas = now.getMonth() === 11 && now.getDate() <= 26, easter = !xmas && fkIsEaster(now);
+    if (!xmas && !easter) return;
     if (document.visibilityState === "hidden" || this._night || this._inNight(now) || !this.clientWidth) return;
     if (this._motionOff()) return;
     if (this._santaT || (FK_SANTA.host && FK_SANTA.host.isConnected) || Date.now() - FK_SANTA.last < FK_SEASONAL_GAP) return;
@@ -2317,7 +2493,7 @@ class FamilienkalenderCard extends HTMLElement {
       if (!this.isConnected || document.visibilityState === "hidden") return;
       if ((FK_SANTA.host && FK_SANTA.host.isConnected) || Date.now() - FK_SANTA.last < FK_SEASONAL_GAP) return;
       FK_SANTA.last = Date.now();
-      FK_SANTA.host = fkSanta();
+      FK_SANTA.host = xmas ? fkSanta(FK_DUR.santa[this._speed()]) : fkBunny(FK_DUR.bunny[this._speed()]);
     }, 900);
   }
 
