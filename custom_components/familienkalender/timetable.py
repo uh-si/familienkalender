@@ -1,8 +1,3 @@
-"""Stundenpläne: pro Person ein Plan mit eigenem Stundenraster, optional A/B-Wochen.
-
-Gespeichert in .storage/familienkalender.stundenplan (Teil jedes HA-Backups).
-Dazu Ausfall/Vertretung für einzelne Tage und eine Erinnerung am Vorabend.
-"""
 from __future__ import annotations
 
 import logging
@@ -33,7 +28,6 @@ _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 _KEY = re.compile(r"^([0-5])-(\d{1,2})$")
 
-# Vorschlag für neue Pläne (übliches 45-Minuten-Raster)
 DEFAULT_PERIODS = [
     ("08:00", "08:45"), ("08:50", "09:35"), ("09:55", "10:40"), ("10:45", "11:30"),
     ("11:45", "12:30"), ("12:35", "13:20"), ("13:30", "14:15"), ("14:15", "15:00"),
@@ -62,7 +56,6 @@ MSG = {
 
 
 def _fr_ord(n: int) -> str:
-    """Französische Ordnungszahl für „heure“ (weiblich): 1re, 2e, 3e …"""
     return "1re" if n == 1 else f"{n}e"
 
 
@@ -147,7 +140,6 @@ def norm_plan(raw: Any, subject_ids: set[str], user_ids: set[str]) -> dict:
 
 
 def week_type(plan: dict, day: date) -> str:
-    """„A“ oder „B“ – zählt die Wochen ab der Referenz-Montag (A-Woche)."""
     if not plan.get("ab"):
         return "A"
     try:
@@ -159,7 +151,6 @@ def week_type(plan: dict, day: date) -> str:
 
 
 class Timetable:
-    """Speicher und Logik für Stundenpläne."""
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -183,7 +174,6 @@ class Timetable:
         cut = (dt_util.now().date() - timedelta(days=KEEP_CHANGES_DAYS)).isoformat()
         return {"plans": self.plans, "subjects": self.subjects, "changes": [c for c in self.changes if c["date"] >= cut]}
 
-    # ---------------------------------------------------------- Ändern
     def save_plan(self, raw: dict, user_ids: set[str]) -> dict:
         plan = norm_plan(raw, {s["id"] for s in self.subjects}, user_ids)
         if any(p["user"] == plan["user"] and p["id"] != plan["id"] for p in self.plans):
@@ -218,7 +208,6 @@ class Timetable:
             seen.add(s["id"])
             subjects.append(s)
         ids = {s["id"] for s in subjects}
-        # Gelöschte Fächer aus Plänen und Änderungen entfernen
         for p in self.plans:
             for week, cells in p["lessons"].items():
                 p["lessons"][week] = {k: v for k, v in cells.items() if v["s"] in ids}
@@ -255,9 +244,7 @@ class Timetable:
         self.changes = sorted((c for c in self.changes if c["date"] >= cut), key=lambda c: (c["date"], c["p"]))[-MAX_CHANGES:]
         self._save()
 
-    # ---------------------------------------------------------- Auswerten
     def day_lessons(self, plan: dict, day: date) -> list[dict]:
-        """Stunden eines Tages inkl. Ausfall/Vertretung: [{p, start, end, subject, room, kind}]"""
         if day.weekday() >= plan["days"]:
             return []
         subj = {s["id"]: s for s in self.subjects}
@@ -297,7 +284,6 @@ class Timetable:
         lines += notes
         return t["title"](name, t["wd"][day.weekday()]), "\n".join(lines) if lines else t["none"]
 
-    # ---------------------------------------------------------- Vorabend-Erinnerung
     @callback
     def start(self, at: str, is_free: Callable[[date], bool], users: Callable[[], list[dict]]) -> None:
         self.stop()
@@ -343,6 +329,6 @@ class Timetable:
                             "data": {"tag": f"familienkalender-tt-{plan['id']}", "group": "familienkalender"},
                         }, blocking=True)
                         sent += 1
-                    except Exception as err:  # noqa: BLE001
+                    except Exception as err:
                         _LOGGER.warning("Familienkalender: Stundenplan-Erinnerung an %s fehlgeschlagen: %s", svc, err)
         return sent

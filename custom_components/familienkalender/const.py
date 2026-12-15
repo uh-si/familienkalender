@@ -1,8 +1,7 @@
-"""Konstanten für den Familienkalender."""
 from __future__ import annotations
 
 DOMAIN = "familienkalender"
-VERSION = "3.4.0"
+VERSION = "3.5.0"
 MAX_USERS = 10
 
 URL_BASE = "/familienkalender_static"
@@ -15,7 +14,6 @@ STORAGE_KEY_SCHOOL = "familienkalender.schulferien"
 
 SIGNAL_CHANGED = "familienkalender_changed"
 
-# Optionen
 OPT_STATE = "state"
 OPT_SHOW_HOLIDAYS = "show_holidays"
 OPT_SHOW_SCHOOL = "show_school_holidays"
@@ -25,25 +23,25 @@ OPT_PERMISSIONS = "permissions"
 OPT_DEFAULT_PERMISSION = "default_permission"
 OPT_DEFAULT_REMINDERS = "default_reminders"
 OPT_ALLDAY_TIME = "allday_reminder_time"
-OPT_KIOSK = "kiosk_users"            # {ha_user_id: True}
-OPT_KIOSK_TIMEOUT = "kiosk_timeout"  # Minuten bis zur Rückkehr zu „Heute“
-OPT_KIOSK_NIGHT = "kiosk_night"      # nachts abdunkeln
+OPT_KIOSK = "kiosk_users"
+OPT_KIOSK_TIMEOUT = "kiosk_timeout"
+OPT_KIOSK_NIGHT = "kiosk_night"
 OPT_KIOSK_NIGHT_START = "kiosk_night_start"
 OPT_KIOSK_NIGHT_END = "kiosk_night_end"
-OPT_KIOSK_SOLID = "kiosk_solid"      # deckende Farben (gegen Grafikfehler mancher Android-Tablets)
-OPT_TTS_ENGINE = "tts_engine"         # Sprachausgabe für Lautsprecher-Ansagen
-OPT_QUIET_START = "quiet_start"      # Ruhezeit: keine Sprachansagen
+OPT_KIOSK_SOLID = "kiosk_solid"
+OPT_TTS_ENGINE = "tts_engine"
+OPT_QUIET_START = "quiet_start"
 OPT_QUIET_END = "quiet_end"
-OPT_BACKUP = "ics_backup"            # wöchentliche ICS-Sicherung
+OPT_BACKUP = "ics_backup"
 OPT_BACKUP_KEEP = "ics_backup_keep"
-OPT_DAY_START = "day_start"           # Kernzeit Wochen-/Tagesansicht (Stunde)
+OPT_DAY_START = "day_start"
 OPT_DAY_END = "day_end"
-OPT_TT = "timetable"                 # Stundenplan-Funktion anzeigen
-OPT_TT_BLOCKS = "timetable_blocks"   # Schulzeit in Wochen-/Tagesansicht zeigen
-OPT_TT_REMIND = "timetable_remind_time"  # Uhrzeit der Erinnerung am Vorabend
-OPT_SUBS = "subscriptions"           # abonnierte Kalender (ICS-Links)
-OPT_FEEDS = "feeds"                  # Abo-Links für Handy-Kalender {person_id|"all": geheimer Schlüssel}
-OPT_ASSIST = "assist"                # Fragen über Assist beantworten
+OPT_TT = "timetable"
+OPT_TT_BLOCKS = "timetable_blocks"
+OPT_TT_REMIND = "timetable_remind_time"
+OPT_SUBS = "subscriptions"
+OPT_FEEDS = "feeds"
+OPT_ASSIST = "assist"
 
 HOUSEHOLD_ID = "hh"
 HOUSEHOLD_COLOR = "#78909c"
@@ -88,10 +86,8 @@ def default_users() -> list[dict]:
          "speak_media": [], "speak_alexa": []}
         for i in range(MAX_USERS)
     ]
-    # Platz für Termine ohne bestimmte Person (z. B. Müll, Handwerker)
     users.append({"id": HOUSEHOLD_ID, "name": "", "color": HOUSEHOLD_COLOR, "active": True, "notify": [], "lang": "de",
                   "speak_media": [], "speak_alexa": [], "household": True})
-    # Eigene Kategorie für Geburtstage, Jahrestage und Festtage
     users.append({"id": CELEBRATION_ID, "name": "", "color": CELEBRATION_COLOR, "active": True, "notify": [], "lang": "de",
                   "speak_media": [], "speak_alexa": [], "household": False, "celebration": True})
     return users

@@ -1,26 +1,3 @@
-"""Gesetzliche Feiertage, offline berechnet.
-
-Deutschland je Bundesland; Österreich (bundesweit, Auswahl je Bundesland wegen der Schulferien);
-Schweiz je Kanton (Hauptregel); Spanien, Frankreich, Italien und Ungarn landesweit
-(regionale Feiertage dieser Länder sind bewusst nicht enthalten).
-Namen sind deutsch – die Übersetzung in die Anzeigesprache macht i18n.tr_name bzw. die Karte.
-Reines Python, keine Home-Assistant-Abhängigkeit.
-
-Quellen (Stand 12/2026):
-- ES: Estatuto de los Trabajadores art. 37.2, RD 2001/1983 art. 45; Resolución DG Trabajo
-  17.10.2025 (BOE 28.10.2025): 6. Januar in allen Comunidades festgelegt.
-- FR: Code du travail art. L3133-1 (11 fêtes légales).
-- IT: Legge 260/1949 art. 2 (+ L. 54/1977), Legge 151/2025: 4. Oktober ab 2026.
-- HU: Mt. (2012. évi I. tv.) 102. § (1); 24. Dezember ab 2026 (2026. évi LXXII. tv.).
-- AT: Feiertagsruhegesetz 1957 § 1 (Karfreitag seit 2019 kein allgemeiner Feiertag mehr).
-- CH: Bundesamt für Justiz, „Gesetzliche Feiertage in der Schweiz“ (gesetzliche Feiertage und
-  Tage, die wie gesetzliche Feiertage behandelt werden; Hauptregel je Kanton). Abweichend davon
-  nach kantonalem Recht: ZH Ruhetags- und Ladenöffnungsgesetz § 1 (kein Berchtoldstag),
-  AG VV Arbeitsgesetz (Regel der Bezirke Aarau, Brugg, Kulm, Lenzburg, Zofingen), NE Loi sur le
-  dimanche et les jours fériés art. 3. In einigen Kantonen gelten je Bezirk oder Gemeinde andere
-  Tage (z. B. katholische Gemeinden im Aargau, Bucheggberg SO, Le Landeron NE) – die zeigt der
-  Kalender nicht; man trägt sie bei Bedarf als jährlichen Termin ein.
-"""
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -45,17 +22,14 @@ STATES = {
 }
 
 
-# Länder mit landesweiten Feiertagen (Schlüssel wie Bundesländer zweistellig, kollidiert nicht)
 COUNTRIES = {"ES": "Spanien", "FR": "Frankreich", "IT": "Italien", "HU": "Ungarn"}
 
-# Österreich: Bundesländer (ISO 3166-2:AT) → Code der OpenHolidays API
 AT_STATES = {
     "AT-1": ("Burgenland", "AT-BL"), "AT-2": ("Kärnten", "AT-KÄ"), "AT-3": ("Niederösterreich", "AT-NÖ"),
     "AT-4": ("Oberösterreich", "AT-OÖ"), "AT-5": ("Salzburg", "AT-SB"), "AT-6": ("Steiermark", "AT-SM"),
     "AT-7": ("Tirol", "AT-TI"), "AT-8": ("Vorarlberg", "AT-VA"), "AT-9": ("Wien", "AT-WI"),
 }
 
-# Schweiz: Kantone (ISO 3166-2:CH, gleich wie bei der OpenHolidays API)
 CH_CANTONS = {
     "CH-AG": "Aargau", "CH-AI": "Appenzell Innerrhoden", "CH-AR": "Appenzell Ausserrhoden", "CH-BE": "Bern",
     "CH-BL": "Basel-Landschaft", "CH-BS": "Basel-Stadt", "CH-FR": "Freiburg", "CH-GE": "Genf", "CH-GL": "Glarus",
@@ -64,25 +38,19 @@ CH_CANTONS = {
     "CH-TG": "Thurgau", "CH-TI": "Tessin", "CH-UR": "Uri", "CH-VD": "Waadt", "CH-VS": "Wallis", "CH-ZG": "Zug",
     "CH-ZH": "Zürich",
 }
-# Kantone mit kantonsweit einheitlichen Schulferien der Volksschule (EDK/IDES-Übersicht ohne „kommunal“
-# und ohne „Daten variabel“; BL und OW nur mit dokumentierten Ausnahmen, die school.py herausfiltert).
-# In den übrigen Kantonen legen Gemeinden oder Regionen die Ferien fest – dort zeigt der Kalender keine.
 CH_SCHOOL = {"CH-BL", "CH-GE", "CH-GL", "CH-JU", "CH-LU", "CH-NE", "CH-NW", "CH-OW", "CH-SH", "CH-TI",
              "CH-UR", "CH-VD", "CH-ZG"}
 
 
 def is_germany(state: str) -> bool:
-    """True für deutsche Bundesländer."""
     return str(state or "").upper() in STATES
 
 
 def has_school(state: str) -> bool:
-    """Gibt es Schulferien (OpenHolidays API) für diese Auswahl? DE, AT und Kantone mit einheitlichen Ferien."""
     return school_code(state) is not None
 
 
 def school_code(state: str) -> tuple[str, str] | None:
-    """(Land, Gebietscode) für die OpenHolidays API, z. B. ("AT", "AT-WI")."""
     s = str(state or "").upper()
     if s in STATES:
         return "DE", f"DE-{s}"
@@ -94,7 +62,6 @@ def school_code(state: str) -> tuple[str, str] | None:
 
 
 def easter(year: int) -> date:
-    """Ostersonntag (Gauß/Meeus, gregorianisch)."""
     a = year % 19
     b, c = divmod(year, 100)
     d, e = divmod(b, 4)
@@ -109,11 +76,6 @@ def easter(year: int) -> date:
 
 
 def holidays(year: int, state: str, assumption_by: bool = True) -> dict[date, str]:
-    """Feiertage eines Jahres für ein Bundesland.
-
-    assumption_by: Mariä Himmelfahrt in Bayern mitzählen (gilt in Gemeinden
-    mit überwiegend katholischer Bevölkerung, also in den meisten).
-    """
     state = str(state or "BY").upper()
     if state in COUNTRIES:
         return _country(year, state)
@@ -154,7 +116,6 @@ def holidays(year: int, state: str, assumption_by: bool = True) -> dict[date, st
     if state in ("BW", "BY", "NW", "RP", "SL"):
         h[date(year, 11, 1)] = "Allerheiligen"
     if state == "SN":
-        # Mittwoch vor dem 23. November
         d = date(year, 11, 22)
         while d.weekday() != 2:
             d -= timedelta(days=1)
@@ -163,7 +124,6 @@ def holidays(year: int, state: str, assumption_by: bool = True) -> dict[date, st
 
 
 def _country(year: int, c: str) -> dict[date, str]:
-    """Landesweite gesetzliche Feiertage von Spanien, Frankreich, Italien, Ungarn."""
     e = easter(year)
     if c == "ES":
         return {
@@ -231,7 +191,6 @@ def _country(year: int, c: str) -> dict[date, str]:
 
 
 def _austria(year: int) -> dict[date, str]:
-    """Österreich: bundesweite gesetzliche Feiertage (Feiertagsruhegesetz § 1)."""
     e = easter(year)
     return {
         date(year, 1, 1): "Neujahr",
@@ -250,10 +209,6 @@ def _austria(year: int) -> dict[date, str]:
     }
 
 
-# Schweiz: Feiertage je Kanton (Hauptregel). Kürzel: NY Neujahr, B2 Berchtoldstag, E6 Dreikönigstag,
-# J19 Josefstag, GF Karfreitag, EM Ostermontag, L1 1. Mai, A Auffahrt, WM Pfingstmontag, CC Fronleichnam,
-# MH Mariä Himmelfahrt, AS Allerheiligen, IC Mariä Empfängnis, X Weihnachtstag, S Stephanstag.
-# Der 1. August gilt überall. Besondere Tage stehen in _CH_SPECIAL.
 _CH = {
     "CH-ZH": "NY GF EM L1 A WM X S",
     "CH-BE": "NY B2 GF EM A WM X S",
@@ -290,14 +245,12 @@ _CH_NAMES = {
 
 
 def _nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
-    """n-ter Wochentag (0 = Mo) eines Monats."""
     d = date(year, month, 1)
     d += timedelta(days=(weekday - d.weekday()) % 7)
     return d + timedelta(days=7 * (n - 1))
 
 
 def _switzerland(year: int, canton: str) -> dict[date, str]:
-    """Schweiz: Feiertage eines Kantons (Hauptregel, siehe Modulbeschreibung)."""
     e = easter(year)
     fixed = {"NY": date(year, 1, 1), "B2": date(year, 1, 2), "E6": date(year, 1, 6), "J19": date(year, 3, 19),
              "GF": e - timedelta(days=2), "EM": e + timedelta(days=1), "L1": date(year, 5, 1),
@@ -307,13 +260,11 @@ def _switzerland(year: int, canton: str) -> dict[date, str]:
     h: dict[date, str] = {date(year, 8, 1): "Bundesfeiertag"}
     for code in _CH.get(canton, "NY A X").split():
         if code.endswith("*"):
-            # AR, AI: Stephanstag nicht, wenn der Weihnachtstag auf einen Montag oder Freitag fällt
             code = code[:-1]
             if date(year, 12, 25).weekday() in (0, 4):
                 continue
         h[fixed[code]] = _CH_NAMES[code]
     if canton == "CH-GL":
-        # Näfelser Fahrt: erster Donnerstag im April, in der Karwoche eine Woche später
         d = _nth_weekday(year, 4, 3, 1)
         if d == e - timedelta(days=3):
             d += timedelta(days=7)
@@ -321,13 +272,13 @@ def _switzerland(year: int, canton: str) -> dict[date, str]:
     if canton == "CH-OW":
         h[date(year, 9, 25)] = "Bruder-Klausen-Fest"
     if canton == "CH-AI":
-        h[date(year, 9, 22)] = "Mauritiustag"  # im inneren Landesteil
+        h[date(year, 9, 22)] = "Mauritiustag"
     if canton == "CH-TI":
         h[date(year, 6, 29)] = "Peter und Paul"
     if canton == "CH-VD":
-        h[_nth_weekday(year, 9, 6, 3) + timedelta(days=1)] = "Bettagsmontag"  # Montag nach dem 3. Sonntag im September
+        h[_nth_weekday(year, 9, 6, 3) + timedelta(days=1)] = "Bettagsmontag"
     if canton == "CH-GE":
-        h[_nth_weekday(year, 9, 6, 1) + timedelta(days=4)] = "Genfer Bettag"  # Donnerstag nach dem 1. Sonntag im September
+        h[_nth_weekday(year, 9, 6, 1) + timedelta(days=4)] = "Genfer Bettag"
         h[date(year, 12, 31)] = "Wiederherstellung der Republik (Genf)"
     if canton == "CH-NE":
         h[date(year, 3, 1)] = "Ausrufung der Republik (Neuenburg)"
@@ -341,7 +292,6 @@ def _switzerland(year: int, canton: str) -> dict[date, str]:
 
 
 def holidays_between(start: date, end: date, state: str, assumption_by: bool = True) -> list[dict]:
-    """Feiertage im Zeitraum [start, end) als Liste {date, name}."""
     out = []
     for y in range(start.year, end.year + 1):
         for d, n in holidays(y, state, assumption_by).items():

@@ -1,15 +1,10 @@
-/*
- * Familienkalender – Dashboard-Karte für Home Assistant
- * Eigenständig, keine externen Abhängigkeiten.
- */
 (() => {
-const FK_CARD_VERSION = "3.4.0";
+const FK_CARD_VERSION = "3.5.0";
 
-/* ---------- Sprachen: Deutsch (Standard), Ungarisch, Englisch, Spanisch, Französisch, Italienisch ---------- */
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
-const frDay = (d) => (d === 1 ? "1er" : String(d));          // „1er décembre“
-const itDay = (d) => (d === 1 ? "1º" : String(d));           // „1º dicembre“
-const itAl = (d) => (d === 8 || d === 11 ? "all'" : "al ");  // „fino all'8“, „fino all'11“, sonst „fino al 3“
+const frDay = (d) => (d === 1 ? "1er" : String(d));
+const itDay = (d) => (d === 1 ? "1º" : String(d));
+const itAl = (d) => (d === 8 || d === 11 ? "all'" : "al ");
 const I18N = {
   de: {
     wd: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
@@ -633,7 +628,6 @@ const I18N = {
   },
 };
 
-/* Feiertage und Ferien kommen auf Deutsch – hier übersetzt */
 const HOLIDAY_NAMES = {
   "Neujahr": {"en": "New Year's Day", "hu": "Újév", "es": "Año Nuevo", "fr": "Jour de l'an", "it": "Capodanno"},
   "Heilige Drei Könige": {"en": "Epiphany", "hu": "Vízkereszt", "es": "Epifanía del Señor", "fr": "Épiphanie", "it": "Epifania"},
@@ -724,7 +718,7 @@ const pickLang = (cfgLang, hass) => {
   for (const c of cands) {
     const k = String(c || "").toLowerCase().slice(0, 2);
     if (I18N[k]) return k;
-    if (c) break; // gesetzte, aber nicht unterstützte Sprache → Englisch
+    if (c) break;
   }
   return "en";
 };
@@ -742,17 +736,15 @@ const trName = (n) => {
 };
 const REMINDER_MIN = [0, 5, 15, 30, 60, 120, 1440, 2880, 10080];
 const FREQ_KEYS = ["", "daily", "weekly", "monthly", "yearly"];
-const FE_ID = "fe"; // Kategorie Geburts- & Festtage
+const FE_ID = "fe";
 const fkUName = (u) => (u ? (u.name || (u.celebration ? T.celebration : (u.household ? T.household : "?"))) : "?");
 const RMODES = ["", "daily", "weekly", "biweekly", "monthly", "yearly", "custom"];
-// Lesbarer Text einer Wiederholung, z. B. „Alle 2 Wochen: Di, Do“
 const recLabel = (rec) => {
   if (!rec || !rec.freq) return "";
   const n = Number(rec.interval) || 1;
   const base = n > 1 ? T.every(n, rec.freq) : T.freqs[Math.max(0, FREQ_KEYS.indexOf(rec.freq))];
   return rec.byday && rec.byday.length ? `${base}: ${rec.byday.map((d) => T.wd[d]).join(", ")}` : base;
 };
-// Auswahl im Formular aus einer gespeicherten Wiederholung ableiten
 const recMode = (rec, startYmd) => {
   if (!rec || !rec.freq) return "";
   const n = Number(rec.interval) || 1, bd = rec.byday || [];
@@ -763,8 +755,6 @@ const recMode = (rec, startYmd) => {
   return "custom";
 };
 
-/* ---------- Hilfsfunktionen ---------- */
-// Kürzel: erste zwei Buchstaben, z. B. „Papa“ → „Pa“ (Umlaute/Akzente bleiben erhalten)
 const initials = (name) => {
   const ch = Array.from(String(name || "?").trim().replace(/\s+/g, ""));
   return (ch[0] || "?").toLocaleUpperCase() + (ch[1] || "").toLocaleLowerCase();
@@ -778,7 +768,6 @@ const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); r
 const sow = (d) => addDays(sod(d), -((d.getDay() + 6) % 7));
 const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-/* ----- Schnell-Eingabe: „Zahnarzt Max Di 15 Uhr“ → Termin-Entwurf (de/en/hu) ----- */
 const QB = "(?<![\\p{L}\\p{N}])", QE = "(?![\\p{L}\\p{N}])";
 const QA = {
   de: {
@@ -905,25 +894,19 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
   const wdIdx = (str) => L.wd.findIndex((names) => new RegExp(`^(?:${names.join("|")})\\.?$`, "iu").test(str.trim()));
   const nextWd = (i, force) => { let diff = (i - ((today.getDay() + 6) % 7) + 7) % 7; if (force && diff === 0) diff = 7; return addDays(today, diff); };
   const fixYear = (d, explicit) => (!explicit && d < addDays(today, -1) ? new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()) : d);
-  // Ort: „@ Sporthalle“
   take("\\s@\\s*([^@]+?)\\s*$", (m) => { res.location = m[1].trim(); });
-  // Wiederholung
   for (const [re, freq, n] of L.rec) if (take(QB + re + QE, () => { res.rec = { freq, interval: n }; })) break;
   if (!res.rec) take(QB + L.recN + QE, (m) => {
     const u = Object.entries(L.units).find(([k]) => m[2].toLowerCase().startsWith(k));
     res.rec = { freq: u ? u[1] : "weekly", interval: Math.max(1, Math.min(99, +m[1])) };
   });
-  // „jeden Dienstag und Donnerstag“ / „montags“ / „every Monday“ / „minden hétfőn“
   const byRe = `${QB}${L.every}((?:${allWd})\\.?(?:${L.and}(?:${allWd})\\.?)*)${QE}`;
-  // „montags“/„mondays“ = jede Woche; in Sprachen ohne eigene Form (hu, es, fr, it) nur mit „jeden/cada/chaque/ogni …“
   const plural = L.plural === false ? null : `${QB}((?:${L.wd.map((n) => n[0]).join("|")})(?:${L.and}(?:${L.wd.map((n) => n[0]).join("|")}))*)${QE}`;
   const byday = (str) => str.split(new RegExp(L.and, "iu")).map(wdIdx).filter((i) => i >= 0);
   if (!take(byRe, (m) => { const b = byday(m[1]); if (!b.length) return false; res.rec = { freq: "weekly", interval: res.rec?.interval || 1, byday: b }; })) {
     if (plural) take(plural, (m) => { const b = byday(m[1]); if (!b.length) return false; res.rec = { freq: "weekly", interval: res.rec?.interval || 1, byday: b }; });
   }
-  // Datum: Spanne „3.–5.12.“, dann einzelnes Datum
   const ymdOk = (y, mo, d) => { const x = new Date(y, mo - 1, d); return x.getMonth() === mo - 1 && x.getDate() === d ? x : null; };
-  // „24.12.–2.1.“ (über Monats-/Jahresgrenze)
   if (lang !== "hu") take(QB + "(\\d{1,2})\\.(\\d{1,2})\\.\\s*(?:-|–|bis)\\s*(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})?" + "(?![\\p{N}])", (m) => {
     const y2 = m[5] ? (+m[5] < 100 ? 2000 + +m[5] : +m[5]) : null;
     let a = ymdOk(y2 && +m[2] > +m[4] ? y2 - 1 : (y2 || today.getFullYear()), +m[2], +m[1]);
@@ -945,15 +928,12 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
     const D = "(\\d{1,2})(?:er|º)?", DE = "\\s+(?:de\\s+)?", END = "(?![\\p{L}\\p{N}])";
     const span = (a, b) => { if (!a || !b) return false; a = fixYear(a, false); if (b < a) b = new Date(b.getFullYear() + 1, b.getMonth(), b.getDate()); if (b < a) return false; res.date = a; res.date2 = b; };
     const y = today.getFullYear();
-    // „del 24 de diciembre al 2 de enero“ / „du 24 décembre au 2 janvier“ / „dal 24 dicembre al 2 gennaio“
     take(QB + L.rng.from + D + DE + `(${monRe})\\.?\\s*` + L.rng.to + "\\s*" + D + DE + `(${monRe})\\.?` + END,
       (m) => span(ymdOk(y, monIdx(m[2]), +m[1]), ymdOk(y, monIdx(m[4]), +m[3])));
-    // „del 24 al 26 de diciembre“ / „du 24 au 26 décembre“ / „dall'8 all'11 dicembre“
     if (!res.date) take(QB + L.rng.from + D + "\\s*" + L.rng.to + "\\s*" + D + DE + `(${monRe})\\.?` + END, (m) => {
       const mo = monIdx(m[3]); const a = ymdOk(y, mo, +m[1]), b = ymdOk(y, mo, +m[2]);
       return a && b && b >= a ? span(a, b) : false;
     });
-    // „24/12–2/1“
     if (!res.date) take(QB + L.rng.from + "(\\d{1,2})/(\\d{1,2})\\s*" + L.rng.to + "\\s*(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?" + END, (m) => {
       const y2 = m[5] ? (+m[5] < 100 ? 2000 + +m[5] : +m[5]) : null;
       const a = ymdOk(y2 && +m[2] > +m[4] ? y2 - 1 : (y2 || y), +m[2], +m[1]); if (!a) return false;
@@ -961,7 +941,6 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
       if (!b) return false; res.date = y2 ? a : fixYear(a, false); res.date2 = y2 ? b : (res.date > a ? new Date(b.getFullYear() + 1, b.getMonth(), b.getDate()) : b);
     });
   }
-  // Spanne mit Monatsnamen auf Englisch/Ungarisch: „Dec 24 - Jan 2“, „24 Dec - 2 Jan“, „Dec 24-26“, „dec. 24 - jan. 2“
   if (!res.date && (lang === "en" || lang === "hu")) {
     const y = today.getFullYear(), END = "(?![\\p{L}\\p{N}])";
     const M = `(${monRe})\\.?\\s*`, D = lang === "hu" ? "(\\d{1,2})\\.?(?:-?(?:[aáeé]?t[óő]l|j[eé]t[óő]l|[aáeé]?ig|j[eé]ig))?" : "(\\d{1,2})(?:st|nd|rd|th)?";
@@ -983,7 +962,6 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
       : [["(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})?", (m) => ymdOk(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(), +m[2], +m[1]), null],
         [`(\\d{1,2})(?:\\.|st|nd|rd|th|er|º)?\\s+(?:de\\s+)?(${monRe})\\.?`, (m) => ymdOk(today.getFullYear(), monIdx(m[2]), +m[1]), false],
         ...(L.monFirst === false ? [] : [[`(${monRe})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?`, (m) => ymdOk(today.getFullYear(), monIdx(m[1]), +m[2]), false]]),
-        // Tag/Monat(/Jahr) – es, fr, it
         ...(L.dmy ? [["(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?", (m) => ymdOk(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(), +m[2], +m[1]), null]] : []),
         ...(lang === "en" ? [["(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?", (m) => ymdOk(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(), +m[1], +m[2]), null]] : [])];
     for (const [re, fn, explicit] of pats) {
@@ -991,19 +969,15 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
     }
   }
   if (!res.date) for (const [word, off] of L.rel) if (take(QB + word + QE, () => { res.date = addDays(today, off); })) break;
-  // Wochentag, ggf. „nächsten …“ davor oder „… prochain / que viene / prossimo“ danach
   if (!res.date) take(`${QB}(?:(${L.next})${L.on}|${L.on}(${L.next})?)(${allWd})\\.?(?:\\s+(${L.nextAfter || "(?!)"}))?${QE}`, (m) => {
     const i = wdIdx(m[3]); if (i < 0) return false; res.date = nextWd(i, !!(m[1] || m[2] || m[4]));
   });
-  // Uhrzeit (Spanne zuerst)
-  // am/pm (en) bzw. „de la tarde/noche“ (es): Nachmittag/Abend → +12 h
   const toMin = (h, m, ap) => {
     let H = +h;
     if (ap) { ap = ap.toLowerCase(); const pm = ap === "pm" || /tarde|noche/.test(ap); if (pm && H < 12) H += 12; if (ap === "am" && H === 12) H = 0; }
     return H <= 24 && +(m || 0) < 60 ? H * 60 + +(m || 0) : null;
   };
   const okRange = (a, b) => a !== null && b !== null && b > a;
-  // Dauer („für 2 Std“, „pendant 2 h“) – im Französischen vor der Uhrzeit, sonst würde „2 h“ als 2:00 gelesen
   const takeDur = () => { for (const [re, f] of L.dur) if (take(QB + re + QE, (m) => { const v = parseFloat(m[1].replace(",", ".")) * f; if (!(v > 0 && v <= 24 * 60)) return false; res.dur = Math.round(v); })) break; };
   if (L.durFirst) takeDur();
   if (lang === "en") {
@@ -1012,40 +986,33 @@ function fkQuick(text, lang, users, uname, now = new Date()) {
     take(QB + L.range + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], m[4]); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
   }
   if (res.time === null) take(QB + L.range2 + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], m[4]); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
-  // gemischte Spanne mit Bindestrich, eine Seite mit Minuten: „17-18:30“, „17:30-19“ (alle Sprachen)
   if (res.time === null) take(QB + "(\\d{1,2})(?::(\\d{2}))?\\s*[-–]\\s*(\\d{1,2}):(\\d{2})" + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], m[4]); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
   if (res.time === null) take(QB + "(\\d{1,2}):(\\d{2})\\s*[-–]\\s*(\\d{1,2})(?![:.]?\\d)" + QE, (m) => { const a = toMin(m[1], m[2]), b = toMin(m[3], null); if (!okRange(a, b)) return false; res.time = a; res.end = b; });
   if (res.time === null) for (const re of L.time) if (take(QB + re + QE, (m) => { const t = toMin(m[1], m[2], lang === "en" || lang === "es" ? m[3] : null); if (t === null || t >= 1440) return false; res.time = t; })) break;
   if (!L.durFirst) takeDur();
-  // Personen
   if (take(QB + L.all + QE, () => { res.users = users.filter((u) => !u.household && !u.celebration).map((u) => u.id); })) {}
   const words = () => w.split(/[\s,;:!?()]+/).filter(Boolean);
   for (const u of users) {
     const name = String(uname(u) || "").trim();
     if (!name || res.users.includes(u.id)) continue;
     const fold = (x) => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-    // Haushalt/Feiertage ohne eigenen Namen: nur der vollständige Name zählt
-    // (sonst würde „Cumpleaños de la abuela“ zu „Cumpleaños y celebraciones“ und das Wort verschwände aus dem Titel)
     if (!u.name && (u.household || u.celebration) && /\s/.test(name)) {
       const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
       if (take(QB + esc + QE, () => {})) res.users.push(u.id);
       continue;
     }
     const first = fold(name.split(/\s+/)[0]);
-    // auch mit Endung: „Lenas“, „Maxnak“, „Lenának“
     const word = words().find((x) => { const lx = fold(x); return lx === first || (first.length >= 3 && lx.startsWith(first) && lx.length - first.length <= 4); });
     if (word) {
       res.users.push(u.id);
       w = w.replace(new RegExp(`${QB}(?:für\\s+|for\\s+|bei\\s+${L.forWho ? `|${L.forWho}\\s+` : ""})?${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${QE}`, "iu"), " ");
     }
   }
-  // Titel = Rest, Füllwörter am Rand weg
   let t = w.replace(/\s+/g, " ").trim();
   const glue = new RegExp(`^(?:(?:${L.glue.map((g) => g.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?:\\s+|$))+|(?:\\s+(?:${L.glue.map((g) => g.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")}))+$`, "iu");
   for (let i = 0; i < 3; i++) t = t.replace(glue, "").trim();
   t = t.replace(/^[,;·\-–\s]+|[,;·\-–\s]+$/g, "");
   res.title = t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
-  // Termin zusammensetzen
   if (res.rec && res.rec.byday && !res.date) res.date = nextWd(res.rec.byday[0], false);
   const birthday = L.bday.test(res.title) || res.users.includes("fe");
   if (birthday && !res.rec) res.rec = { freq: "yearly", interval: 1 };
@@ -1084,7 +1051,6 @@ const hexRgb = (hex) => {
   const v = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
   return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
 };
-/* Farbe (beliebiges CSS-Format, auch halbtransparent) deckend auf Untergrund mischen → "rgb(r,g,b)" */
 let _fkCtx = null;
 const flatten = (fg, bg) => {
   try {
@@ -1108,12 +1074,9 @@ const textOn = (hex) => {
 };
 const longDate = (d) => T.longDate(T.wdLong[(d.getDay() + 6) % 7], d.getDate(), T.months[d.getMonth()], d.getFullYear());
 
-/* ---------- Styles ---------- */
 const STYLE = `
 :host { display:block; --fk-radius:12px; --fk-hour:52px; --fk-red:#d93025; --fk-ferien-strong:#2e9e5a;
     --fk-ferien:rgba(46,160,90,.09); --fk-ferien-other:rgba(46,160,90,.09); --fk-band:rgba(46,158,90,.55); --fk-dim:var(--secondary-text-color,#9e9e9e); }
-/* Optional (Wandtablet → „Deckende Farben“): alle Flächen deckend, per JS aus dem Theme berechnet.
-   Halbtransparente Farben erzeugen auf manchen Android-Tablets (Mali-GPU, Fully Kiosk) hellere Kästchen. */
 
 * { box-sizing:border-box; }
 .card { overflow:clip; }
@@ -1122,7 +1085,6 @@ const STYLE = `
   border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color, var(--fk-line, var(--divider-color,#e0e0e0)));
   font-family:var(--paper-font-body1_-_font-family, var(--ha-font-family-body, Roboto, "Segoe UI", sans-serif)); position:relative; }
 button { font:inherit; color:inherit; cursor:pointer; }
-/* Kopfzeile */
 .top { display:flex; align-items:center; gap:12px; padding:14px 16px 8px; flex-wrap:wrap; }
 .nav { display:flex; align-items:center; gap:4px; }
 .icon-btn { width:38px; height:38px; border-radius:50%; border:none; background:transparent; display:inline-flex; align-items:center; justify-content:center; }
@@ -1147,7 +1109,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .narrow .ro { order:2; padding:8px; }
 .narrow .ro span { display:none; }
 .add-top svg { width:20px; height:20px; fill:currentColor; }
-/* Personen-Leiste */
 .chips { display:flex; gap:8px; padding:4px 16px 12px; overflow-x:auto; scrollbar-width:none; }
 .chips::-webkit-scrollbar { display:none; }
 .chip { display:inline-flex; align-items:center; gap:7px; padding:5px 12px 5px 6px; border-radius:18px; font-size:14px; white-space:nowrap;
@@ -1158,7 +1119,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .solid .chip.off { opacity:1; color:var(--secondary-text-color,#888); border-style:dashed; }
 .chip.off .dot { background:transparent !important; border:2px solid currentColor; color:inherit !important; }
 .chip.extra .dot { border-radius:5px; }
-/* Monat */
 .month { display:grid; border-top:1px solid var(--fk-line, var(--divider-color,#e0e0e0)); }
 .month.wk { grid-template-columns:34px repeat(7, 1fr); }
 .month.nowk { grid-template-columns:repeat(7, 1fr); }
@@ -1172,7 +1132,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .cell.ferien { background-image:linear-gradient(var(--fk-ferien), var(--fk-ferien)); }
 .solid .cell.other.ferien { background-image:linear-gradient(var(--fk-ferien-other), var(--fk-ferien-other)); }
 .cell.sel { box-shadow:inset 0 0 0 2px var(--primary-color,#03a9f4); }
-/* Mehrere Tage markieren */
 [data-rd] { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 .cell.rng::after, .tg-head .rng::after { content:""; position:absolute; inset:0; background:var(--primary-color,#03a9f4); opacity:.14; pointer-events:none; }
 .tg-head > div { position:relative; }
@@ -1190,7 +1149,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .cell.today .dnum { background:var(--primary-color,#03a9f4); color:var(--text-primary-color,#fff); }
 .hname { font-size:11px; color:var(--fk-red); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .flabel.in { margin:0 0 0 2px !important; }
-/* Monat (breit): Wochenzeilen; mehrtägige Termine und Ferien als durchgehende Balken (keine Nähte an Zellgrenzen) */
 .month.mw { display:block; }
 .mrow { display:grid; position:relative; }
 .mw.wk .mrow { grid-template-columns:34px repeat(7, minmax(0, 1fr)); }
@@ -1220,13 +1178,11 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .dots i { width:8px; height:8px; border-radius:50%; display:block; }
 .more { font-size:12px; color:var(--secondary-text-color,#666); padding:2px 6px; font-weight:500; }
 .more:hover { text-decoration:underline; }
-/* Mobile Monat */
 .narrow .cell { min-height:56px; padding:3px 1px; text-align:center; }
 .narrow .chead { justify-content:center; }
 .narrow .mdots { display:flex; justify-content:center; gap:3px; flex-wrap:wrap; padding:0 2px; }
 .narrow .mdots i { width:7px; height:7px; border-radius:50%; display:block; }
 .narrow .mdots b { font-size:9px; color:var(--secondary-text-color,#888); line-height:7px; }
-/* Agenda */
 .agenda { padding:6px 12px 90px; }
 .ag-day { padding:14px 4px 4px; font-size:13px; font-weight:600; color:var(--secondary-text-color,#666); display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
 .ag-day.today { color:var(--primary-color,#03a9f4); }
@@ -1246,7 +1202,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .tag { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; padding:1px 8px 1px 3px; border-radius:10px; background:var(--fk-bg, var(--card-background-color,#fff)); }
 .tag i { width:10px; height:10px; border-radius:50%; display:block; }
 .empty { padding:18px 6px; color:var(--secondary-text-color,#888); font-size:14px; }
-/* Zeitraster */
 .tg { border-top:1px solid var(--fk-line, var(--divider-color,#e0e0e0)); }
 .tg-head, .tg-all, .tg-body { display:grid; }
 .tg-head > div { text-align:center; padding:8px 2px 6px; min-width:0; }
@@ -1275,22 +1230,17 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .tev .t { opacity:.8; font-variant-numeric:tabular-nums; }
 .now { position:absolute; left:-1px; right:0; height:2px; background:var(--fk-red); z-index:3; pointer-events:none; }
 .now::before { content:""; position:absolute; left:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background:var(--fk-red); }
-/* FAB */
 .wide .fab-wrap { display:none; }
-/* Ziehen & Verschieben */
 .tev { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .tev .rs { position:absolute; left:0; right:0; bottom:0; height:8px; cursor:ns-resize; }
 .tev.dragging { opacity:.85; box-shadow:0 6px 18px rgba(0,0,0,.25); z-index:4; transition:none; }
 .tev.armed { outline:2px solid var(--primary-color,#03a9f4); }
 .tev.ghost { opacity:.35; }
-/* Rückgängig in der Meldung */
 .toast { display:flex; align-items:center; gap:14px; }
 .toast button { border:none; background:transparent; color:#8ad4ff; font-weight:600; font-size:14px; padding:2px 4px; cursor:pointer; text-transform:uppercase; }
-/* Wandtablet-Modus */
 .tl, .tr { display:flex; align-items:center; gap:12px; min-width:0; }
 .tl { flex:1; }
 .tr { flex:none; }
-/* Uhr mittig; wird es eng, behalten die Knöpfe rechts ihre volle Breite */
 .top.kiosk { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr); }
 .top.kiosk .tr { justify-content:flex-end; }
 .top.kiosk .title { min-width:0; overflow:hidden; text-overflow:ellipsis; }
@@ -1299,9 +1249,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .clockbox .clk { font-size:28px; font-weight:400; line-height:1.1; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
 .clockbox .kdate { font-size:14.5px; color:var(--secondary-text-color,#666); }
 .narrow .tl, .narrow .tr { display:contents; }
-/* Schmalere Tablets: Datum ausblenden, Knopf nur mit „+“ */
 .card { container-type:inline-size; }
-/* Kopfzeile eng: Symbole dichter, damit auch der Stundenplan-Knopf Platz hat */
 @container (max-width: 1450px) {
   .top.kiosk .icon-btn { width:34px; }
   .top.kiosk [data-a=search], .top.kiosk [data-a=menu] { margin-left:-6px; }
@@ -1320,7 +1268,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .clockbox .kd-s { display:none; }
 @container (max-width: 1500px) { .top.kiosk .clockbox .kd-l { display:none; } .top.kiosk .clockbox .kd-s { display:inline; } }
 @container (max-width: 1150px) { .top.kiosk .clockbox .kd-s { display:none; } }
-/* Normaler Modus auf Tablets: Kopfzeile verdichten statt überlappen */
 @container (max-width: 1120px) { .wide .top:not(.kiosk) .add-top { padding:8px; border-radius:50%; font-size:0; gap:0; } .wide .top:not(.kiosk) .seg button { padding:7px 12px; } .wide .top:not(.kiosk) .title small { display:none; } }
 @container (max-width: 1300px) { .top.kiosk .title .ovt { display:block; font-size:16px; line-height:1.2; white-space:normal; } .top.kiosk .title .ovt > span { display:inline-block; white-space:nowrap; } }
 @container (max-width: 1150px) { .wide .top .title .ovt { display:block; font-size:16px; line-height:1.2; white-space:normal; } .wide .top .title .ovt > span { display:inline-block; white-space:nowrap; } }
@@ -1348,12 +1295,10 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .scope { display:flex; flex-direction:column; gap:10px; }
 .scope .btn { text-align:left; border:1px solid var(--fk-line, var(--divider-color,#ddd)); border-radius:12px; padding:14px 16px; color:var(--primary-text-color,#212121); }
 .age { display:inline-block; margin-left:4px; opacity:.85; font-weight:500; }
-/* „+“ bleibt innerhalb der Karte und klebt beim Scrollen am unteren Rand */
 .fab-wrap { position:sticky; bottom:16px; height:0; display:flex; justify-content:flex-end; align-items:flex-end; padding-right:16px; pointer-events:none; z-index:5; }
 .fab { position:relative; pointer-events:auto; width:60px; height:60px; border-radius:18px; border:none; z-index:5;
   background:var(--primary-color,#03a9f4); color:var(--text-primary-color,#fff); box-shadow:0 4px 14px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; }
 .fab svg { width:30px; height:30px; fill:currentColor; }
-/* Dialog */
 .ovl { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:20; display:flex; align-items:center; justify-content:center; padding:16px; animation:fade .15s; }
 @keyframes fade { from { opacity:0; } }
 .dlg { background:var(--fk-bg, var(--card-background-color,#fff)); color:var(--primary-text-color,#212121); border-radius:20px; width:min(560px, 100%); max-height:92vh; display:flex; flex-direction:column; box-shadow:0 12px 40px rgba(0,0,0,.3); }
@@ -1461,7 +1406,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .toast { position:fixed; left:50%; bottom:100px; transform:translateX(-50%); background:#323232; color:#fff; padding:10px 18px; border-radius:10px; font-size:14px; z-index:30; }
 .loading { position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg, transparent, var(--primary-color,#03a9f4), transparent); background-size:50% 100%; animation:ld 1s linear infinite; }
 @keyframes ld { from { background-position:-50% 0; } to { background-position:150% 0; } }
-/* Schmal */
 .narrow .top { padding:10px 10px 6px; gap:6px; }
 .narrow .title { font-size:19px; order:1; min-width:0; flex:1 1 0; overflow:hidden; text-overflow:ellipsis; }
 .narrow .title small { display:none; }
@@ -1472,7 +1416,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .narrow .top [data-a=menu] { order:2; margin-left:-4px; }
 .narrow .top [data-a=search] { order:2; margin-left:-6px; }
 .icon-btn.on { background:var(--primary-color,#03a9f4); color:var(--text-primary-color,#fff); }
-/* Übersicht */
 .narrow .title .ovt { display:block; font-size:16px; line-height:1.2; white-space:normal; }
 .narrow .title .ovt > span { display:inline-block; white-space:nowrap; }
 .ovbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 16px 10px; }
@@ -1484,7 +1427,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .ag-item .when small { display:block; font-size:11.5px; color:var(--secondary-text-color,#777); white-space:nowrap; }
 .ov-fer { display:flex; align-items:center; gap:8px; margin:2px 16px; padding:6px 10px; border-radius:8px; font-size:13px; color:var(--fk-ferien-strong); background:var(--fk-ferien); }
 .narrow .ov-fer { margin:2px 10px; }
-/* Suche */
 .sbar { display:flex; align-items:center; gap:8px; margin:0 16px 10px; padding:0 6px 0 12px; height:42px; border-radius:21px;
   border:2px solid var(--primary-color,#03a9f4); background:var(--fk-bg, var(--card-background-color,#fff)); }
 .narrow .sbar { margin:0 10px 8px; }
@@ -1507,7 +1449,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .ddghost { position:fixed !important; z-index:60; pointer-events:none !important; opacity:.92; margin:0 !important; box-shadow:0 8px 20px rgba(0,0,0,.35); transform:rotate(-1.5deg); grid-column:auto !important; grid-row:auto !important; }
 .ddsrc { opacity:.35; }
 .ddover { box-shadow:inset 0 0 0 2px var(--primary-color,#03a9f4) !important; background-color:${"rgba(3,169,244,.10)"} !important; }
-/* Benutzerdefinierte Wiederholung */
 .row.rec-custom { margin-top:10px; display:flex; align-items:center; justify-content:flex-start; gap:8px; }
 .row.rec-custom > * { flex:none; }
 .row.rec-custom > span { flex:none; width:auto; }
@@ -1515,7 +1456,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .rec-custom > span { font-size:14px; color:var(--secondary-text-color,#666); }
 .row.rec-custom .rec-n { width:76px; }
 .rec-days { margin-top:8px; } .rec-days .pills { margin-top:4px; } .rec-days .pill { min-width:40px; justify-content:center; }
-/* Drucken / PDF */
 .dlg-print { width:min(720px, 100%); }
 .prow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
 .pnav { display:flex; align-items:center; gap:2px; margin-left:auto; }
@@ -1534,7 +1474,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .pacts .btn { text-decoration:none; text-align:left; display:flex; align-items:center; justify-content:flex-start; }
 .pacts .btn:not(.pri) { border:1px solid var(--fk-line, var(--divider-color,#ddd)); }
 .pacts .btn.ok { color:#2e7d32; border-color:#2e7d32; }
-/* Stundenplan */
 .tt { padding:0 16px 16px; }
 .narrow .tt { padding:0 10px 12px; }
 .ttbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:2px 0 12px; }
@@ -1589,7 +1528,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .tt-empty p { max-width:460px; margin:0 auto 16px; line-height:1.45; }
 .tt-empty .btn svg { width:18px; height:18px; fill:currentColor; vertical-align:-4px; margin-right:6px; }
 .ttstripe { position:absolute; width:4px; border-radius:2px; opacity:.7; }
-.ttstripe::after { content:""; position:absolute; top:0; bottom:0; left:-2px; right:-2px; } /* etwas breiter zum Darüberfahren */
+.ttstripe::after { content:""; position:absolute; top:0; bottom:0; left:-2px; right:-2px; }
 .dlg-wide { width:min(680px, 100%); }
 .tt-link { padding:8px 4px; display:inline-flex; align-items:center; gap:6px; margin-top:4px; }
 .tt-link svg { width:18px; height:18px; fill:currentColor; }
@@ -1645,9 +1584,6 @@ const ICON = {
 };
 const svg = (p) => `<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
 
-/* ---------- Kalenderblatt (A4 quer) zum Drucken und als PDF ----------
-   Wird komplett selbst gezeichnet (Canvas, Maße in Millimetern). So sieht das Blatt
-   auf jedem Gerät gleich aus, braucht keine Zusatzbibliothek und kein Internet. */
 const FK_FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, "DejaVu Sans", sans-serif';
 const FK_PAGE = { w: 297, h: 210 };
 const FK_DPI300 = 300 / 25.4;
@@ -1694,7 +1630,6 @@ const fkSheet = (m) => {
   const sel = new Set(m.users.map((u) => u.id));
   const uOf = (ev) => (ev.users || []).map((id) => m.users.find((u) => u.id === id)).filter(Boolean);
   const colsOf = (ev) => { const c = uOf(ev).map((u) => u.color); return c.length ? c : ["#888888"]; };
-  // Kürzel für Schwarz-weiß; gleiche Kürzel (Mama/Max) werden auf drei Buchstaben verlängert
   const iniMap = new Map();
   m.users.forEach((u) => {
     const nm = fkUName(u), i2 = initials(nm);
@@ -1710,7 +1645,6 @@ const fkSheet = (m) => {
   const ferOn = (d) => { const t = sod(d); return m.ferien.find((f) => f._s <= t && f._e > t) || null; };
   const red = (d) => d.getDay() === 0 || !!holOn(d);
 
-  // Spuren für ganztägige/mehrtägige Termine (wie in der Karte)
   const lanesFor = (ws, n) => {
     const we = addDays(ws, n);
     const list = evs.filter((ev) => isBar(ev) && ev._s < we && ev._e > ws).map((ev) => {
@@ -1745,7 +1679,6 @@ const fkSheet = (m) => {
     return cols.length * (r * 2 + 0.35) + 0.6;
   };
 
-  // Kopf: Titel, Personen-Legende
   font(9, 700); x.fillStyle = C.ink; x.fillText(m.title, M, 18.5);
   let tx = M + x.measureText(m.title).width;
   if (m.subtitle) { font(4.2, 500); x.fillStyle = C.sub; x.fillText(m.subtitle, tx + 4, 18.5); }
@@ -1762,7 +1695,6 @@ const fkSheet = (m) => {
     } else { lx -= 4.6; x.fillStyle = u.color; x.beginPath(); x.arc(lx + 1.8, 16.6, 1.8, 0, Math.PI * 2); x.fill(); }
     lx -= 4.5;
   });
-  // Fuß
   font(2.6); x.fillStyle = C.sub;
   x.fillText("Familienkalender", M, H - 4.5);
   const pr = T.printedOn(new Date().toLocaleDateString(T.locale, { day: "numeric", month: "long", year: "numeric" }));
@@ -1827,12 +1759,10 @@ const fkSheet = (m) => {
         x.globalAlpha = 1;
       });
     }
-    // Raster
     for (let w = 0; w <= weeks; w++) line(M, top + hh + w * rh, W - M, top + hh + w * rh, C.line, w === 0 || w === weeks ? 0.35 : 0.2);
     for (let i = 0; i <= 7; i++) line(gx + i * cw, top + hh, gx + i * cw, bottom, C.line, i === 0 || i === 7 ? 0.35 : 0.2);
     if (kwW) line(M, top + hh, M, bottom, C.line, 0.35);
   } else {
-    // Woche: sieben Spalten, ganztägige Termine als Balken, darunter Termine und Linien für Notizen
     const ws = sow(m.anchor), cw = (W - 2 * M) / 7, hh = 11;
     for (let i = 0; i < 7; i++) {
       const d = addDays(ws, i), X = M + i * cw, fer = ferOn(d);
@@ -1887,7 +1817,6 @@ const fkSheet = (m) => {
   return cv;
 };
 
-/* PDF (eine Seite A4 quer) aus dem gezeichneten Blatt – verlustfrei, wo der Browser es kann */
 const fkPdf = async (cvs, title) => {
   const pages = Array.isArray(cvs) ? cvs : [cvs];
   const imgs = [];
@@ -1921,7 +1850,6 @@ const fkPdf = async (cvs, title) => {
   }).join("").toUpperCase() + ">";
   const pw = 841.89, ph = 595.28, content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
   const n = new Date(), stamp = `${n.getFullYear()}${pad(n.getMonth() + 1)}${pad(n.getDate())}${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}`;
-  // 1 Katalog, 2 Seiten, je Seite 3 Objekte (Seite, Inhalt, Bild), zuletzt Info
   const pageNo = (k) => 3 + k * 3, info = 3 + imgs.length * 3;
   put("%PDF-1.4\n%âãÏÓ\n");
   obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>"));
@@ -1939,7 +1867,6 @@ const fkPdf = async (cvs, title) => {
   return new Blob(parts, { type: "application/pdf" });
 };
 
-/* Druckdialog des Browsers mit dem Blatt in einem unsichtbaren Rahmen öffnen */
 const fkPrint = async (cvs) => {
   const pages = Array.isArray(cvs) ? cvs : [cvs];
   const urls = await Promise.all(pages.map((cv) => new Promise((r) => cv.toBlob((b) => r(URL.createObjectURL(b)), "image/png"))));
@@ -1951,7 +1878,7 @@ const fkPrint = async (cvs) => {
     f.onload = () => {
       const imgs = f.contentDocument ? [...f.contentDocument.querySelectorAll("img")] : [];
       Promise.all(imgs.map((i) => i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))).then(() => {
-        try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { /* ignorieren */ }
+        try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {  }
         setTimeout(() => { f.remove(); urls.forEach((u) => URL.revokeObjectURL(u)); }, 60000);
         resolve();
       });
@@ -1960,7 +1887,6 @@ const fkPrint = async (cvs) => {
   });
 };
 
-// In der Companion-App und in Kiosk-Browsern (WebView) öffnet sich kein Druckdialog
 const fkCanPrint = () => typeof window.print === "function" && !/Home ?Assistant\/|; wv\)|Fully ?Kiosk/i.test(navigator.userAgent || "");
 
 const fkB64 = (u8) => {
@@ -1969,8 +1895,6 @@ const fkB64 = (u8) => {
   return btoa(s);
 };
 
-/* ---------- Stundenplan: Hilfen und Druckblatt ---------- */
-// A- oder B-Woche: Wochen seit dem Referenz-Montag (A-Woche) zählen
 const ttWeekType = (plan, day) => {
   if (!plan || !plan.ab || !plan.ab_ref) return "A";
   const diff = Math.round((sow(day) - parseYmd(plan.ab_ref)) / 604800000);
@@ -2004,7 +1928,6 @@ const fkTtSheet = (m) => {
   const line = (x1, y1, x2, y2, col, lw = 0.2) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
   const subj = new Map((m.subjects || []).map((s) => [s.id, s]));
 
-  // Kopf
   const name = fkUName(m.user);
   const title = T.ttSheetTitle(name);
   font(9, 700); x.fillStyle = C.ink; x.fillText(title, M, 18.5);
@@ -2018,7 +1941,6 @@ const fkTtSheet = (m) => {
   const weeks = plan.ab ? ["A", "B"] : ["A"];
   const gap = 8, top = 27, bottom = H - 9;
   const tw = (W - 2 * M - gap * (weeks.length - 1)) / weeks.length;
-  // Zeilen: Stunden und (ab 10 Minuten) Pausen
   const rows = [];
   plan.periods.forEach((p, i) => {
     if (i) { const g = ttMin(p.start) - ttMin(plan.periods[i - 1].end); if (g >= 10) rows.push({ pause: g }); }
@@ -2032,7 +1954,6 @@ const fkTtSheet = (m) => {
     const dw = (tw - timeW) / plan.days;
     const nP = rows.filter((r) => !r.pause).length, nB = rows.length - nP;
     const ph = Math.min(22, (bottom - y0 - hh - nB * PH) / nP);
-    // Kopfzeile
     x.fillStyle = bw ? "#fff" : C.head; x.fillRect(X0, y0, tw, hh);
     for (let d = 0; d < plan.days; d++) {
       const label = T.wdLong[d].charAt(0).toLocaleUpperCase() + T.wdLong[d].slice(1);
@@ -2040,7 +1961,6 @@ const fkTtSheet = (m) => {
       let t = label; if (x.measureText(t).width > dw - 2.4) t = T.wd[d];
       x.fillText(t, X0 + timeW + d * dw + (dw - x.measureText(t).width) / 2, y0 + 4.8);
     }
-    // Eine Schriftgröße für alle Fächer des Blatts (lange Namen → kleiner, sonst Kürzel)
     const tw2 = dw - 1.6 - (bw ? 2.8 : 4);
     const base = Math.min(3.6, Math.max(2.6, (ph - 1.6) * 0.32));
     let fsU = base;
@@ -2078,7 +1998,6 @@ const fkTtSheet = (m) => {
       }
       y += ph;
     });
-    // Rahmen und Spalten
     line(X0, y, X0 + tw, y, C.line, 0.35);
     x.strokeStyle = C.line; x.lineWidth = 0.35; x.strokeRect(X0, y0, tw, y - y0);
     line(X0, y0 + hh, X0 + tw, y0 + hh, C.line, 0.3);
@@ -2087,10 +2006,9 @@ const fkTtSheet = (m) => {
   return cv;
 };
 
-/* ----- Weihnachtsmann: 1.–26. Dezember bei jedem Öffnen (höchstens alle 120 s) (Kartenoption seasonal: false schaltet ab) ----- */
-const fkNow = () => (window.__fkNow ? new Date(window.__fkNow) : new Date()); // Tests können das Datum vorgeben
-const FK_SEASONAL_GAP = 120000; // Weihnachtsmann und Feuerwerk: bei jedem Öffnen, aber höchstens alle 120 s
-const FK_SANTA = { last: 0, host: null }; // auch bei mehreren Karten auf einer Seite nur einmal
+const fkNow = () => (window.__fkNow ? new Date(window.__fkNow) : new Date());
+const FK_SEASONAL_GAP = 120000;
+const FK_SANTA = { last: 0, host: null };
 const FK_SANTA_SVG = `<svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
 <g class="bob">
   <g class="leg back"><path d="M58 104 l-4 34" stroke="#b71c1c" stroke-width="15" stroke-linecap="round"/><path d="M45 136 h20 a6 6 0 0 1 6 6 v4 h-30 v-4 a6 6 0 0 1 4-6z" fill="#263238"/></g>
@@ -2132,7 +2050,6 @@ const FK_SANTA_CSS = `
 @keyframes fk-arm { 0%,100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
 @keyframes fk-hat { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
 @keyframes fk-fall { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .95; } 90% { opacity: .95; } 100% { transform: translate(var(--dx), 105vh); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .wrap { display: none; } }
 `;
 function fkSanta(duration = 7000) {
   if (!document.body) return null;
@@ -2149,9 +2066,6 @@ function fkSanta(duration = 7000) {
   return host;
 }
 
-
-/* ----- Feuerwerk „Happy New Year“: am 31.12. und 1.1. bei jedem Öffnen (höchstens alle 120 s), auf dem Wandtablet
-   zusätzlich um Mitternacht. Kartenoption seasonal: false schaltet ab. ----- */
 const FK_FW = { last: 0, midnight: null, host: null };
 const FK_FW_CSS = `
 :host { all: initial; }
@@ -2169,9 +2083,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes fk-txt { 0% { opacity: 0; transform: translateY(-50%) scale(.6); } 18% { opacity: 0; transform: translateY(-50%) scale(.6); }
   30% { opacity: 1; transform: translateY(-50%) scale(1.06); } 38% { transform: translateY(-50%) scale(1); } 84% { opacity: 1; transform: translateY(-50%) scale(1.02); }
   100% { opacity: 0; transform: translateY(-50%) scale(1.04); } }
-@media (prefers-reduced-motion: reduce) { .wrap { display: none; } }
 `;
-// kleiner Zufallsgenerator mit Startwert – jedes Bild lässt sich aus der Zeit t berechnen
 function fkRand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const FK_FW_COLORS = [["#ff5252", "#ffb3b3"], ["#ffd740", "#fff3b0"], ["#69f0ae", "#c8ffe4"], ["#40c4ff", "#b8ecff"], ["#e040fb", "#f6c1ff"], ["#ffffff", "#ffe9a8"], ["#ff9100", "#ffd3a0"]];
 function fkFireworksPlan(seed) {
@@ -2196,7 +2108,7 @@ function fkFireworksDraw(ctx, W, H, t, plan) {
     const dt = t - b.t0;
     if (dt < 0) continue;
     const bx = b.x * W, by = b.y * H;
-    if (dt < b.rise) { // Rakete steigt
+    if (dt < b.rise) {
       const p = dt / b.rise, e = 1 - Math.pow(1 - p, 2.2);
       const y = H + 10 - (H + 10 - by) * e, x = bx + Math.sin(p * 9) * 2;
       const g = ctx.createLinearGradient(x, y, x, y + 46);
@@ -2207,7 +2119,7 @@ function fkFireworksDraw(ctx, W, H, t, plan) {
     }
     const et = dt - b.rise, life = 1.5;
     if (et > life) continue;
-    if (et < 0.12) { // Blitz
+    if (et < 0.12) {
       const fa = 1 - et / 0.12;
       const g = ctx.createRadialGradient(bx, by, 0, bx, by, S * 0.12);
       g.addColorStop(0, `rgba(255,255,255,${0.55 * fa})`); g.addColorStop(1, "rgba(255,255,255,0)");
@@ -2242,7 +2154,7 @@ function fkFireworks(year, duration = 5500) {
   const start = performance.now();
   host._fkFrame = (t) => { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); fkFireworksDraw(ctx, innerWidth, innerHeight, t, plan); };
   const step = (now) => {
-    if (!host.isConnected || host._fkManual) return; // _fkManual: Tests zeichnen Einzelbilder selbst
+    if (!host.isConnected || host._fkManual) return;
     host._fkFrame((now - start) / 1000);
     if (now - start < duration) requestAnimationFrame(step);
   };
@@ -2288,7 +2200,7 @@ class FamilienkalenderCard extends HTMLElement {
       this._hidden = new Set(st.hidden || []);
       if (st.hol === false) this._showHol = false;
       if (st.fer === false) this._showFer = false;
-    } catch (e) { /* ignorieren */ }
+    } catch (e) {  }
   }
   getCardSize() { return 12; }
   getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
@@ -2343,15 +2255,13 @@ class FamilienkalenderCard extends HTMLElement {
       this._perm = cfg.permissions || { write: true, delete: true };
       this._kiosk = cfg.kiosk || null;
       this._ttCfg = cfg.timetable || { enabled: true, blocks: true };
-      this._hasSchool = cfg.school !== false; // Schulferien gibt es nur für deutsche Bundesländer
+      this._hasSchool = cfg.school !== false;
       this._viewCfg = cfg.view || null;
       if (this._view === "school" && this._ttCfg.enabled === false) this._view = "month";
       this._kioskSetup();
     } catch (e) {
       this._error = "notSetup";
       this._render();
-      // Die Integration lädt evtl. gerade neu (nach „Konfigurieren“) oder Home Assistant startet:
-      // selbstständig erneut versuchen – erst alle 2 s, dann seltener (höchstens alle 30 s).
       clearTimeout(this._retryT);
       this._retries = (this._retries || 0) + 1;
       this._retryT = setTimeout(() => { if (this.isConnected && !this._loaded) this._init(); }, Math.min(30000, 2000 * this._retries));
@@ -2368,17 +2278,19 @@ class FamilienkalenderCard extends HTMLElement {
     this._maybeNewYear();
   }
 
-  /* Feuerwerk „Happy New Year“ am 31.12. und 1.1.: bei jedem Öffnen (Laden, zurück aufs Dashboard, App wieder im
-     Vordergrund), höchstens alle 120 s. midnight = Aufruf aus dem Wandtablet-Takt: nur einmal in der ersten Minute
-     des neuen Jahres, dann auch nachts. */
+  _motionOff() {
+    if (this._cfg.reduce_motion !== true) return false;
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) { return false; }
+  }
+
   _maybeNewYear(midnight = false) {
     if (this._cfg.seasonal === false || !this._loaded || !this.isConnected) return;
     const now = fkNow(), m = now.getMonth(), d = now.getDate();
     if (!((m === 11 && d === 31) || (m === 0 && d === 1))) return;
     if (document.visibilityState === "hidden" || !this.clientWidth || this._fwT) return;
-    try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (_) { /* egal */ }
+    if (this._motionOff()) return;
     const year = m === 11 ? now.getFullYear() + 1 : now.getFullYear();
-    if (FK_FW.host && FK_FW.host.isConnected) return; // läuft gerade
+    if (FK_FW.host && FK_FW.host.isConnected) return;
     if (midnight) {
       if (!(m === 0 && d === 1 && now.getHours() === 0 && now.getMinutes() === 0) || FK_FW.midnight === year) return;
       FK_FW.midnight = year;
@@ -2386,26 +2298,24 @@ class FamilienkalenderCard extends HTMLElement {
     this._fwT = setTimeout(() => {
       this._fwT = null;
       if (!this.isConnected || document.visibilityState === "hidden") return;
-      if (FK_FW.host && FK_FW.host.isConnected) return; // andere Karte war schneller
+      if (FK_FW.host && FK_FW.host.isConnected) return;
       if (!midnight && Date.now() - FK_FW.last < FK_SEASONAL_GAP) return;
       FK_FW.last = Date.now();
       FK_FW.host = fkFireworks(year);
     }, midnight ? 0 : 700);
   }
 
-  /* Weihnachtsmann bei jedem Öffnen zeigen (1.–26.12.): nicht nachts auf dem Wandtablet, nicht bei
-     „Bewegung reduzieren“, nicht wenn die Karte gerade unsichtbar ist. */
   _maybeSanta() {
     if (this._cfg.seasonal === false || !this._loaded || !this.isConnected) return;
     const now = fkNow();
     if (now.getMonth() !== 11 || now.getDate() > 26) return;
     if (document.visibilityState === "hidden" || this._night || this._inNight(now) || !this.clientWidth) return;
-    try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (_) { /* egal */ }
+    if (this._motionOff()) return;
     if (this._santaT || (FK_SANTA.host && FK_SANTA.host.isConnected) || Date.now() - FK_SANTA.last < FK_SEASONAL_GAP) return;
     this._santaT = setTimeout(() => {
       this._santaT = null;
       if (!this.isConnected || document.visibilityState === "hidden") return;
-      if ((FK_SANTA.host && FK_SANTA.host.isConnected) || Date.now() - FK_SANTA.last < FK_SEASONAL_GAP) return; // andere Karte war schneller
+      if ((FK_SANTA.host && FK_SANTA.host.isConnected) || Date.now() - FK_SANTA.last < FK_SEASONAL_GAP) return;
       FK_SANTA.last = Date.now();
       FK_SANTA.host = fkSanta();
     }, 900);
@@ -2467,7 +2377,6 @@ class FamilienkalenderCard extends HTMLElement {
     return o;
   }
 
-  /* ----- Daten-Helfer ----- */
   _uname(u) { return fkUName(u); }
   _avatar(u, size = 16) {
     if (u && u.celebration) return svg(ICON.cake).replace("<svg", `<svg style="width:${size}px;height:${size}px;fill:currentColor"`);
@@ -2491,11 +2400,8 @@ class FamilienkalenderCard extends HTMLElement {
   _ferienOn(day) { if (!this._showFer) return null; const t = sod(day); return this._ferien.find((f) => f._s <= t && f._e > t) || null; }
   _holOn(day) { return this._showHol ? this._holidays.get(ymd(day)) || null : null; }
 
-  /* ----- Rendering ----- */
   _renderSoon() { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = null; this._render(); }); }
 
-  /* Dialoge liegen in einer eigenen Ebene direkt unter <body>. So öffnen sie sich
-     immer bildschirmfüllend – egal in welchem Dashboard-Layout die Karte steckt. */
   _pr() {
     if (!this._portalHost || !this._portalHost.isConnected) {
       this._portalHost = document.createElement("div");
@@ -2509,7 +2415,7 @@ class FamilienkalenderCard extends HTMLElement {
 
   _render() {
     if (this.isConnected) this._flattenTheme();
-    this._sync(); // Eingaben im offenen Formular nicht verlieren
+    this._sync();
     this._ttDlgSync();
     const root = this.shadowRoot;
     const scroller = root.querySelector(".tg-scroll");
@@ -2549,7 +2455,6 @@ class FamilienkalenderCard extends HTMLElement {
       if (keepScroll !== null && !this._resetScroll) sc.scrollTop = keepScroll;
       else sc.scrollTop = 0;
       this._resetScroll = false;
-      // tatsächlich verfügbare Höhe messen; bei Abweichung einmal neu zeichnen
       const mh = parseFloat(getComputedStyle(sc).maxHeight);
       if (mh > 0 && Math.abs(mh - (this._tgAvail || 0)) > 4 && !this._tgMeasuring) {
         this._tgAvail = mh; this._tgMeasuring = true;
@@ -2561,8 +2466,6 @@ class FamilienkalenderCard extends HTMLElement {
     this._fitTitle();
   }
 
-  // Titel passt nicht (lange Wörter, z. B. Französisch/Italienisch)? Stufenweise verdichten:
-  // 1) Kurzform („Nov. 2026“, ohne Zusatz), 2) kleinere Schrift. Unabhängig von der Sprache.
   _fitTitle() {
     const top = this.shadowRoot && this.shadowRoot.querySelector(".top");
     const title = top && top.querySelector(".title");
@@ -2575,7 +2478,6 @@ class FamilienkalenderCard extends HTMLElement {
     if (over()) top.classList.add("tfit3");
   }
 
-  /* Höhe einer Stunde: Kernzeit (z. B. 6–20 Uhr) passt ohne Scrollen in die Ansicht */
   _hourPx() {
     const n = Math.max(1, (this._tgB ?? 24) - (this._tgA ?? 0));
     const avail = this._tgAvail || Math.max(380, (window.innerHeight || 800) - 290);
@@ -2601,9 +2503,7 @@ class FamilienkalenderCard extends HTMLElement {
     } else if (this._view === "list") {
       const [ls, le] = this._range(), last = addDays(le, -1);
       const yr = (x) => (x.getFullYear() !== new Date().getFullYear() || ls.getFullYear() !== last.getFullYear());
-      // Smartphone: kurz ohne Wochentag; Jahr nur am Ende und nur, wenn es nicht das aktuelle ist
       const fs = (x, withYear) => (withYear && LANG === "hu" ? `${x.getFullYear()}. ` : "") + T.dayTitle(x.getDate(), T.monthsShort[x.getMonth()]) + (withYear && LANG !== "hu" ? ` ${x.getFullYear()}` : "");
-      // ohne Wochentag – kurz genug für Tablets
       const f = (x) => fs(x, yr(x));
       if (this._narrow) { title = `<span class="ovt"><span>${fs(ls, false)} –</span> <span>${fs(last, last.getFullYear() !== new Date().getFullYear())}</span></span>`; }
       else title = `<span class="ovt"><span>${f(ls)} –</span> <span>${f(last)}</span></span>`;
@@ -2611,7 +2511,7 @@ class FamilienkalenderCard extends HTMLElement {
       const s = sow(d), e = addDays(s, 4);
       title = `${T.tt}<small>${this._narrow ? T.kw(isoWeek(s)) : `${T.kw(isoWeek(s))} · ${T.sheetDay(s)} – ${T.sheetDay(e)}`}</small>`;
     } else title = this._narrow ? T.dayTitle(d.getDate(), T.months[d.getMonth()]) : longDate(d);
-    const kiosk = this._kiosk && this._kiosk.enabled && !this._narrow; // Smartphone: keine Uhr
+    const kiosk = this._kiosk && this._kiosk.enabled && !this._narrow;
     return `<div class="top ${kiosk ? "kiosk" : ""}">
       <div class="tl">
       <div class="nav">
@@ -2667,7 +2567,6 @@ class FamilienkalenderCard extends HTMLElement {
       <span class="t">${hm(ev._s)}</span><span class="n">${this._title(ev)}</span></div>`;
   }
 
-  /* Ganztägige/mehrtägige Termine einer Woche in Spuren (Lanes) anordnen */
   _weekBars(ws, n, maxLanes) {
     const we = addDays(ws, n);
     const list = this._events.filter((ev) => this._visible(ev) && (ev.all_day || ev._e - ev._s >= 86400000) && ev._s < we && ev._e > ws)
@@ -2713,7 +2612,6 @@ class FamilienkalenderCard extends HTMLElement {
     const [s] = this._range();
     const month = this._date.getMonth();
     const today = sod(new Date());
-    // Nur so viele Wochen wie nötig (5 oder 6)
     const last = new Date(this._date.getFullYear(), month + 1, 0);
     const weeks = Math.ceil((((last.getDay() + 6) % 7) + 1 + (last - s) / 86400000) / 7);
     const MAX = 4, MAXL = 3;
@@ -2783,7 +2681,6 @@ class FamilienkalenderCard extends HTMLElement {
     return h + `</div>`;
   }
 
-  /* ----- Übersicht (Liste, max. 1 Jahr) ----- */
   _listMonths() {
     if (!this._lm) { let v = 3; try { v = +localStorage.getItem("familienkalender-list-months") || 3; } catch (_) {} this._lm = [1, 3, 6, 12].includes(v) ? v : 3; }
     return this._lm;
@@ -2797,7 +2694,6 @@ class FamilienkalenderCard extends HTMLElement {
   _listView() {
     const [s, e] = this._range();
     const today = sod(new Date());
-    // Jeder Termin nur einmal – am Starttag (bzw. am ersten Tag der Übersicht)
     const byDay = new Map();
     const add = (d, item) => { const k = ymd(d); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(item); };
     const evs = this._events.filter((ev) => this._visible(ev) && ev._e > s && ev._s < e);
@@ -2834,7 +2730,6 @@ class FamilienkalenderCard extends HTMLElement {
     return multi ? `${st || T.alldayAgenda}${until}` : `${hm(ev._s)}<br>${hm(ev._e)}`;
   }
 
-  /* ----- Suche (12 Monate zurück und voraus) ----- */
   async _searchLoad(refresh = false) {
     const se = this._search; if (!se) return;
     const today = sod(new Date());
@@ -2855,11 +2750,10 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _hl(text, words) {
-    // Treffer hervorheben (Akzente/Umlaute werden beim Vergleich ignoriert)
     const t = String(text || "");
     if (!words.length) return esc(t);
     const f = this._fold(t);
-    if (f.length !== t.length) return esc(t); // ß o. Ä.: Position nicht eindeutig → ohne Markierung
+    if (f.length !== t.length) return esc(t);
     const marks = new Array(t.length).fill(false);
     words.forEach((w) => { let i = f.indexOf(w); while (i >= 0) { for (let j = i; j < i + w.length; j++) marks[j] = true; i = f.indexOf(w, i + 1); } });
     let out = "", open = false;
@@ -2883,7 +2777,6 @@ class FamilienkalenderCard extends HTMLElement {
       const hay = this._fold([ev.title, ev.location, ev.description, ...this._evUsers(ev).map((u) => this._uname(u))].join(" \n "));
       return words.every((w) => hay.includes(w));
     });
-    // Serien zusammenfassen: nur der nächste (bzw. zuletzt vergangene) Termin
     const groups = new Map();
     hits.forEach((ev) => {
       const g = ev.recurrence ? `s:${ev.uid}` : `e:${ev.key}`;
@@ -2897,7 +2790,6 @@ class FamilienkalenderCard extends HTMLElement {
     });
     up.sort((x, y) => x._s - y._s); past.sort((x, y) => y._s - x._s);
     if (!up.length && !past.length) return `<div class="shint">${T.noHits}</div>`;
-    // „Alle Treffer löschen“: Serien zählen einmal (werden ganz gelöscht), Abo-Termine bleiben
     const all = [...up, ...past], del = all.filter((ev) => !ev.sub && ev.uid);
     se.bulk = { q, uids: del.map((ev) => ev.uid), series: del.filter((ev) => ev.recurrence).length, skip: all.length - del.length,
       first: del.length ? new Date(Math.min(...del.map((ev) => ev._s))) : null, last: del.length ? new Date(Math.max(...del.map((ev) => ev._s))) : null };
@@ -2926,7 +2818,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _searchUpdate() {
-    // Nur die Ergebnisliste austauschen – das Eingabefeld behält Fokus und Tastatur
     if (!this._search) return;
     const root = this.shadowRoot;
     let box = root.querySelector(".sres");
@@ -2938,7 +2829,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _renderKeepSearch() {
-    // Wechsel zwischen Kalender und Ergebnisliste: neu zeichnen und Eingabe/Cursor wiederherstellen
     const old = this.shadowRoot.getElementById("fk-search");
     const pos = old ? old.selectionStart : null;
     const had = old && this.shadowRoot.activeElement === old;
@@ -2971,7 +2861,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _layout(evs) {
-    // Überlappende Termine nebeneinander anordnen
     const items = evs.map((ev) => ({ ev, s: ev._s.getTime(), e: Math.max(ev._e.getTime(), ev._s.getTime() + 30 * 60000) })).sort((a, b) => a.s - b.s || b.e - a.e);
     const out = [];
     let cluster = [], cEnd = -1;
@@ -2992,7 +2881,6 @@ class FamilienkalenderCard extends HTMLElement {
 
   _timeGrid(start, days) {
     const today = sod(new Date());
-    // Angezeigter Zeitraum: Kernzeit, bei Terminen davor/danach automatisch erweitert
     let [A, B] = this._core();
     for (let i = 0; i < days; i++) {
       const day = addDays(start, i), ds0 = sod(day).getTime(), de0 = addDays(sod(day), 1).getTime();
@@ -3069,7 +2957,6 @@ class FamilienkalenderCard extends HTMLElement {
     </div>`;
   }
 
-  /* Tage mit Terminen für den kleinen Sprung-Kalender (roter Punkt) */
   _jumpDays(month) {
     const key = ymd(sow(month));
     return (this._jumpCache && this._jumpCache[key] && this._jumpCache[key].days) || new Set();
@@ -3087,7 +2974,7 @@ class FamilienkalenderCard extends HTMLElement {
       const days = new Set();
       for (const raw of res.events || []) {
         const ev = this._norm(raw);
-        if (!this._visible(ev)) continue; // ausgeblendete Personen nicht mitzählen
+        if (!this._visible(ev)) continue;
         for (let d = sod(ev._s > start ? ev._s : start); d < ev._e && d < end; d = addDays(d, 1)) days.add(ymd(d));
       }
       this._jumpCache[key] = { days };
@@ -3096,7 +2983,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _jumpTo(day) {
-    // Ansicht bleibt; Monat/Woche/Tag springt zum gewählten Datum, der Tag wird markiert
     this._jump = null;
     this._sel = sod(day);
     this._selShown = !sameDay(day, new Date());
@@ -3114,7 +3000,6 @@ class FamilienkalenderCard extends HTMLElement {
     </div>`;
   }
 
-  /* ----- Dialoge ----- */
   _dialog() {
     const d = this._dlg;
     let title = "", body = "", foot = "";
@@ -3196,7 +3081,6 @@ class FamilienkalenderCard extends HTMLElement {
         ? `<span class="sp"></span>${this._perm.write ? `<button class="btn" data-a="dup">${T.duplicate}</button>` : ""}<button class="btn pri" data-a="close">${T.close}</button>`
         : `${this._perm.delete ? `<button class="btn del" data-a="del">${T.del}</button>` : ""}<span class="sp"></span>${this._perm.write ? `<button class="btn" data-a="dup">${T.duplicate}</button><button class="btn pri" data-a="edit">${T.edit}</button>` : `<button class="btn" data-a="close">${T.close}</button>`}`;
     } else if (d.mode === "scope") {
-      // Wiederkehrender Termin: nur diesen oder die ganze Serie?
       title = d.drag ? T.moveQ : T.editQ;
       body = `<p class="hint">${T.q(esc(d.ev.title))} · ${esc(longDate(d.ev._s))}</p><div class="scope">
         <button class="btn" data-a="scope-one">${T.editOnly}</button>
@@ -3243,7 +3127,6 @@ class FamilienkalenderCard extends HTMLElement {
       <div class="dlg-f">${foot}</div></div></div>`;
   }
 
-  /* ----- Stundenplan ----- */
   _ttOn() { return !!(this._loaded && this._ttCfg && this._ttCfg.enabled !== false); }
 
   async _ttLoad() {
@@ -3275,7 +3158,6 @@ class FamilienkalenderCard extends HTMLElement {
     return f ? trName(f.name) : null;
   }
 
-  /* Stunden eines Tages – mit Ausfall/Vertretung; mit `week` die reinen Plan-Einträge */
   _ttLessons(plan, day, week) {
     const wd = (day.getDay() + 6) % 7;
     if (!plan || wd >= plan.days) return [];
@@ -3387,7 +3269,6 @@ class FamilienkalenderCard extends HTMLElement {
     return `<div class="tt-tabs">${tabs}</div><div class="tt-list">${list}</div>`;
   }
 
-  /* Schulzeit als dezenter Block in Wochen-/Tagesansicht */
   _ttSpans(day) {
     if (!this._ttOn() || !this._ttCfg.blocks || !this._tt || this._ttFree(day)) return [];
     return this._ttPlans().filter((p) => !this._hidden.has(p.user)).map((p) => {
@@ -3396,7 +3277,6 @@ class FamilienkalenderCard extends HTMLElement {
     }).filter(Boolean);
   }
 
-  // Schulzeit als schmaler Streifen am linken Rand der Tagesspalte (je Kind einer)
   _ttBlocks(day, spans = this._ttSpans(day)) {
     const H = this._hourPx(), off = (this._tgA || 0) * H;
     return spans.map((s, i) => `<div class="ttstripe" title="${esc(this._uname(s.u))} · ${T.ttSchoolLbl} ${ttHm(s.a)}–${ttHm(s.b)}" style="top:${(s.a / 60) * H - off}px;height:${((s.b - s.a) / 60) * H}px;left:${2 + i * 6}px;background:${s.u.color}"></div>`).join("");
@@ -3406,7 +3286,7 @@ class FamilienkalenderCard extends HTMLElement {
     this._prevView = this._view === "school" ? this._prevView : this._view;
     this._view = "school"; this._menu = false; this._jump = null; this._search = null; this._ttEdit = false;
     this._date = this._ttStartDate(); this._ttDay = undefined;
-    this._ttLoad(); // immer frisch laden – vorhandene Daten bleiben bis dahin sichtbar
+    this._ttLoad();
     return this._load();
   }
 
@@ -3530,7 +3410,7 @@ class FamilienkalenderCard extends HTMLElement {
     this._ttDlgSync();
     switch (a) {
       case "school": if (this._view === "school") { this._view = this._prevView || "month"; this._date = sod(new Date()); return this._load(); } return this._ttEnter();
-      case "tt-kid": this._ttKid = el.dataset.id; this._ttEdit = false; try { localStorage.setItem("familienkalender-tt", el.dataset.id); } catch (e) { /* egal */ } return this._render();
+      case "tt-kid": this._ttKid = el.dataset.id; this._ttEdit = false; try { localStorage.setItem("familienkalender-tt", el.dataset.id); } catch (e) {  } return this._render();
       case "tt-dsel": this._ttDay = +el.dataset.i; return this._render();
       case "tt-edit": this._ttEdit = true; this._ttEW = ttWeekType(this._ttPlan(), sow(this._date)); return this._render();
       case "tt-done": this._ttEdit = false; return this._render();
@@ -3548,7 +3428,7 @@ class FamilienkalenderCard extends HTMLElement {
         if (!d.user) return;
         d.busy = true; this._render();
         if (!this._tt.subjects.length) {
-          try { this._tt.subjects = (await this._hass.callWS({ type: "familienkalender/tt_subjects_save", subjects: T.ttDefaultSubjects.map(([name, short, color, note]) => ({ name, short, color, note: note || "" })) })).subjects; } catch (err) { /* weiter ohne */ }
+          try { this._tt.subjects = (await this._hass.callWS({ type: "familienkalender/tt_subjects_save", subjects: T.ttDefaultSubjects.map(([name, short, color, note]) => ({ name, short, color, note: note || "" })) })).subjects; } catch (err) {  }
         }
         const src = this._tt.plans.find((p) => p.id === d.src);
         const monday = sow(new Date());
@@ -3641,7 +3521,6 @@ class FamilienkalenderCard extends HTMLElement {
     }
   }
 
-  /* ----- Drucken / PDF ----- */
   _printOpen() {
     const base = this._view === "list" ? sod(new Date()) : (this._view === "month" ? this._date : this._sel);
     const plans = this._ttOn() ? this._ttPlans() : [];
@@ -3771,7 +3650,6 @@ class FamilienkalenderCard extends HTMLElement {
     const lb = this._printLabel(d);
     const label = lb.sub ? `${lb.sub} · ${lb.title}` : lb.title;
     try {
-      // Erst in Druckqualität, bei sehr vollen Blättern etwas gröber (Übertragungsgrenze)
       let blob = null;
       for (const dpi of [300, 220, 160, 120]) {
         blob = await fkPdf(this._printSheets(d, dpi / 25.4), `Familienkalender – ${label}`);
@@ -3796,7 +3674,6 @@ class FamilienkalenderCard extends HTMLElement {
     d.sending = false; this._render();
   }
 
-  /* ----- Schnell-Eingabe ----- */
   _qaPreview(text) {
     if (!text || !text.trim()) return `<span class="qa-ex">${T.qaEx}</span>`;
     const r = fkQuick(text, LANG, this._users, (u) => this._uname(u));
@@ -3865,7 +3742,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _draftFromEvent(ev, occurrence = false) {
-    // Serie: Serien-Daten bearbeiten; occurrence = nur dieses Vorkommen (Daten des Vorkommens)
     const s = ev.all_day ? parseYmd(occurrence ? ev.start : (ev.series_start || ev.start)) : new Date(occurrence ? ev.start : (ev.series_start || ev.start));
     const e = ev.all_day ? addDays(parseYmd(occurrence ? ev.end : (ev.series_end || ev.end)), -1) : new Date(occurrence ? ev.end : (ev.series_end || ev.end));
     return {
@@ -3878,7 +3754,6 @@ class FamilienkalenderCard extends HTMLElement {
 
   _recDraft(rec, sd) {
     const mode = recMode(rec, sd);
-    // Benutzerdefiniert: echtes Intervall übernehmen (auch 1, z. B. „jede Woche Di und Do“); sonst 2 als Vorschlag
     const n = rec ? Number(rec.interval) || 1 : 2;
     return { rmode: mode, interval: mode === "custom" ? n : (n > 1 ? n : 2), unit: rec ? rec.freq : "weekly",
       byday: rec && rec.byday && rec.byday.length ? [...rec.byday] : [] };
@@ -3945,12 +3820,11 @@ class FamilienkalenderCard extends HTMLElement {
       birth_year: !d.occ && x.freq === "yearly" && String(x.birth_year || "").trim() ? Number(x.birth_year) : null,
     };
     if (d.occ) event.recurrence = null;
-    // Überschneidung mit Terminen derselben Personen? Erst fragen, dann speichern.
     if (!event.all_day && !d.force) {
       try {
         const c = await this._hass.callWS({ type: "familienkalender/conflicts", event, ...(d.uid ? { uid: d.uid } : {}) });
         if (c && c.count > 0) { d.conflict = c; d.err = null; return this._render(); }
-      } catch (err) { /* Prüfung nicht möglich – normal speichern */ }
+      } catch (err) {  }
     }
     d.force = false; d.conflict = null;
     try {
@@ -4033,8 +3907,6 @@ class FamilienkalenderCard extends HTMLElement {
     } catch (err) { this._toast(this._err(err, T.exportFail)); }
   }
 
-  /* ----- Mehrere Tage markieren -----
-     Maus: drücken und über die Tage ziehen (oder Umschalt-Klick). Touch: kurz gedrückt halten, dann ziehen. */
   _rangeDays() {
     if (!this._rsel || !this._perm.write) return null;
     let a = sod(this._rsel.a), b = sod(this._rsel.b);
@@ -4049,7 +3921,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _paintRange() {
-    // Nur Klassen umschalten (kein komplettes Neuzeichnen während des Ziehens)
     this.shadowRoot.querySelectorAll("[data-rd]").forEach((el) => {
       const c = this._rngCls(parseYmd(el.dataset.rd)).trim().split(" ").filter(Boolean);
       el.classList.remove("rng", "rs", "re"); c.forEach((x) => el.classList.add(x));
@@ -4060,19 +3931,17 @@ class FamilienkalenderCard extends HTMLElement {
     if (!this._perm.write) return;
     this.shadowRoot.querySelectorAll("[data-rd]").forEach((el) => {
       el.addEventListener("pointerdown", (e) => this._rngDown(e, el));
-      el.addEventListener("contextmenu", (e) => { if (this._rs && this._rs.armed) e.preventDefault(); }); // langes Drücken: kein Kontextmenü
+      el.addEventListener("contextmenu", (e) => { if (this._rs && this._rs.armed) e.preventDefault(); });
     });
   }
 
   _rngDown(e, el) {
     if (e.button !== undefined && e.button !== 0) return;
     if (e.shiftKey) return;
-    // Nicht auf Terminen, „+N weitere“ oder Tagesnummer starten (die haben eigene Aktionen)
     if (e.composedPath().some((n) => n && n.classList && (n.classList.contains("ev") || n.classList.contains("bar") || n.classList.contains("more") || n.classList.contains("dnum") || n.classList.contains("dn")))) return;
     const touch = e.pointerType !== "mouse";
     const st = this._rs = { day: parseYmd(el.dataset.rd), x: e.clientX, y: e.clientY, armed: !touch, moved: false, id: e.pointerId };
     const dayAt = (ev) => {
-      // auch unter durchgehenden Balken den Tag finden
       const list = this.shadowRoot.elementsFromPoint ? this.shadowRoot.elementsFromPoint(ev.clientX, ev.clientY) : [];
       for (const t of list) { const c = t.closest && t.closest("[data-rd]"); if (c) return parseYmd(c.dataset.rd); }
       return null;
@@ -4080,7 +3949,7 @@ class FamilienkalenderCard extends HTMLElement {
     const move = (ev) => {
       if (ev.pointerId !== st.id) return;
       if (!st.armed) {
-        if (Math.hypot(ev.clientX - st.x, ev.clientY - st.y) > 8) cleanup(); // Wischen = Scrollen
+        if (Math.hypot(ev.clientX - st.x, ev.clientY - st.y) > 8) cleanup();
         return;
       }
       const d = dayAt(ev);
@@ -4115,7 +3984,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _rngBarUpdate() {
-    // Hinweis „N Tage markiert“ live aktualisieren
     const chips = this.shadowRoot.querySelector(".chips"); if (!chips) return;
     const r = this._rangeDays();
     let bar = chips.querySelector(".rngbar");
@@ -4125,15 +3993,11 @@ class FamilienkalenderCard extends HTMLElement {
     bar.querySelector("button").addEventListener("click", (e) => this._click(e, e.currentTarget));
   }
 
-  /* ----- Ziehen & Verschieben -----
-     Maus: sofort ziehen. Touch: kurz gedrückt halten (Scrollen bleibt so möglich).
-     Unterer Rand eines Termins: Dauer ändern. Raster: 15 Minuten. */
   _bindDrag() {
     if (!this._perm.write) return;
     this.shadowRoot.querySelectorAll('.tev[data-drag="1"]').forEach((el) => {
       el.addEventListener("pointerdown", (e) => this._dragDown(e, el));
     });
-    // Monatsansicht und ganztägige Zeile: Termine auf einen anderen Tag ziehen
     this.shadowRoot.querySelectorAll(".mw .ev[data-k], .mrow .bar[data-k], .tg-all .bar[data-k]").forEach((el) => {
       el.addEventListener("pointerdown", (e) => this._ddDown(e, el));
     });
@@ -4195,7 +4059,6 @@ class FamilienkalenderCard extends HTMLElement {
       g.s = g.ev._s;
       g.e = new Date(sDay.getTime() + Math.min(endMin, 24 * 60) * 60000);
     }
-    // Vorschau: Element in die Zielspalte setzen und Position/Zeit anzeigen
     const el = g.el;
     el.classList.add("dragging"); el.classList.remove("armed");
     if (el.parentElement !== col) { col.appendChild(el); el.style.left = "2px"; el.style.width = "calc(100% - 4px)"; }
@@ -4211,14 +4074,13 @@ class FamilienkalenderCard extends HTMLElement {
     if (!g) return;
     clearTimeout(g.timer);
     g.el.classList.remove("armed");
-    if (!g.moved) return; // war ein normaler Klick/Tipp
+    if (!g.moved) return;
     this._suppressClick = true; setTimeout(() => { this._suppressClick = false; }, 400);
     if (g.s.getTime() === g.ev._s.getTime() && g.e.getTime() === g.ev._e.getTime()) { this._render(); return; }
     if (g.ev.recurrence) { this._dlg = { mode: "scope", ev: g.ev, drag: g }; this._render(); return; }
     this._applyDrag(g, "single");
   }
 
-  /* ----- Tageweise verschieben (Monatsansicht, ganztägige Zeile) ----- */
   _ddDayAt(x, y) {
     const list = this.shadowRoot.elementsFromPoint ? this.shadowRoot.elementsFromPoint(x, y) : [];
     for (const t of list) { const c = t.closest && t.closest("[data-dd]"); if (c) return parseYmd(c.dataset.dd); }
@@ -4228,7 +4090,7 @@ class FamilienkalenderCard extends HTMLElement {
   _ddDown(e, el) {
     if (e.button !== undefined && e.button !== 0) return;
     const ev = this._events.find((x) => x.key === el.dataset.k);
-    if (ev && ev.sub) return; // Abo: nur lesen
+    if (ev && ev.sub) return;
     const from = ev && this._ddDayAt(e.clientX, e.clientY);
     if (!from) return;
     const touch = e.pointerType === "touch";
@@ -4281,7 +4143,7 @@ class FamilienkalenderCard extends HTMLElement {
     g.el.classList.remove("armed", "ddsrc");
     if (g.ghost) g.ghost.remove();
     this.shadowRoot.querySelectorAll(".ddover").forEach((n) => n.classList.remove("ddover"));
-    if (!g.moved) return; // normaler Klick: Termin öffnen
+    if (!g.moved) return;
     this._suppressClick = true; setTimeout(() => { this._suppressClick = false; }, 400);
     const delta = Math.round((sod(g.to) - sod(g.from)) / 86400000);
     if (!delta) return;
@@ -4308,7 +4170,6 @@ class FamilienkalenderCard extends HTMLElement {
         await this._hass.callWS({ type: "familienkalender/update", uid: ev.uid, occurrence: ymd(ev._s), event: { ...this._payload(ev, g.s, g.e), recurrence: null } });
         this._toast(T.moved);
       } else if (scope === "all") {
-        // ganze Serie um denselben Abstand verschieben
         const ds = g.s - ev._s, de = g.e - ev._e;
         let ss = new Date(new Date(ev.series_start).getTime() + ds), se = new Date(new Date(ev.series_end).getTime() + de);
         if (ev.all_day) { const k = Math.round((sod(g.s) - sod(ev._s)) / 86400000); ss = addDays(parseYmd(ev.series_start), k); se = addDays(parseYmd(ev.series_end), k); }
@@ -4330,7 +4191,6 @@ class FamilienkalenderCard extends HTMLElement {
     await this._load();
   }
 
-  /* ----- Wandtablet-Modus (pro HA-Konto in den Einstellungen) ----- */
   _kioskSetup() {
     const k = this._kiosk;
     if (!k || !k.enabled || this._kioskTimer) return;
@@ -4369,8 +4229,8 @@ class FamilienkalenderCard extends HTMLElement {
     }
     const night = this._inNight(new Date()) && idle > 60000;
     if (night !== !!this._night) { this._night = night; this._applyNight(); }
-    this._maybeSanta(); // Wandtablet bleibt offen: einmal am Tag, sobald die Nacht vorbei ist
-    this._maybeNewYear(true); // Wandtablet: Feuerwerk pünktlich um Mitternacht zum Jahreswechsel
+    this._maybeSanta();
+    this._maybeNewYear(true);
   }
 
   _flattenTheme() {
@@ -4411,7 +4271,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _shortClockDate(d) {
-    // kurzes Datum für schmalere Wandtablets, z. B. „Mo, 16. Nov.“ / „nov. 16., H“
     return T.shortDate(T.wd[(d.getDay() + 6) % 7], d.getDate(), T.monthsShort[d.getMonth()]);
   }
 
@@ -4426,7 +4285,6 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _err(err, fallback) {
-    // Server-Fehler kommen mit Code („fk_…“) und werden hier übersetzt
     const code = String(err?.code || "").replace(/^fk_/, "");
     return T.srv[code] || (code === "unauthorized" ? T.srv.unauthorized : null) || fallback;
   }
@@ -4438,7 +4296,7 @@ class FamilienkalenderCard extends HTMLElement {
   }
 
   _saveFilter() {
-    try { localStorage.setItem("familienkalender-filter", JSON.stringify({ hidden: [...this._hidden], hol: this._showHol, fer: this._showFer })); } catch (e) { /* ignorieren */ }
+    try { localStorage.setItem("familienkalender-filter", JSON.stringify({ hidden: [...this._hidden], hol: this._showHol, fer: this._showFer })); } catch (e) {  }
   }
 
   _move(dir) {
@@ -4456,7 +4314,6 @@ class FamilienkalenderCard extends HTMLElement {
     const ji = this.shadowRoot.getElementById("jump-input");
     if (ji) ji.addEventListener("change", () => { if (ji.value) this._jumpTo(parseYmd(ji.value)); });
     if ((this._jump || this._menu) && !this._outside) {
-      // Klick außerhalb schließt Sprung-Kalender bzw. Menü
       this._outside = (e) => {
         const path = e.composedPath();
         if (path.some((n) => n && n.classList && (n.classList.contains("jump") || n.classList.contains("menu") || n.classList.contains("today-btn") || n.dataset?.a === "menu"))) return;
@@ -4479,7 +4336,6 @@ class FamilienkalenderCard extends HTMLElement {
         const pv = root.getElementById("qa-prev"); if (pv) pv.innerHTML = this._qaPreview(d.qa);
         const go = root.querySelector(".qa-go"); if (go) go.disabled = !d.qa.trim();
         const nx = root.querySelector('[data-a="who-next"]'); if (nx) nx.disabled = !d.qa.trim() && !d.users.length;
-        // erkannte Personen in den Kacheln mit markieren
         const found = d.qa.trim() ? fkQuick(d.qa, LANG, this._users, (u) => this._uname(u)).users : [];
         root.querySelectorAll('.who [data-a="pick"]').forEach((b) => b.classList.toggle("on", d.users.includes(b.dataset.id) || found.includes(b.dataset.id)));
       });
@@ -4489,13 +4345,11 @@ class FamilienkalenderCard extends HTMLElement {
     if (freq) freq.addEventListener("change", () => {
       const x = this._dlg && this._dlg.draft, prev = x ? x.freq : "", prevMode = x ? x.rmode : "";
       this._sync();
-      // Wechsel zu „Benutzerdefiniert“: bisherige Einheit übernehmen (z. B. jährlich)
       if (x && x.rmode === "custom" && prevMode !== "custom" && prev) { x.unit = prev; x.freq = prev; if (prev !== "weekly") x.byday = []; }
       this._render();
     });
     const unit = root.getElementById("f-unit");
     if (unit) unit.addEventListener("change", () => { this._sync(); this._render(); });
-    // Beginn ändern → Ende mitziehen, Dauer bleibt (neuer Termin: 1 Stunde)
     const sd = root.getElementById("f-sd"), st = root.getElementById("f-st");
     const ed = root.getElementById("f-ed"), et = root.getElementById("f-et");
     const at = (dv, tv) => (dv ? new Date(`${dv}T${tv || "00:00"}`) : null);
@@ -4525,7 +4379,7 @@ class FamilienkalenderCard extends HTMLElement {
     if (a === "ovl") { if (e.target === el) { this._dlg = null; this._render(); } return; }
     e.stopPropagation();
     const d = this._dlg;
-    if (this._suppressClick && (a === "open" || a === "slot")) return; // Klick direkt nach dem Ziehen ignorieren
+    if (this._suppressClick && (a === "open" || a === "slot")) return;
     if (a === "school" || /^(tt|ts|tp)-/.test(a)) { this._ttClick(a, el); return; }
     const W = ["add", "add-on", "slot", "save", "edit", "dup", "scope-one", "scope-all", "import", "do-import", "pick", "pick-all", "who-next"];
     if (W.includes(a) && !this._perm.write) return;
@@ -4545,7 +4399,7 @@ class FamilienkalenderCard extends HTMLElement {
       case "jump-day": return this._jumpTo(parseYmd(el.dataset.d));
       case "view":
         this._view = el.dataset.v; this._ttEdit = false;
-        if (this._view === "list") this._date = sod(new Date()); // Übersicht beginnt heute
+        if (this._view === "list") this._date = sod(new Date());
         else if (this._view !== "month") this._date = sod(this._sel);
         else this._date = new Date(this._sel.getFullYear(), this._sel.getMonth(), 1);
         this._resetScroll = true; return this._load();
@@ -4554,7 +4408,7 @@ class FamilienkalenderCard extends HTMLElement {
       case "toggle-hol": this._showHol = !this._showHol; this._saveFilter(); return this._render();
       case "toggle-fer": this._showFer = !this._showFer; this._saveFilter(); return this._render();
       case "day": case "select": {
-        if (this._rngJustSet) return; // Klick am Ende einer Zieh-Markierung
+        if (this._rngJustSet) return;
         const day = parseYmd(el.dataset.d);
         if (e.shiftKey && this._perm.write) { this._rsel = { a: sod(this._sel), b: day }; this._sel = day; if (a === "day") this._selShown = true; return this._render(); }
         this._rsel = null; this._sel = day; if (a === "day") this._selShown = true; return this._render();
@@ -4581,7 +4435,6 @@ class FamilienkalenderCard extends HTMLElement {
       case "who-next": {
         if (d.qa && d.qa.trim()) return this._qaApply();
         d.draft.users = [...d.users];
-        // Geburts-/Festtag: ganztägig und jährlich vorschlagen
         if (d.users.includes(FE_ID) && !d.draft.rmode) { Object.assign(d.draft, { all_day: true, rmode: "yearly", freq: "yearly", ed: d.draft.sd }); }
         this._dlg = { mode: "form", draft: d.draft }; this._focusNext = true; return this._render();
       }
@@ -4621,7 +4474,7 @@ class FamilienkalenderCard extends HTMLElement {
       case "toast-act": { const act = this._toastAct; this._toastMsg = null; this._toastAct = null; clearTimeout(this._toastT); this._render(); if (act) act.fn(); return; }
       case "del": this._dlg = { mode: "del", ev: d.ev }; return this._render();
       case "ov-del": {
-        e.stopPropagation(); // nicht zusätzlich den Termin öffnen
+        e.stopPropagation();
         const ev = this._events.find((x) => x.key === el.dataset.k);
         if (ev) { this._dlg = { mode: "del", ev, from: "list" }; this._render(); }
         return;
@@ -4669,29 +4522,19 @@ class FamilienkalenderCard extends HTMLElement {
   }
 }
 
-/*
- * Registrierung: Ab HA 2026.8 ersetzt das Frontend window.customElements durch eine
- * „scoped registry“. Wird diese Datei vorher geladen, wäre die Karte unsichtbar.
- * Darum: sofort registrieren und danach erneut in der jeweils aktuellen Registry.
- */
 const fkDefine = () => {
-  const reg = window.customElements; // bei jedem Aufruf neu lesen
+  const reg = window.customElements;
   if (!reg || reg.get("familienkalender-card")) return;
-  try { reg.define("familienkalender-card", class extends FamilienkalenderCard {}); } catch (e) { /* bereits definiert */ }
+  try { reg.define("familienkalender-card", class extends FamilienkalenderCard {}); } catch (e) {  }
 };
 fkDefine();
-try { window.customElements.whenDefined("home-assistant").then(fkDefine); } catch (e) { /* ignorieren */ }
+try { window.customElements.whenDefined("home-assistant").then(fkDefine); } catch (e) {  }
 {
   let n = 0;
   const t = setInterval(() => { fkDefine(); if (++n > 60) clearInterval(t); }, 250);
 }
 window.addEventListener("load", fkDefine);
 
-/*
- * Selbstheilung: Hat das Dashboard die Karte angelegt, bevor diese Datei geladen war,
- * zeigt Home Assistant „Konfigurationsfehler“. Wir suchen solche Fehlerkarten und
- * lassen sie neu aufbauen – genau das, was sonst ein Neuladen des Browsers bewirkt.
- */
 const FK_TYPE = "custom:familienkalender-card";
 const fkIsOurError = (el) => {
   const tag = el.localName || "";

@@ -1,5 +1,17 @@
 # Changelog / Änderungsprotokoll
 
+## 3.5.0 – 15.12.2026
+
+### Geändert
+- **🎅🎆 Weihnachtsmann und Feuerwerk** erscheinen jetzt auch, wenn im Betriebssystem oder Browser „Bewegung reduzieren“ eingestellt ist. Das ist z. B. in Chrome unter Windows der Fall, wenn die Animationseffekte ausgeschaltet sind – bisher blieben beide dann unsichtbar. Wer das alte Verhalten möchte, setzt die Kartenoption `reduce_motion: true`. `seasonal: false` schaltet beide wie bisher ganz ab.
+- Der Windows-Installer (`setup.cmd`) entfällt. Installiert und aktualisiert wird über den Home Assistant Marketplace.
+- Programmcode aufgeräumt: Kommentare entfernt, die Karte lädt dadurch etwas schneller. Die Funktion ist unverändert.
+
+### English
+- **🎅🎆 Santa and the fireworks** now also appear when “Reduce motion” is set in the operating system or browser (e.g. Chrome on Windows with animation effects switched off – until now both stayed invisible there). For the previous behaviour, set the card option `reduce_motion: true`. `seasonal: false` still switches both off completely.
+- The Windows installer (`setup.cmd`) has been dropped. Install and update via the Home Assistant Marketplace.
+- Code cleanup: comments removed, so the card loads a little faster. No functional change.
+
 ## 3.4.0 – 13.12.2026
 
 ### Neu

@@ -1,15 +1,7 @@
-"""Übersetzungen für Texte, die im Backend entstehen (Feiertags-/Ferien-Namen, Kalendername).
-
-Feiertage und Schulferien kommen auf Deutsch (eigene Berechnung bzw. OpenHolidays-API)
-und werden hier in die Anzeigesprache übersetzt. Dieselbe Tabelle steht in der Karte
-(HOLIDAY_NAMES in familienkalender-card.js) – ein Test prüft, dass beide gleich sind.
-Bei den landesweiten Feiertagen eines Landes steht in dessen Sprache der amtliche Name.
-"""
 from __future__ import annotations
 
 LANGS = ("en", "hu", "es", "fr", "it")
 
-# Deutsch → {Sprache: Name}
 HOLIDAY_NAMES: dict[str, dict[str, str]] = {
     "Neujahr": {"en": "New Year's Day", "hu": "Újév", "es": "Año Nuevo", "fr": "Jour de l'an", "it": "Capodanno"},
     "Heilige Drei Könige": {"en": "Epiphany", "hu": "Vízkereszt", "es": "Epifanía del Señor", "fr": "Épiphanie", "it": "Epifania"},
@@ -37,28 +29,24 @@ HOLIDAY_NAMES: dict[str, dict[str, str]] = {
     "Heiligabend": {"en": "Christmas Eve", "hu": "Szenteste", "es": "Nochebuena", "fr": "Veille de Noël", "it": "Vigilia di Natale"},
     "1. Weihnachtsfeiertag": {"en": "Christmas Day", "hu": "Karácsony", "es": "Navidad", "fr": "Noël", "it": "Natale"},
     "2. Weihnachtsfeiertag": {"en": "Boxing Day", "hu": "Karácsony másnapja", "es": "San Esteban", "fr": "Saint-Étienne", "it": "Santo Stefano"},
-    # Spanien
     "Spanischer Nationalfeiertag": {"en": "National Day of Spain", "hu": "Spanyolország nemzeti ünnepe", "es": "Fiesta Nacional de España",
                                     "fr": "Fête nationale espagnole", "it": "Festa nazionale spagnola"},
     "Tag der Verfassung (Spanien)": {"en": "Constitution Day (Spain)", "hu": "A spanyol alkotmány napja", "es": "Día de la Constitución Española",
                                      "fr": "Jour de la Constitution espagnole", "it": "Giorno della Costituzione spagnola"},
     "Mariä Empfängnis": {"en": "Immaculate Conception", "hu": "Szeplőtelen fogantatás", "es": "Inmaculada Concepción",
                          "fr": "Immaculée Conception", "it": "Immacolata Concezione"},
-    # Frankreich
     "Tag des Sieges 1945": {"en": "Victory in Europe Day", "hu": "A győzelem napja (1945)", "es": "Día de la Victoria de 1945",
                             "fr": "Victoire 1945", "it": "Anniversario della vittoria del 1945"},
     "Französischer Nationalfeiertag": {"en": "Bastille Day", "hu": "Francia nemzeti ünnep", "es": "Fiesta Nacional de Francia",
                                        "fr": "Fête nationale", "it": "Festa nazionale francese"},
     "Waffenstillstand 1918": {"en": "Armistice Day", "hu": "Az 1918-as fegyverszünet napja", "es": "Armisticio de 1918",
                               "fr": "Armistice 1918", "it": "Armistizio del 1918"},
-    # Italien
     "Tag der Befreiung (Italien)": {"en": "Liberation Day (Italy)", "hu": "Az olasz felszabadulás ünnepe", "es": "Día de la Liberación (Italia)",
                                     "fr": "Fête de la Libération (Italie)", "it": "Festa della Liberazione"},
     "Tag der Republik (Italien)": {"en": "Republic Day (Italy)", "hu": "Az Olasz Köztársaság ünnepe", "es": "Fiesta de la República (Italia)",
                                    "fr": "Fête de la République (Italie)", "it": "Festa della Repubblica"},
     "Franz von Assisi": {"en": "St Francis of Assisi", "hu": "Assisi Szent Ferenc ünnepe", "es": "San Francisco de Asís",
                          "fr": "Saint François d'Assise", "it": "San Francesco d'Assisi"},
-    # Ungarn
     "Ungarischer Nationalfeiertag (15. März)": {"en": "National Day (15 March)", "hu": "Nemzeti ünnep (március 15.)",
                                                 "es": "Fiesta nacional húngara (15 de marzo)", "fr": "Fête nationale hongroise (15 mars)",
                                                 "it": "Festa nazionale ungherese (15 marzo)"},
@@ -68,7 +56,6 @@ HOLIDAY_NAMES: dict[str, dict[str, str]] = {
     "Ungarischer Nationalfeiertag (23. Oktober)": {"en": "National Day (23 October)", "hu": "Nemzeti ünnep (október 23.)",
                                                    "es": "Fiesta nacional húngara (23 de octubre)", "fr": "Fête nationale hongroise (23 octobre)",
                                                    "it": "Festa nazionale ungherese (23 ottobre)"},
-    # Österreich und Schweiz
     "Staatsfeiertag": {"en": "Labour Day", "hu": "A munka ünnepe", "es": "Fiesta del Trabajo", "fr": "Fête du travail", "it": "Festa del Lavoro"},
     "Nationalfeiertag": {"en": "Austrian National Day", "hu": "Ausztria nemzeti ünnepe", "es": "Fiesta Nacional de Austria", "fr": "Fête nationale autrichienne", "it": "Festa nazionale austriaca"},
     "Christtag": {"en": "Christmas Day", "hu": "Karácsony", "es": "Navidad", "fr": "Noël", "it": "Natale"},
@@ -88,7 +75,6 @@ HOLIDAY_NAMES: dict[str, dict[str, str]] = {
     "Wiederherstellung der Republik (Genf)": {"en": "Restoration of the Republic (Geneva)", "hu": "A Genfi Köztársaság helyreállítása", "es": "Restauración de la República (Ginebra)", "fr": "Restauration de la République", "it": "Restaurazione della Repubblica (Ginevra)"},
     "Ausrufung der Republik (Neuenburg)": {"en": "Proclamation of the Republic (Neuchâtel)", "hu": "A Neuchâteli Köztársaság kikiáltása", "es": "Proclamación de la República (Neuchâtel)", "fr": "Instauration de la République", "it": "Proclamazione della Repubblica (Neuchâtel)"},
     "Fest der Unabhängigkeit (Jura)": {"en": "Jura Independence Day", "hu": "A jurai függetlenség ünnepe", "es": "Fiesta de la Independencia del Jura", "fr": "Fête de l'Indépendance jurassienne", "it": "Festa dell'Indipendenza giurassiana"},
-    # Schulferien (OpenHolidays API: Deutschland, Österreich, Schweiz)
     "Winterferien": {"en": "Winter holidays", "hu": "Téli szünet", "es": "Vacaciones de invierno", "fr": "Vacances d'hiver", "it": "Vacanze invernali"},
     "Frühjahrsferien": {"en": "Spring holidays", "hu": "Tavaszi szünet", "es": "Vacaciones de primavera", "fr": "Vacances de printemps",
                         "it": "Vacanze di primavera"},
@@ -135,13 +121,11 @@ CALENDAR_NAME = {"de": "Familienkalender", "en": "Family calendar", "hu": "Csal�
 
 
 def tr_name(name: str, lang: str | None) -> str:
-    """Feiertags-/Ferien-Namen übersetzen; unbekannte Ferien-Namen erhalten einen allgemeinen Namen."""
     lang = (lang or "de")[:2].lower()
     if lang not in LANGS or not name:
         return name
     if name in HOLIDAY_NAMES:
         return HOLIDAY_NAMES[name][lang]
-    # längster passender Anfang zuerst (z. B. „Herbstferien Bayern“)
     for key in sorted(HOLIDAY_NAMES, key=len, reverse=True):
         if name.startswith(key):
             return HOLIDAY_NAMES[key][lang] + name[len(key):]

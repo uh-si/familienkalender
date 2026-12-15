@@ -1,4 +1,3 @@
-"""WebSocket-Schnittstelle für die Dashboard-Karte – mit Rechteprüfung auf dem Server."""
 from __future__ import annotations
 
 import copy
@@ -49,7 +48,7 @@ _LOGGER = logging.getLogger(__name__)
 
 MAX_ICS_BYTES = 3 * 1024 * 1024
 MAX_EVENTS_RESPONSE = 3000
-MAX_BULK = 2000  # „Alle Treffer löschen“: höchstens so viele Termine auf einmal
+MAX_BULK = 2000
 
 EVENT_SCHEMA = vol.Schema({
     vol.Required("title"): vol.All(str, vol.Length(max=500)),
@@ -61,7 +60,6 @@ EVENT_SCHEMA = vol.Schema({
         vol.Required("freq"): vol.In(["daily", "weekly", "monthly", "yearly"]),
         vol.Optional("interval", default=1): vol.All(int, vol.Range(min=1, max=99)),
         vol.Optional("until"): vol.Any(None, vol.All(str, vol.Length(max=10))),
-        # Wochentage (0 = Mo … 6 = So), z. B. „jede Woche Di und Do“
         vol.Optional("byday"): vol.All([vol.All(int, vol.Range(min=0, max=6))], vol.Length(max=7)),
     })),
     vol.Optional("reminders", default=[]): vol.All([vol.All(int, vol.Range(min=0, max=44640))], vol.Length(max=10)),
@@ -79,7 +77,6 @@ def _runtime(hass: HomeAssistant):
 
 
 def permission(entry, user) -> str:
-    """Rechte des angemeldeten HA-Kontos. Admins haben immer volle Rechte."""
     if user is None:
         return PERM_READ
     if user.is_admin:
@@ -90,7 +87,6 @@ def permission(entry, user) -> str:
 
 
 def _guard(handler, need: str | None = None):
-    """Fehler sauber an die Oberfläche melden und Rechte prüfen."""
     async def wrapper(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
         try:
             entry, rt = _runtime(hass)
@@ -103,7 +99,6 @@ def _guard(handler, need: str | None = None):
                     return
             await handler(hass, connection, msg, entry, rt)
         except (EventError, IcsError, PdfError, TimetableError) as err:
-            # Code wird von der Karte in die Gerätesprache übersetzt
             connection.send_error(msg["id"], f"fk_{getattr(err, 'code', 'invalid')}", str(err))
     return wrapper
 
@@ -173,7 +168,6 @@ async def ws_events(hass, connection, msg):
 })
 @websocket_api.async_response
 async def ws_conflicts(hass, connection, msg):
-    """Vor dem Speichern: hat eine der Personen zur selben Zeit schon einen Termin?"""
     async def run(hass, connection, msg, entry, rt):
         count, mine, hits = await hass.async_add_executor_job(rt.data.conflicts, msg["event"], msg.get("uid"))
         connection.send_result(msg["id"], {"count": count, "items": [
@@ -185,7 +179,6 @@ async def ws_conflicts(hass, connection, msg):
 
 
 def _note_change(rt, kind: str, ev: dict, actor: str | None, old: dict | None = None, occurrence: str | None = None) -> None:
-    """Push bei neuen/geänderten Terminen vormerken. Darf das Speichern nie stören."""
     changes = getattr(rt, "changes", None)
     if changes is None:
         return
@@ -194,7 +187,7 @@ def _note_change(rt, kind: str, ev: dict, actor: str | None, old: dict | None = 
             changes.note_create(ev, actor)
         else:
             changes.note_update(old, ev, occurrence, actor)
-    except Exception as err:  # noqa: BLE001
+    except Exception as err:
         _LOGGER.warning("Familienkalender: Push bei Änderung nicht vorgemerkt: %s", err)
 
 
@@ -255,7 +248,6 @@ async def ws_delete(hass, connection, msg):
 })
 @websocket_api.async_response
 async def ws_restore(hass, connection, msg):
-    """„Rückgängig“ nach dem Löschen."""
     async def run(hass, connection, msg, entry, rt):
         rt.data.restore(msg["event"])
         connection.send_result(msg["id"], {})
@@ -268,7 +260,6 @@ async def ws_restore(hass, connection, msg):
 })
 @websocket_api.async_response
 async def ws_delete_many(hass, connection, msg):
-    """„Alle Treffer löschen“ aus der Suche."""
     async def run(hass, connection, msg, entry, rt):
         snaps, skipped = rt.data.delete_many(msg["uids"])
         connection.send_result(msg["id"], {"restore": snaps, "deleted": len(snaps), "skipped": skipped})
@@ -281,7 +272,6 @@ async def ws_delete_many(hass, connection, msg):
 })
 @websocket_api.async_response
 async def ws_restore_many(hass, connection, msg):
-    """„Rückgängig“ nach „Alle Treffer löschen“."""
     async def run(hass, connection, msg, entry, rt):
         n = rt.data.restore_many(msg["events"])
         connection.send_result(msg["id"], {"restored": n})
@@ -338,7 +328,6 @@ def ws_subscribe(hass, connection, msg):
 })
 @websocket_api.async_response
 async def ws_pdf_save(hass, connection, msg):
-    """Kalenderblatt (PDF aus der Karte) im Medien-Ordner ablegen."""
     async def run(hass, connection, msg, entry, rt):
         raw = decode_pdf(msg["data"])
         name = await hass.async_add_executor_job(write_pdf, pdf_dir(hass), msg["slug"], raw, dt_util.now())
@@ -356,7 +345,6 @@ async def ws_pdf_save(hass, connection, msg):
 })
 @websocket_api.async_response
 async def ws_pdf_send(hass, connection, msg):
-    """Link zum Kalenderblatt per Push an eine Person schicken."""
     async def run(hass, connection, msg, entry, rt):
         if not await hass.async_add_executor_job(file_exists, pdf_dir(hass), msg["file"]):
             raise PdfError("Das Kalenderblatt gibt es nicht mehr.", "pdf_gone")
@@ -371,7 +359,6 @@ async def ws_pdf_send(hass, connection, msg):
     await _guard(run)(hass, connection, msg)
 
 
-# ---------------------------------------------------------------- Stundenplan
 def _tt(rt):
     if rt.timetable is None:
         raise EventError("Der Familienkalender ist nicht eingerichtet.", "not_setup")
@@ -425,7 +412,6 @@ async def ws_tt_subjects_save(hass, connection, msg):
 })
 @websocket_api.async_response
 async def ws_tt_change(hass, connection, msg):
-    """Ausfall oder Vertretung für einen Tag setzen (change = None hebt sie auf)."""
     async def run(hass, connection, msg, entry, rt):
         _tt(rt).set_change(msg["plan"], msg["date"], msg["p"], msg.get("change"))
         connection.send_result(msg["id"], {})

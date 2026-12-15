@@ -1,8 +1,3 @@
-"""Kalender-Entitäten: eine je aktiver Person + Feiertage + Schulferien.
-
-Die Entitäten sind bewusst schreibgeschützt. Änderungen laufen nur über die
-Familienkalender-Karte, damit die Berechtigungen immer gelten.
-"""
 from __future__ import annotations
 
 from typing import Any
@@ -31,7 +26,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     if entry.options.get(OPT_SHOW_HOLIDAYS, True):
         ents.append(HolidayCalendar(entry))
     if entry.options.get(OPT_SHOW_SCHOOL, True) and has_school(entry.options.get(OPT_STATE, "BY")):
-        ents.append(SchoolCalendar(entry))  # Schulferien nur für deutsche Bundesländer
+        ents.append(SchoolCalendar(entry))
     async_add_entities(ents)
 
 
@@ -51,7 +46,6 @@ class _Base(CalendarEntity):
         self._event: CalendarEvent | None = None
 
     def _lang(self) -> str:
-        """Systemsprache von Home Assistant (für Feiertags-/Ferien-Namen)."""
         hass = getattr(self, "hass", None)
         return str(getattr(getattr(hass, "config", None), "language", None) or "de")
 
@@ -82,7 +76,6 @@ class _Base(CalendarEntity):
 
     @callback
     def _refresh(self, force: bool = False) -> None:
-        """Nächsten Termin bestimmen. Die Liste wird nur bei Änderungen bzw. einmal am Tag neu berechnet."""
         now = dt_util.now()
         key = self._cache_key(now)
         if force or key != getattr(self, "_ckey", None):
@@ -124,9 +117,9 @@ class PersonCalendar(_Base):
         if user["name"]:
             self._attr_name = user["name"]
         elif user.get("household"):
-            self._attr_translation_key = "household"  # Haushalt / Household / Háztartás
+            self._attr_translation_key = "household"
         elif user.get("celebration"):
-            self._attr_translation_key = "celebrations"  # Geburts- & Festtage
+            self._attr_translation_key = "celebrations"
         else:
             self._attr_name = user["id"]
         self._attr_unique_id = f"{entry.entry_id}_{user['id']}"

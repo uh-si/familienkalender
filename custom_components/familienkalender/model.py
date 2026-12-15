@@ -1,7 +1,3 @@
-"""Termin-Modell: Prüfen, Normalisieren und Vorkommen berechnen.
-
-Reines Python, keine Home-Assistant-Abhängigkeit.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,7 +10,6 @@ MAX_TITLE = 200
 
 
 class EventError(ValueError):
-    """Ungültige Termindaten. `code` wird in der Karte übersetzt (de/hu/en)."""
 
     def __init__(self, message: str, code: str = "invalid") -> None:
         super().__init__(message)
@@ -33,7 +28,6 @@ def parse_dt(v: str, tz: tzinfo) -> datetime:
 
 
 def clean_event(raw: dict[str, Any], valid_users: set[str], tz: tzinfo) -> dict[str, Any]:
-    """Termindaten aus der Oberfläche/ICS prüfen und vereinheitlichen."""
     title = str(raw.get("title") or "").strip()[:MAX_TITLE]
     if not title:
         raise EventError("Bitte einen Titel angeben.", "title")
@@ -114,7 +108,7 @@ class Occurrence:
 
     @property
     def day(self) -> date:
-        return self.start if self.all_day else self.start.date()  # type: ignore[union-attr]
+        return self.start if self.all_day else self.start.date()
 
     @property
     def key(self) -> str:
@@ -122,17 +116,16 @@ class Occurrence:
 
     def start_dt(self, tz: tzinfo, allday_time: time = time(0, 0)) -> datetime:
         if self.all_day:
-            return datetime.combine(self.start, allday_time, tzinfo=tz)  # type: ignore[arg-type]
-        return self.start  # type: ignore[return-value]
+            return datetime.combine(self.start, allday_time, tzinfo=tz)
+        return self.start
 
     def end_dt(self, tz: tzinfo) -> datetime:
         if self.all_day:
-            return datetime.combine(self.end, time(0, 0), tzinfo=tz)  # type: ignore[arg-type]
-        return self.end  # type: ignore[return-value]
+            return datetime.combine(self.end, time(0, 0), tzinfo=tz)
+        return self.end
 
 
 def expand(ev: dict[str, Any], range_start: datetime, range_end: datetime, tz: tzinfo) -> list[Occurrence]:
-    """Alle Vorkommen eines Termins, die [range_start, range_end) überlappen."""
     rec = ev.get("recurrence") or {}
     freq = rec.get("freq")
     until = parse_date(rec["until"]) if rec.get("until") else None
@@ -163,7 +156,6 @@ def expand(ev: dict[str, Any], range_start: datetime, range_end: datetime, tz: t
 
 
 def occurrence_payload(o: Occurrence) -> dict[str, Any]:
-    """Darstellung eines Vorkommens für die Oberfläche."""
     ev = o.event
     if o.all_day:
         start, end = o.start.isoformat(), o.end.isoformat()

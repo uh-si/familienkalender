@@ -1,7 +1,3 @@
-"""ICS (iCalendar) lesen und schreiben – bewusst ohne Fremdbibliothek.
-
-Reines Python, keine Home-Assistant-Abhängigkeit.
-"""
 from __future__ import annotations
 
 import re
@@ -17,7 +13,6 @@ FREQ_BACK = {v: k for k, v in FREQ_MAP.items()}
 WEEKDAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
 MAX_IMPORT = 5000
 
-# Windows-Zeitzonennamen, die Outlook gern verwendet
 WIN_TZ = {
     "W. Europe Standard Time": "Europe/Berlin",
     "Central Europe Standard Time": "Europe/Budapest",
@@ -46,14 +41,12 @@ END:VTIMEZONE"""
 
 
 class IcsError(ValueError):
-    """ICS-Datei nicht lesbar."""
 
     def __init__(self, message: str, code: str = "ics_invalid") -> None:
         super().__init__(message)
         self.code = code
 
 
-# ---------------------------------------------------------------- Lesen
 def _unfold(text: str) -> list[str]:
     lines: list[str] = []
     for raw in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
@@ -69,7 +62,6 @@ def _unescape(v: str) -> str:
 
 
 def _split_line(line: str) -> tuple[str, dict[str, str], str]:
-    # NAME;PARAM=X;PARAM2="Y":VALUE  (Doppelpunkt in Anführungszeichen beachten)
     in_q = False
     for i, ch in enumerate(line):
         if ch == '"':
@@ -95,7 +87,6 @@ def _zone(name: str | None, default: tzinfo) -> tzinfo:
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError):
-        # z. B. "/mozilla.org/20050126_1/Europe/Berlin"
         m = re.search(r"([A-Za-z]+/[A-Za-z_]+)$", name)
         if m:
             try:
@@ -126,7 +117,6 @@ def _parse_duration(v: str) -> timedelta:
 
 
 def parse_ics(text: str, tz: tzinfo) -> list[dict[str, Any]]:
-    """ICS-Text in Termin-Rohdaten (ohne Personen) umwandeln."""
     out: list[dict[str, Any]] = []
     for e in parse_vevents(text, tz):
         out.extend(_to_raw(e, tz))
@@ -136,11 +126,6 @@ def parse_ics(text: str, tz: tzinfo) -> list[dict[str, Any]]:
 
 
 def parse_vevents(text: str, tz: tzinfo) -> list[dict[str, Any]]:
-    """VEVENTs als Zwischenform: dtstart/dtend/duration, rrule (dict), exdates, title …
-
-    Einzeln geänderte Vorkommen (RECURRENCE-ID) sind bereits als eigene Einträge
-    enthalten und in der Serie als Ausnahme vermerkt; abgesagte fehlen.
-    """
     if "BEGIN:VCALENDAR" not in text.upper():
         raise IcsError("Das ist keine gültige ICS-Datei.")
     lines = _unfold(text)
@@ -166,7 +151,6 @@ def parse_vevents(text: str, tz: tzinfo) -> list[dict[str, Any]]:
             depth -= 1
             continue
         if depth > 0:
-            # VALARM: Vorlaufzeit als Erinnerung übernehmen
             if name == "TRIGGER" and params.get("VALUE", "DURATION") == "DURATION":
                 td = _parse_duration(value)
                 if td <= timedelta(0):
@@ -201,7 +185,6 @@ def parse_vevents(text: str, tz: tzinfo) -> list[dict[str, Any]]:
         except ValueError:
             continue
 
-    # Einzeln geänderte Vorkommen: als eigener Termin + Ausnahme in der Serie
     by_uid = {e.get("ics_uid"): e for e in events if e.get("ics_uid")}
     for o in overrides:
         master = by_uid.get(o.get("ics_uid"))
@@ -247,7 +230,6 @@ def _to_raw(e: dict[str, Any], tz: tzinfo) -> list[dict[str, Any]]:
     if "UNTIL" in rr:
         u = _parse_value(rr["UNTIL"], {}, tz)
         until = u.date() if isinstance(u, datetime) else u
-    # Wöchentlich an bestimmten Wochentagen (BYDAY=MO,WE) – als eine Serie
     byday = sorted({WEEKDAYS.index(d[-2:]) for d in rr.get("BYDAY", "").split(",") if d and d[-2:] in WEEKDAYS}) if freq == "weekly" else []
     first = s if all_day else s.date()
     if byday == [first.weekday()]:
@@ -265,7 +247,6 @@ def _iso(v: date | datetime) -> str:
     return v.isoformat(timespec="seconds") if isinstance(v, datetime) else v.isoformat()
 
 
-# ---------------------------------------------------------------- Schreiben
 def _escape(v: str) -> str:
     return v.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
@@ -287,8 +268,6 @@ FOR_LABEL = {"de": "Für", "en": "For", "hu": "Kinek", "es": "Para", "fr": "Pour
 
 def build_ics(events: list[dict[str, Any]], user_names: dict[str, str], tz: tzinfo, lang: str = "de",
               calname: str | None = None, alarms: bool = True) -> str:
-    """ICS-Text. Für den Abo-Link: eigener Kalendername, ohne Alarme (die Push-Erinnerungen kommen
-    schon vom Familienkalender) und mit Hinweis, stündlich neu abzurufen."""
     tzname = getattr(tz, "key", None) or "UTC"
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Familienkalender//Home Assistant//DE",

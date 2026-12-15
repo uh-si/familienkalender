@@ -1,9 +1,3 @@
-"""Gemeinsame Auswertungen für Sensoren und Sprachfragen (Assist).
-
-- Termine eines Tages / Zeitraums, optional nur für bestimmte Personen
-- nächster Termin je Person, nächster Termin mit passendem Titel
-- Schultag eines Kindes: Beginn, Schluss, Stunden – oder der Grund, warum frei ist
-"""
 from __future__ import annotations
 
 import re
@@ -22,7 +16,6 @@ LOOKAHEAD_DAYS = 400
 
 
 def fold(s: str) -> str:
-    """Kleinschreibung ohne Akzente/Umlaute-Unterschiede („Schüler“ ≈ „schuler“)."""
     s = unicodedata.normalize("NFKD", str(s or "").lower().replace("ß", "ss"))
     return "".join(ch for ch in s if not unicodedata.combining(ch))
 
@@ -35,7 +28,6 @@ def _tok_match(q: str, w: str) -> bool:
     if q == w:
         return True
     n = min(len(q), len(w))
-    # Wortanfang genügt (Endungen: „Omas“, „Lenának“, „születésnapja“)
     return n >= 3 and (w.startswith(q) or q.startswith(w))
 
 
@@ -57,7 +49,6 @@ class Query:
     def tz(self):
         return self.rt.data.tz
 
-    # ---------------------------------------------------------- Kalender
     def occurrences(self, start: date, end: date, users: set[str] | None = None) -> list[Occurrence]:
         s, e = dt_util.start_of_local_day(start), dt_util.start_of_local_day(end)
         out = self.data.occurrences(s, e)
@@ -69,7 +60,6 @@ class Query:
         return self.occurrences(d, d + timedelta(days=1), users)
 
     def next_by_user(self, now: datetime) -> dict[str, Occurrence]:
-        """Nächster (noch nicht begonnener) Termin je Person."""
         out: dict[str, Occurrence] = {}
         active = self.data.active_ids
         end = now + timedelta(days=LOOKAHEAD_DAYS)
@@ -93,9 +83,7 @@ class Query:
                 return o
         return None
 
-    # ---------------------------------------------------------- Schule
     def free_reason(self, d: date, lang: str = "de") -> str | None:
-        """Name des Feiertags bzw. der Ferien an diesem Tag – sonst None."""
         o = self.entry.options
         nxt = d + timedelta(days=1)
         hol = holidays_between(d, nxt, o.get(OPT_STATE, "BY"), o.get(OPT_ASSUMPTION_BY, True))
@@ -114,7 +102,6 @@ class Query:
         return {p["user"]: p for p in tt.plans if p["user"] in active}
 
     def school_day(self, user: str, d: date, lang: str = "de") -> dict[str, Any] | None:
-        """{start, end, lessons, first, last, cancelled, reason} – None, wenn die Person keinen Plan hat."""
         plan = self.plans().get(user)
         if plan is None:
             return None
@@ -147,7 +134,6 @@ class Query:
         return res
 
     def next_school_day(self, user: str, now: datetime, lang: str = "de") -> dict[str, Any] | None:
-        """Heute, solange der Unterricht noch läuft – sonst der nächste Tag mit Unterricht (max. 3 Wochen)."""
         today = now.astimezone(self.tz).date()
         for i in range(21):
             r = self.school_day(user, today + timedelta(days=i), lang)

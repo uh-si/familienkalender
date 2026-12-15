@@ -1,11 +1,3 @@
-"""Wiederholungsregeln (RRULE) aus fremden Kalendern vollständig auflösen.
-
-Für abonnierte Kalender werden Serien in Einzeltermine umgerechnet – auch
-Regeln, die der eigene Kalender nicht kennt (z. B. „jeden 2. Dienstag“,
-„letzter Freitag im Monat“, BYMONTHDAY, BYSETPOS, COUNT).
-
-Reines Python, keine Home-Assistant-Abhängigkeit.
-"""
 from __future__ import annotations
 
 import calendar
@@ -26,7 +18,6 @@ def _ints(v: str | None) -> list[int]:
 
 
 def _byday(v: str | None) -> list[tuple[int | None, int]]:
-    """„2TU,-1FR,MO“ → [(2, 1), (-1, 4), (None, 0)]"""
     out = []
     for x in (v or "").split(","):
         x = x.strip().upper()
@@ -73,7 +64,7 @@ def _candidates(freq: str, period: date, first: date, rule: dict) -> list[date]:
                 c = sorted({x for n, w in bd for x in _nth_weekdays(days, w, n)} & set(c))
         else:
             c = [d for d in days if d.day == first.day]
-    else:  # YEARLY
+    else:
         y = period.year
         if bd and not months and any(n is not None for n, _ in bd):
             ydays = [date(y, 1, 1) + timedelta(days=i) for i in range(366 if calendar.isleap(y) else 365)]
@@ -89,7 +80,6 @@ def _candidates(freq: str, period: date, first: date, rule: dict) -> list[date]:
                     c.extend(cm)
                 else:
                     c.extend(d for d in days if d.day == first.day)
-    # BYMONTH / BYDAY als Filter, wo sie nicht schon die Kandidaten erzeugt haben
     if months and freq in ("DAILY", "WEEKLY", "MONTHLY"):
         c = [d for d in c if d.month in months]
     if freq == "DAILY":
@@ -126,11 +116,6 @@ def _step(freq: str, p: date, n: int) -> date:
 
 
 def expand_dates(first: date, rule: dict, window_end: date, until: date | None = None) -> Iterator[date]:
-    """Alle Vorkommen (Tage) ab `first` bis `window_end` (exklusiv) bzw. UNTIL/COUNT.
-
-    `rule` ist das RRULE-Dict mit Großbuchstaben-Schlüsseln (FREQ, INTERVAL, BYDAY …).
-    Der erste Termin (DTSTART) zählt immer mit, wie im Standard.
-    """
     freq = rule.get("FREQ")
     if freq not in ("DAILY", "WEEKLY", "MONTHLY", "YEARLY"):
         yield first
@@ -141,7 +126,6 @@ def expand_dates(first: date, rule: dict, window_end: date, until: date | None =
     end = window_end if until is None else min(window_end, until + timedelta(days=1))
     if first >= end:
         return
-    # DTSTART ist immer das erste Vorkommen (RFC 5545), danach die Regel
     yield first
     if count_left is not None:
         count_left -= 1
@@ -165,7 +149,6 @@ def expand_dates(first: date, rule: dict, window_end: date, until: date | None =
 
 
 def parse_until(v: str | None, tz) -> date | None:
-    """UNTIL als Datum (lokal)."""
     if not v:
         return None
     v = v.strip()

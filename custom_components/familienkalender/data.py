@@ -1,4 +1,3 @@
-"""Datenhaltung: Termine laden, prüfen, speichern, abfragen."""
 from __future__ import annotations
 
 import copy
@@ -33,16 +32,12 @@ HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 class EventStore(Store):
-    """Store mit Migrationspfad für spätere Datenformat-Versionen."""
 
     async def _async_migrate_func(self, old_major: int, old_minor: int, old_data: dict) -> dict:
-        # Version 1.1 ist das erste Format. Künftige Umbauten kommen hierher,
-        # damit alte Daten bei Updates automatisch übernommen werden.
         return old_data
 
 
 def normalize_users(raw: list[dict] | None) -> list[dict]:
-    """Benutzerliste aus den Optionen prüfen (10 Personen + Haushalt + Geburts-/Festtage)."""
     base = default_users()
     by_id = {u.get("id"): u for u in raw or [] if isinstance(u, dict)}
     out = []
@@ -56,13 +51,10 @@ def normalize_users(raw: list[dict] | None) -> list[dict]:
             "id": d["id"],
             "name": name,
             "color": color if HEX.match(color) else d["color"],
-            # Haushalt braucht keinen Namen und ist standardmäßig aktiv
             "active": bool(u.get("active", True)) if hh or fe else (bool(u.get("active")) and bool(name)),
             "notify": [str(n) for n in (u.get("notify") or []) if isinstance(n, str)][:10],
-            # Push, wenn jemand anderes einen Termin für die Person einträgt oder ändert (Standard: an)
             "notify_changes": bool(u.get("notify_changes", True)),
             "lang": u.get("lang") if u.get("lang") in LANGUAGES else "de",
-            # Sprachansagen: Lautsprecher (media_player.…) und Alexa (notify.…)
             "speak_media": [str(e) for e in (u.get("speak_media") or []) if str(e).startswith("media_player.")][:10],
             "speak_alexa": [str(e) for e in (u.get("speak_alexa") or []) if str(e).startswith("notify.")][:10],
             "household": hh,
@@ -72,7 +64,6 @@ def normalize_users(raw: list[dict] | None) -> list[dict]:
 
 
 class CalendarData:
-    """Alle Termine des Familienkalenders."""
 
     def __init__(self, hass: HomeAssistant, options: dict[str, Any]) -> None:
         self.hass = hass
@@ -81,9 +72,7 @@ class CalendarData:
         self._store = EventStore(hass, STORAGE_VERSION_EVENTS, STORAGE_KEY_EVENTS,
                                  minor_version=STORAGE_MINOR_EVENTS, private=True, atomic_writes=True)
         self.events: dict[str, dict[str, Any]] = {}
-        # Termine aus abonnierten Kalendern (nur lesen, nicht gespeichert)
         self._extra: dict[str, dict[str, Any]] = {}
-        # Änderungszähler: Kalender-Entitäten und Erinnerungen rechnen nur bei Änderungen neu
         self.version = 0
 
     @property
@@ -112,7 +101,6 @@ class CalendarData:
         events = raw.get("events") if isinstance(raw, dict) else None
         skipped = 0
         for uid, ev in (events or {}).items():
-            # Beim Laden genauso streng prüfen wie beim Speichern
             try:
                 cleaned = clean_event(ev, self.user_ids, self.tz)
             except (EventError, TypeError, ValueError, AttributeError):
@@ -122,7 +110,6 @@ class CalendarData:
             cleaned.update(self._meta(ev, uid))
             self.events[uid] = cleaned
         if skipped:
-            # Beschädigte Rohdaten nicht überschreiben, sondern sichern
             backup = Store(self.hass, 1, f"{STORAGE_KEY_EVENTS}.defekt_{dt_util.now():%Y%m%d%H%M%S}", private=True)
             await backup.async_save(raw)
 
@@ -141,7 +128,6 @@ class CalendarData:
             "created": ev.get("created"),
             "updated": ev.get("updated"),
             "created_by": ev.get("created_by"),
-            # Herkunft eines aus einer Serie herausgelösten Einzeltermins
             "series_uid": str(ev["series_uid"])[:64] if ev.get("series_uid") else None,
         }
 
@@ -161,10 +147,8 @@ class CalendarData:
         async_dispatcher_send(self.hass, SIGNAL_CHANGED, {"changed": True})
 
     async def async_flush(self) -> None:
-        """Ausstehende Änderungen sofort schreiben (beim Entladen)."""
         await self._store.async_save({"events": self.events})
 
-    # ------------------------------------------------------------ Ändern
     def _writable(self, uid: str) -> None:
         if uid in self.extra:
             raise EventError("Termine aus einem abonnierten Kalender lassen sich nur im Original ändern.", "readonly")
@@ -187,7 +171,6 @@ class CalendarData:
         if not old:
             raise EventError("Der Termin existiert nicht mehr.", "gone")
         if occurrence and old.get("recurrence"):
-            # Nur dieses Vorkommen ändern: aus der Serie herausnehmen, als Einzeltermin neu anlegen
             day = date.fromisoformat(occurrence[:10]).isoformat()
             single = clean_event({**raw, "recurrence": None}, self.active_ids | set(old["users"]), self.tz)
             old["exdates"] = sorted(set(old.get("exdates", [])) | {day})
@@ -208,7 +191,6 @@ class CalendarData:
         return ev
 
     def delete(self, uid: str, occurrence: str | None = None) -> dict[str, Any]:
-        """Löschen; gibt den vorherigen Stand zurück (für „Rückgängig“)."""
         self._writable(uid)
         ev = self.events.get(uid)
         if not ev:
@@ -223,7 +205,6 @@ class CalendarData:
         return snapshot
 
     def restore(self, snapshot: dict[str, Any]) -> None:
-        """Gelöschten Termin bzw. gelöschtes Vorkommen wiederherstellen."""
         uid = str(snapshot.get("uid") or "")
         if not re.fullmatch(r"[0-9a-f]{32}", uid):
             raise EventError("Ungültige Daten.", "invalid")
@@ -233,11 +214,6 @@ class CalendarData:
         self._save()
 
     def delete_many(self, uids: list[str]) -> tuple[list[dict[str, Any]], int]:
-        """Mehrere Termine auf einmal löschen (Serien komplett). Einmal speichern.
-
-        Abo-Termine und nicht (mehr) vorhandene Termine werden übersprungen.
-        Gibt die vorherigen Stände (für „Rückgängig“) und die Zahl der übersprungenen zurück.
-        """
         snapshots: list[dict[str, Any]] = []
         skipped = 0
         for uid in dict.fromkeys(uids):
@@ -256,7 +232,6 @@ class CalendarData:
         return snapshots, skipped
 
     def restore_many(self, snapshots: list[dict[str, Any]]) -> int:
-        """Mehrere gelöschte Termine wiederherstellen (alles oder nichts). Einmal speichern."""
         ready: list[tuple[str, dict[str, Any]]] = []
         for snap in snapshots:
             uid = str(snap.get("uid") or "") if isinstance(snap, dict) else ""
@@ -272,7 +247,6 @@ class CalendarData:
         return len(ready)
 
     def import_events(self, raws: list[dict[str, Any]], users: list[str], user_id: str | None) -> tuple[int, int]:
-        """Importierte Termine anlegen; gleiche ICS-UID wird aktualisiert statt verdoppelt."""
         by_ics = {e["ics_uid"]: uid for uid, e in self.events.items() if e.get("ics_uid")}
         ok = failed = 0
         now = dt_util.utcnow().isoformat(timespec="seconds")
@@ -294,7 +268,6 @@ class CalendarData:
             self._save()
         return ok, failed
 
-    # ------------------------------------------------------------ Lesen
     def occurrences(self, start: datetime, end: datetime, user: str | None = None,
                     only_active: bool = True) -> list[Occurrence]:
         active = self.active_ids
@@ -309,12 +282,6 @@ class CalendarData:
         return out
 
     def conflicts(self, raw: dict[str, Any], skip_uid: str | None = None, limit: int = 3) -> tuple[int, list[Occurrence], list[Occurrence]]:
-        """Überschneidungen eines (neuen oder geänderten) Termins mit Terminen derselben Personen.
-
-        Nur Termine mit Uhrzeit zählen (ganztägige wie Urlaub, Müll oder Geburtstage nicht).
-        Serien werden für ein Jahr ab Beginn geprüft. Rückgabe: (Anzahl betroffener
-        Vorkommen, erste Konflikte [(neu, bestehend), …] als zwei Listen).
-        """
         ev = clean_event(raw, self.user_ids, self.tz)
         if ev["all_day"]:
             return 0, [], []

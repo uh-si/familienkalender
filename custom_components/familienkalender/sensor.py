@@ -1,10 +1,3 @@
-"""Sensoren für Automationen.
-
-- „<Person> nächster Termin“ (Zeitstempel) – je aktiver Person, Haushalt und Geburts-/Festtage
-- „Termine heute“ / „Termine morgen“ (Anzahl, Liste als Attribut)
-- je Kind mit Stundenplan: Schulbeginn/Schulschluss heute und morgen (Zeitstempel,
-  „unbekannt“ an freien Tagen – der Grund steht im Attribut „reason“)
-"""
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -33,7 +26,6 @@ def _lang(hass) -> str:
 
 
 class Hub:
-    """Berechnet alle Sensorwerte zentral und nur bei Bedarf neu."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
@@ -62,7 +54,6 @@ class Hub:
                   async_track_time_interval(self.hass, self._tick, timedelta(minutes=1))]
 
         def _stop() -> None:
-            # Muss None zurückgeben (siehe safety.py)
             for u in unsubs:
                 u()
         return _stop
@@ -115,7 +106,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
     @callback
     def _plans(users: set[str]) -> None:
-        # Neuer Stundenplan in der Karte angelegt → Sensoren dazu gleich ergänzen
         add = school_entities(users)
         if add:
             async_add_entities(add)
@@ -203,7 +193,7 @@ class DaySensor(_Base):
         evs = []
         for o in (self.hub.days.get(self.offset) or [])[:50]:
             evs.append({"title": o.event["title"], "all_day": o.all_day,
-                        "time": None if o.all_day else f"{o.start.astimezone(tz):%H:%M}",  # type: ignore[union-attr]
+                        "time": None if o.all_day else f"{o.start.astimezone(tz):%H:%M}",
                         "start": o.start_dt(tz).isoformat(), "persons": _persons(o, names)})
         d = dt_util.now().date() + timedelta(days=self.offset)
         return {"date": d.isoformat(), "events": evs, "holiday": self.hub.q.free_reason(d, _lang(self.hub.hass))}

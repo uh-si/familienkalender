@@ -1,9 +1,3 @@
-"""Diagnose-Download (Einstellungen → Geräte & Dienste → Familienplaner → ⋮ → Diagnose herunterladen).
-
-Enthält nur technische Angaben für Fehlermeldungen: Versionen, Einstellungen,
-Anzahlen und Zustände. Keine Termin-Inhalte, keine Namen, keine Benachrichtigungs-
-Ziele, keine Abo-Links.
-"""
 from __future__ import annotations
 
 from collections import Counter
@@ -17,7 +11,6 @@ from .const import (
     OPT_ASSIST, OPT_DAY_END, OPT_DAY_START, OPT_SHOW_HOLIDAYS, OPT_SHOW_SCHOOL, OPT_STATE, OPT_TT, OPT_TT_BLOCKS, VERSION,
 )
 
-# Einstellungen, die unverändert in die Diagnose dürfen (alles andere nur als „gesetzt/nicht gesetzt“)
 SAFE_OPTIONS = (OPT_STATE, OPT_SHOW_HOLIDAYS, OPT_SHOW_SCHOOL, OPT_TT, OPT_TT_BLOCKS, OPT_DAY_START, OPT_DAY_END, OPT_ASSIST,
                 "assumption_by", "default_permission", "default_reminders", "allday_reminder_time", "kiosk_timeout",
                 "kiosk_night", "kiosk_solid", "quiet_start", "quiet_end", "ics_backup", "ics_backup_keep",
@@ -27,7 +20,6 @@ SAFE_OPTIONS = (OPT_STATE, OPT_SHOW_HOLIDAYS, OPT_SHOW_SCHOOL, OPT_TT, OPT_TT_BL
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     rt = getattr(entry, "runtime_data", None)
     if rt is None:
-        # Integration nicht geladen (z. B. nach einem Fehler) – gerade dann soll die Diagnose funktionieren
         return {"version": VERSION, "home_assistant": HA_VERSION, "language": hass.config.language,
                 "loaded": False, "state": str(getattr(entry, "state", "")), "reason": getattr(entry, "reason", None),
                 "options_set": sorted(entry.options)}

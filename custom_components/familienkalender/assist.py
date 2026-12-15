@@ -1,12 +1,3 @@
-"""Fragen über den Sprachassistenten (Assist) beantworten.
-
-Beispiele: „Was steht morgen an?“, „Welche Termine hat Lena am Freitag?“,
-„Wann hat Max morgen Schluss?“, „Wann ist der nächste Elternabend?“,
-„Wann hat Oma Geburtstag?“ – auf Deutsch, Englisch, Ungarisch, Spanisch, Französisch und Italienisch.
-
-Die Sätze werden wie Satz-Auslöser (Automationen) beim Standard-Agenten von
-Assist angemeldet. Die Antwort wird gesprochen bzw. im Assist-Fenster angezeigt.
-"""
 from __future__ import annotations
 
 import logging
@@ -27,7 +18,6 @@ from .query import fold
 
 _LOGGER = logging.getLogger(__name__)
 
-# Tagesangaben nach dem Platzhalter (z. B. „What does Lena have tomorrow“) – geschlossene Liste, damit fremde Befehle nicht hängen bleiben
 _EN_WD = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _EN_D = "(" + "|".join(["today", "tomorrow", "the day after tomorrow", "this week", "next week", "this weekend", "at the weekend", "on the weekend"]
                        + _EN_WD + ["on " + w for w in _EN_WD] + ["next " + w for w in _EN_WD]) + ")"
@@ -37,31 +27,24 @@ _FR_D = "(" + "|".join(["aujourd'hui", "demain", "après-demain", "cette semaine
                         "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]) + ")"
 _DE_D = "(" + "|".join(["heute", "morgen", "übermorgen"] + ["am " + w for w in ("montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag")]) + ")"
 
-# Satz-Vorlagen (Assist-Syntax: [optional], (a|b), {platzhalter} = beliebige Wörter)
 SENTENCES = {
     "events": [
-        # Deutsch
         "was steht an", "was steht {q} an", "was (ist|gibt es) {q} [alles] im kalender", "was (hat|haben|habe) {q} vor",
         "welche termine (hat|haben|habe|gibt es|stehen) {q}", "(hat|haben|habe) {q} [einen|irgendwelche] (termin|termine)",
-        # Englisch
         "what is on {q}", "what's on {q}", "what is happening {q}", "what's happening {q}",
         "what (does|do) {q} have [planned|on]", "what (does|do) {q} have [planned|on] " + _EN_D, "what (is|are) {q} doing " + _EN_D, "what's {q} doing " + _EN_D, "what (events|appointments) (does|do|are there|are) {q}",
         "(do|does) {q} have (anything|any events|any appointments|plans)",
-        # Ungarisch
         "mi a program", "mi a program {q}", "milyen (programja|programunk|programjuk|programom|eseménye|eseményünk|időpontja) van {q}",
         "mi van {q} a naptárban", "milyen események vannak {q}",
-        # Spanisch
         "qué (hay|tengo|tenemos) [en el calendario|en la agenda] " + _ES_D,
         "qué (hay|tengo|tenemos) (en el calendario|en la agenda|planeado|previsto) {q}", "qué planes (hay|tengo|tenemos|tiene|tienen) {q}",
         "qué (tiene|tienen) {q} (hoy|mañana|pasado mañana|esta semana|la próxima semana|la semana que viene|este fin de semana|el lunes|el martes|el miércoles|el jueves|el viernes|el sábado|el domingo)",
         "qué (tiene|tienen) {q} (en el calendario|en la agenda|planeado|previsto)", "qué (citas|eventos) (hay|tengo|tenemos|tiene|tienen) {q}",
         "(tengo|tenemos|tiene|tienen) {q} (algo|alguna cita|algún evento|planes) [hoy|mañana|esta semana|este fin de semana]",
-        # Französisch
         "qu'est-ce qu'on a {q}", "qu'est-ce qu'il y a [au calendrier|à l'agenda|dans l'agenda|de prévu] {q}", "qu'est-ce qui est prévu {q}",
         "quel est le programme {q}", "quel est le programme", "quels sont les (rendez-vous|événements) {q}",
         "quels (rendez-vous|événements) (a|ont|avons-nous|ai-je) {q}", "qu'est-ce que {q} a de prévu", "qu'est-ce que {q} a de prévu " + _FR_D,
         "est-ce qu'il y a (quelque chose|des rendez-vous|un rendez-vous) [de prévu] {q}", "est-ce que {q} a (quelque chose|des rendez-vous|un rendez-vous) [de prévu]",
-        # Italienisch
         "(cosa|che cosa|che) c'è [in calendario|in agenda|in programma] {q}", "(cosa|che cosa|che) (abbiamo|ho|ha|hanno) in programma {q}",
         "(cosa|che cosa|che) (abbiamo|ho|ha|hanno) (oggi|domani|dopodomani|questa settimana|la prossima settimana|questo fine settimana|nel fine settimana)",
         "(cosa|che cosa|che) (ha|hanno) {q} (oggi|domani|dopodomani|questa settimana|la prossima settimana|questo fine settimana|in programma|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)",
@@ -200,7 +183,6 @@ TXT = {
     },
 }
 def _fr_who(n: str) -> str:
-    """„Lena a “ / „Lena et Max ont “ (Plural bei mehreren Personen)."""
     return f"{n} ont " if " et " in n or ", " in n else f"{n} a "
 
 
@@ -210,7 +192,6 @@ def _fr_when_day(d: date, rel: str | None) -> str:
 
 
 def _plural(s: str, one: str, many: str, sep: str) -> str:
-    """Einzahl/Mehrzahl je nachdem, ob eine Aufzählung („A und B“) übergeben wurde."""
     return many if sep in s or ", " in s else one
 
 
@@ -292,7 +273,6 @@ for _l, _w in (("de", lambda wd: "am " + wd), ("en", lambda wd: wd), ("hu", lamb
 
 
 def _with_unaccented(sentences: list[str]) -> list[str]:
-    """Spanisch/Französisch/Italienisch: zusätzlich ohne Akzente (getippt oft „que“ statt „qué“)."""
     out = []
     for x in sentences:
         out.append(x)
@@ -302,12 +282,10 @@ def _with_unaccented(sentences: list[str]) -> list[str]:
     return out
 
 
-# Füllwörter, die bei der Titelsuche ignoriert werden
 STOP = ["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "nachste", "nachster", "nachstes", "nachsten",
         "von", "fur", "bei", "am", "im", "statt", "termin", "the", "next", "a", "an", "for", "of", "s", "is",
         "a", "az", "kovetkezo", "lesz", "van", "mikor", "wann", "ist", "when", "sind", "findet", "hat", "haben",
         "does", "do", "has", "have", "is", "are",
-        # Spanisch, Französisch, Italienisch
         "el", "la", "los", "las", "un", "una", "del", "proximo", "proxima", "siguiente", "cuando", "es", "sera", "que", "cita",
         "le", "les", "l", "une", "du", "des", "d", "prochain", "prochaine", "quand", "est", "lieu", "c", "qu", "ce",
         "il", "lo", "i", "gli", "di", "della", "prossimo", "prossima", "quando", "e", "c", "compie", "anni"]
@@ -318,7 +296,6 @@ def _names(rt, lang: str) -> dict[str, str]:
 
 
 def _hm(dt: datetime, lang: str) -> str:
-    """Uhrzeit zum Vorlesen: de „8:50“/„15“ (… Uhr), en „8:50“, hu „8:50“ (→ „8 óra 50 perckor“)."""
     h, m = dt.hour, dt.minute
     if lang == "de" and m == 0:
         return str(h)
@@ -329,15 +306,14 @@ def _join(parts: list[str], t: dict) -> str:
     if len(parts) <= 1:
         return "".join(parts)
     conj, last = t["and"], parts[-1]
-    if conj == " y " and re.match(r"(?i)h?[iíï](?!e)", last):      # Spanisch: „Lengua e Inglés“
+    if conj == " y " and re.match(r"(?i)h?[iíï](?!e)", last):
         conj = " e "
-    elif conj == " e " and re.match(r"(?i)[eèé]", last):          # Italienisch: „Matematica ed Educazione fisica“
+    elif conj == " e " and re.match(r"(?i)[eèé]", last):
         conj = " ed "
     return ", ".join(parts[:-1]) + conj + last
 
 
 class Answers:
-    """Antworten erzeugen – getrennt vom Anmelden, damit sie sich gut testen lassen."""
 
     def __init__(self, entry, rt) -> None:
         self.rt = rt
@@ -353,7 +329,7 @@ class Answers:
         day = t["when_day"](o.day, rel)
         if o.all_day:
             return day
-        return f"{day} {t['at'](_hm(o.start.astimezone(self.q.tz), lang))}"  # type: ignore[union-attr]
+        return f"{day} {t['at'](_hm(o.start.astimezone(self.q.tz), lang))}"
 
     def answer(self, kind: str, text: str, lang: str | None, now: datetime | None = None) -> str:
         now = now or dt_util.now()
@@ -371,7 +347,6 @@ class Answers:
             return self._next(lang, now, who, names)
         return self._find(text, lang, now, who, names)
 
-    # ---------------------------------------------------------------- Termine
     def _events(self, text, lang, now, who, names) -> str:
         t = TXT[lang]
         today = now.date()
@@ -398,7 +373,7 @@ class Answers:
             if multi_day:
                 parts.append(t["wd_item"](t["wd"][o.day.weekday()]))
             if not o.all_day:
-                parts.append(t["at"](_hm(o.start.astimezone(self.q.tz), lang)))  # type: ignore[union-attr]
+                parts.append(t["at"](_hm(o.start.astimezone(self.q.tz), lang)))
             parts.append(o.event["title"])
             if not who:
                 persons = [names.get(u, u) for u in o.event["users"] if u not in ("hh", "fe")]
@@ -408,7 +383,6 @@ class Answers:
         more = t["more"](len(occ) - 6) if len(occ) > 6 else ""
         return t["events"](label, t["who"](wname) if who else "", len(occ), _join(items, t) + more)
 
-    # ---------------------------------------------------------------- Schule
     def _school(self, kind, text, lang, now, who, names) -> str:
         t = TXT[lang]
         plans = self.q.plans()
@@ -445,7 +419,6 @@ class Answers:
                 out.append(t["lessons"](nm, day, text_ls))
         return ". ".join(out) + "." if out else t["noplan"]
 
-    # ---------------------------------------------------------------- Nächster Termin
     def _next(self, lang, now, who, names) -> str:
         t = TXT[lang]
         users = set(who) or None
@@ -469,7 +442,6 @@ class Answers:
             title += TXT[lang]["age"](o.day.year - o.event["birth_year"])
         return title
 
-    # ---------------------------------------------------------------- Suche nach Titel
     def _find(self, text, lang, now, who, names) -> str:
         t = TXT[lang]
         when = parse_when(text, lang, now.date())
@@ -478,7 +450,6 @@ class Answers:
         for w in list(words):
             if w in ALL_WORDS:
                 words.remove(w)
-        # „Omas Geburtstag“ → „oma“ + „geburtstag“; Geburtstag/birthday/születésnap immer mitsuchen
         bday = {"de": "geburtstag", "en": "birthday", "hu": "szuletesnap", "es": "cumpleanos", "fr": "anniversaire",
                 "it": "compleanno"}[lang]
         if f" {bday[:8]}" in " " + " ".join(tokens(text)) and bday not in words and not any(w.startswith(bday[:8]) for w in words):
@@ -486,7 +457,6 @@ class Answers:
         o = None
         if words:
             if who:
-                # „Wann hat Lena Geburtstag?“ – zuerst Titel mit Namen, dann Termine der Person
                 o = self.q.next_matching(words + [w for u in who for w in tokens(names.get(u, ""))[:1]], now) \
                     or self.q.next_matching(words, now, set(who))
             else:
@@ -494,7 +464,6 @@ class Answers:
         if o is None and who and not words:
             return self._next(lang, now, who, names)
         if o is None:
-            # Suchbegriff so zeigen, wie er gesagt wurde (nicht kleingeschrieben)
             want = set(words)
             shown = [x.strip("?!.,;:") for x in text.split() if tokens(x) and tokens(x)[0] in want]
             return t["notfound"](" ".join(shown) or " ".join(words) or text)
@@ -502,7 +471,6 @@ class Answers:
 
 
 def async_setup_assist(hass: HomeAssistant, entry, rt) -> Callable[[], None] | None:
-    """Sätze beim Assist-Standardagenten anmelden. Gibt die Abmelde-Funktion zurück."""
     try:
         from homeassistant.components.conversation.agent_manager import get_agent_manager
     except ImportError:
@@ -514,7 +482,7 @@ def async_setup_assist(hass: HomeAssistant, entry, rt) -> Callable[[], None] | N
         async def _cb(user_input, result, _kind=kind) -> str:
             try:
                 return answers.answer(_kind, user_input.text, getattr(user_input, "language", None))
-            except Exception as err:  # noqa: BLE001 – Assist soll nie hängen bleiben
+            except Exception as err:
                 _LOGGER.warning("Familienkalender: Frage „%s“ konnte nicht beantwortet werden: %s", user_input.text, err)
                 return {"de": "Das konnte ich leider nicht nachsehen.", "hu": "Ezt sajnos nem tudtam megnézni.",
                         "es": "Lo siento, no he podido consultarlo.", "fr": "Désolé, je n'ai pas pu vérifier.",
@@ -522,7 +490,7 @@ def async_setup_assist(hass: HomeAssistant, entry, rt) -> Callable[[], None] | N
                     (getattr(user_input, "language", "") or "")[:2], "Sorry, I couldn't look that up.")
         try:
             unsubs.append(get_agent_manager(hass).register_trigger(sentences=_with_unaccented(sentences), trigger_callback=_cb))
-        except Exception as err:  # noqa: BLE001 – geänderte interne Schnittstelle darf den Start nicht verhindern
+        except Exception as err:
             _LOGGER.warning("Familienkalender: Sprachfragen konnten nicht angemeldet werden: %s", err)
             break
 
@@ -530,6 +498,6 @@ def async_setup_assist(hass: HomeAssistant, entry, rt) -> Callable[[], None] | N
         for u in unsubs:
             try:
                 u()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
     return _unload

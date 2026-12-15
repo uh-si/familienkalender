@@ -1,4 +1,3 @@
-"""Familienkalender – eigenständiger Kalender für die ganze Familie."""
 from __future__ import annotations
 
 import logging
@@ -51,33 +50,27 @@ class Runtime:
     timetable: Timetable | None = None
     subs: Subscriptions | None = None
     hub: Any = None
-    changes: Any = None  # Push bei neuen/geänderten Terminen (notify_changes.ChangeNotifier)
+    changes: Any = None
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Karte ausliefern und WebSocket-Befehle registrieren (einmal pro Start)."""
     await hass.http.async_register_static_paths([
         StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), False)
     ])
     add_extra_js_url(hass, f"{URL_BASE}/{CARD_FILE}?v={VERSION}")
     async_register(hass)
     hass.http.register_view(PdfView(hass))
-    hass.http.register_view(FeedView(hass))  # Abo-Link für Handy-Kalender (aus, bis ein Admin ihn einschaltet)
+    hass.http.register_view(FeedView(hass))
     return True
 
 
 def _resources(hass: HomeAssistant):
-    """Ressourcen-Sammlung der Dashboards (nur im UI-Modus vorhanden)."""
     ll = hass.data.get("lovelace")
     res = ll.get("resources") if isinstance(ll, dict) else getattr(ll, "resources", None)
     return res if res is not None and hasattr(res, "async_create_item") else None
 
 
 async def _async_register_resource(hass: HomeAssistant) -> None:
-    """Karte als Dashboard-Ressource eintragen bzw. auf die aktuelle Version bringen.
-
-    So taucht sie zuverlässig in der Kartenauswahl jedes Dashboards auf.
-    """
     url = f"{URL_BASE}/{CARD_FILE}?v={VERSION}"
     try:
         res = _resources(hass)
@@ -96,7 +89,7 @@ async def _async_register_resource(hass: HomeAssistant) -> None:
                 await res.async_update_item(mine[0]["id"], {"res_type": "module", "url": url})
             for extra in mine[1:]:
                 await res.async_delete_item(extra["id"])
-    except Exception as err:  # noqa: BLE001 – darf den Start nie verhindern
+    except Exception as err:
         _LOGGER.warning("Familienkalender: Dashboard-Ressource konnte nicht eingetragen werden: %s", err)
 
 
@@ -111,32 +104,21 @@ async def _async_remove_resource(hass: HomeAssistant) -> None:
         for item in list(res.async_items()):
             if str(item.get("url", "")).startswith(URL_BASE + "/"):
                 await res.async_delete_item(item["id"])
-    except Exception as err:  # noqa: BLE001
+    except Exception as err:
         _LOGGER.warning("Familienkalender: Dashboard-Ressource konnte nicht entfernt werden: %s", err)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Integration einrichten.
-
-    Termine und Stundenplan sind Pflicht (ohne sie startet die Integration bewusst nicht, damit
-    nie leere Daten über gespeicherte geschrieben werden). Alles andere ist eine Nebenfunktion:
-    Schlägt sie fehl, wird das protokolliert und der Kalender läuft ohne sie weiter. Aufräum-
-    Funktionen laufen immer über ``safety.on_unload`` – so kann das Neuladen nach einer
-    Einstellungsänderung nicht mehr hängen bleiben.
-    """
-    # Erst eintragen, wenn Home Assistant vollständig gestartet ist (Dashboards sind dann bereit)
     async def _register_when_started(_hass: HomeAssistant) -> None:
         await _async_register_resource(hass)
 
     on_unload(entry, optional("Dashboard-Ressource", async_at_started, hass, _register_when_started), "Dashboard-Ressource")
 
-    # --- Pflicht: gespeicherte Daten
     data = CalendarData(hass, dict(entry.options))
     await data.async_load()
     timetable = Timetable(hass)
     await timetable.async_load()
 
-    # --- Nebenfunktionen: Zwischenspeicher dürfen fehlen
     school = SchoolHolidays(hass, entry.options.get(OPT_STATE, "BY"))
     await optional_async("Schulferien laden", school.async_load)
     reminders = ReminderService(hass, data)
@@ -157,7 +139,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         state, assume = entry.options.get(OPT_STATE, "BY"), entry.options.get(OPT_ASSUMPTION_BY, True)
 
         def _free(day) -> bool:
-            # Kein Unterricht: Feiertag oder Schulferien
             nxt = day + timedelta(days=1)
             return bool(holidays_between(day, nxt, state, assume)) or bool(school.between(day, nxt))
 
@@ -185,21 +166,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if await school.async_update():
                 async_dispatcher_send(hass, SIGNAL_CHANGED, {"changed": True})
             _school_issue(hass, school)
-        except Exception:  # noqa: BLE001 – Schulferien sind eine Nebenfunktion
+        except Exception:
             _LOGGER.exception("Familienkalender: Schulferien konnten nicht aktualisiert werden")
 
-    # Im Hintergrund laden, damit der Start nicht vom Internet abhängt
     entry.async_create_background_task(hass, _update_school(), "familienkalender_schulferien")
     on_unload(entry, async_track_time_interval(hass, _update_school, timedelta(hours=24)), "Schulferien (Zeitplan)")
     on_unload(entry, entry.add_update_listener(_options_updated), "Einstellungen")
 
-    # Offene Karten neu laden lassen (z. B. nach Änderung der Personen)
     async_dispatcher_send(hass, SIGNAL_CHANGED, {"config_changed": True})
     return True
 
 
 def _school_issue(hass: HomeAssistant, school: SchoolHolidays) -> None:
-    """Schulferien seit über einer Woche nicht aktualisiert → Hinweis unter „Reparaturen“."""
     try:
         last = datetime.fromisoformat(school.last_update) if school.last_update else None
     except (TypeError, ValueError):
@@ -223,20 +201,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     rt = getattr(entry, "runtime_data", None)
     if rt is not None:
-        # Ausstehende Änderungen immer sichern – auch wenn eine Plattform nicht sauber entladen wurde
         try:
             await rt.data.async_flush()
-        except Exception:  # noqa: BLE001
+        except Exception:
             _LOGGER.exception("Familienkalender: Termine konnten beim Entladen nicht gespeichert werden")
     return ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Beim Entfernen bleiben die Termine absichtlich erhalten.
-
-    So gehen bei einer Neuinstallation keine Daten verloren. Vollständiges
-    Löschen erledigt der Installer (Deinstallieren → „Termine löschen“) oder
-    man löscht /config/.storage/familienkalender.* von Hand.
-    """
     await _async_remove_resource(hass)
     _LOGGER.info("Familienkalender entfernt – Termine bleiben in .storage erhalten")

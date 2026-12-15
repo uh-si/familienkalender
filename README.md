@@ -79,6 +79,7 @@ day_end: 20
 week_numbers: true
 language: de            # de | en | hu | es | fr | it (Standard: Sprache des Geräts)
 seasonal: false         # Weihnachtsmann (1.–26.12.) und Feuerwerk (31.12./1.1.) ausschalten
+reduce_motion: true     # beides aus, wenn im System „Bewegung reduzieren“ eingestellt ist
 ```
 
 ## Datenschutz & Internetzugriff
@@ -179,6 +180,7 @@ day_end: 20
 week_numbers: true
 language: en            # de | en | hu | es | fr | it (default: device language)
 seasonal: false         # switch off Santa (1–26 Dec) and the fireworks (31 Dec / 1 Jan)
+reduce_motion: true     # hide both when “Reduce motion” is set in the system
 ```
 
 ### Privacy & internet access

@@ -1,4 +1,3 @@
-"""Wöchentliche ICS-Sicherung aller Termine nach /config/familienkalender_backup/ics/."""
 from __future__ import annotations
 
 import logging
@@ -30,7 +29,6 @@ class IcsBackup:
         self._unsubs: list = []
 
     def start(self) -> None:
-        # täglich nachts prüfen, ob die letzte Sicherung älter als 7 Tage ist; kurz nach dem Start ebenfalls
         self._unsubs.append(async_track_time_change(self.hass, self._check, hour=3, minute=17, second=0))
         self._unsubs.append(async_call_later(self.hass, 300, self._check))
 

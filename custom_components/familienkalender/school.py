@@ -1,8 +1,3 @@
-"""Schulferien von der OpenHolidays API (openholidaysapi.org) laden und zwischenspeichern.
-
-- Lädt aktuelles Jahr + 2 Folgejahre, täglich aktualisiert.
-- Bei Fehlern bleiben die zuletzt geladenen Daten erhalten (offline nutzbar).
-"""
 from __future__ import annotations
 
 import asyncio
@@ -25,7 +20,6 @@ _LOGGER = logging.getLogger(__name__)
 API = "https://openholidaysapi.org/SchoolHolidays"
 ID_RE = re.compile(r"^[A-Za-z0-9-]{1,64}$")
 EXCEPTION_RE = re.compile(r"ausnahme|exception|eccezione|excepci", re.I)
-# Schweizer Kurznamen vereinheitlichen (die API nennt dieselben Ferien je Kanton verschieden)
 CH_NAMES = {
     "Winter": "Winterferien", "Sport": "Sportferien", "Frühling": "Frühlingsferien", "Sommer": "Sommerferien",
     "Herbst": "Herbstferien", "Ostern": "Osterferien", "Osternferien": "Osterferien", "Pfingsten": "Pfingstferien",
@@ -38,7 +32,7 @@ class SchoolHolidays:
         self.hass = hass
         self.state = state
         self._store = Store(hass, 1, STORAGE_KEY_SCHOOL, private=True)
-        self.failures = 0  # Fehlversuche nacheinander (für den Hinweis unter „Reparaturen“)
+        self.failures = 0
         self.items: list[dict[str, str]] = []
         self.last_update: str | None = None
 
@@ -58,16 +52,14 @@ class SchoolHolidays:
 
     @property
     def supported(self) -> bool:
-        """Schulferien gibt es für DE, AT und die meisten Schweizer Kantone (bei ES/FR/IT/HU: keine)."""
         return school_code(self.state) is not None
 
     async def async_update(self) -> bool:
-        """Neu laden. Gibt True zurück, wenn sich etwas geändert hat."""
         if not self.supported:
             changed = bool(self.items)
             self.items, self.failures = [], 0
             return changed
-        country, subdivision = school_code(self.state)  # type: ignore[misc]
+        country, subdivision = school_code(self.state)
         session = async_get_clientsession(self.hass)
         year = dt_util.now().year
         found: dict[str, dict[str, str]] = {}
@@ -94,7 +86,6 @@ class SchoolHolidays:
             return False
         self.failures = 0
 
-        # Ältere, bereits bekannte Ferien (Vorjahr) behalten
         keep_from = date(year - 1, 1, 1).isoformat()
         old = {i["id"]: i for i in self.items if i["end"] >= keep_from and i["start"] < f"{year}-01-01"}
         merged = {**old, **found}
@@ -106,10 +97,9 @@ class SchoolHolidays:
         return changed
 
     def _parse(self, item: Any) -> dict[str, Any] | None:
-        """Ein Eintrag der API → {id, start, end, name} plus Hilfsfelder für _filter (beginnen mit _)."""
         try:
             if str(item.get("type") or "School") != "School":
-                return None  # z. B. „Schulbeginn“ (BackToSchool) in der Schweiz
+                return None
             names = item.get("name") or []
             name = next((n["text"] for n in names if n.get("language") == "DE"), names[0]["text"] if names else "Ferien")
             name = re.sub(r"\s+", " ", str(name)).strip()[:100] or "Ferien"
@@ -130,13 +120,6 @@ class SchoolHolidays:
 
     @staticmethod
     def _filter(country: str, subdivision: str, items: list[dict[str, Any]]) -> list[dict[str, str]]:
-        """Nur die Ferien, die für das ganze Gebiet gelten.
-
-        In der Schweiz liefert die API teils mehrere Varianten (Volksschule/Berufs- und Mittelschulen,
-        Sonderregeln einzelner Gemeinden). Genommen wird die Volksschule (Gruppe „…-VS“, der ganze Kanton
-        oder ohne Gruppe) ohne Ausnahmen; bleiben danach überlappende Einträge, ist die Lage nicht
-        eindeutig und es werden keine Ferien angezeigt.
-        """
         if country == "CH":
             items = [i for i in items if not i["_special"]
                      and (not i["_groups"] or any(g == subdivision or g.endswith("-VS") for g in i["_groups"]))]
@@ -150,7 +133,6 @@ class SchoolHolidays:
         return [{k: v for k, v in i.items() if not k.startswith("_")} for i in items]
 
     def between(self, start: date, end: date) -> list[dict[str, str]]:
-        """Ferien, die [start, end) berühren (Ende inklusive)."""
         if not self.supported:
             return []
         s, e = start.isoformat(), (end - timedelta(days=1)).isoformat()

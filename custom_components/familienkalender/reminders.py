@@ -1,4 +1,3 @@
-"""Push-Erinnerungen über die notify-Dienste (z. B. Companion-App)."""
 from __future__ import annotations
 
 import logging
@@ -19,9 +18,7 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 LOOKAHEAD = timedelta(days=32)
-# Französisch: geschütztes Leerzeichen vor dem Doppelpunkt
 COLON = {"fr": "\u00a0:"}
-# Gesprochene Ansagen (kurz, gut vorlesbar)
 SPEAK = {
     "de": {"intro": lambda who: f"Erinnerung für {who}" if who else "Erinnerung", "and": " und ",
            "today": "heute", "tomorrow": "morgen", "on": lambda wd, d: f"am {wd}, {d.day}. {MONTHS_DE[d.month - 1]}",
@@ -59,24 +56,19 @@ MONTHS_IT_SHORT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set"
 
 
 def _es_time(t: str) -> str:
-    """„13:00“ → „a las 13:00“, „1:30“ → „a la 1:30“ (Singular nur bei 1 Uhr)."""
     return f"a la {t}" if int(t.split(":")[0]) == 1 else f"a las {t}"
 
 
 def _fr_time(t: str) -> str:
-    """„15:00“ → „à 15 h“, „15:30“ → „à 15 h 30“ (so wird es vorgelesen)."""
     h, m = (int(x) for x in t.split(":")[:2])
     return f"à {h} h" if m == 0 else f"à {h} h {m:02d}"
 
 
 def _it_time(t: str) -> str:
-    """„15:00“ → „alle 15:00“, „1:30“ → „all'1:30“, „0:30“ → „alle 0:30“."""
     return f"all'{t}" if int(t.split(":")[0]) == 1 else f"alle {t}"
 MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 def _hu_day(n: int) -> str:
-    """Ungarisches Datum mit richtiger Endung: 1-jén (elsején), 2-án (másodikán), 12-én (tizenkettedikén),
-    3-án, 6-án, 8-án, 20-án, 30-án; sonst -én."""
     if n == 1:
         return "1-jén"
     if n == 2 or n in (20, 30) or n % 10 in (3, 6, 8):
@@ -85,7 +77,6 @@ def _hu_day(n: int) -> str:
 
 
 def _hu_time(t: str) -> str:
-    """„15:00“ → „15 órakor“, „15:30“ → „15 óra 30 perckor“ (gut vorlesbar)."""
     h, m = (int(x) for x in t.split(":")[:2])
     return f"{h} órakor" if m == 0 else f"{h} óra {m} perckor"
 
@@ -111,7 +102,6 @@ TXT = {
 
 
 def when_text(data: CalendarData, o: Occurrence, lang: str) -> str:
-    """Zeitangabe für Push-Nachrichten, z. B. „Morgen, 15:00–16:00 Uhr“ oder „Fr, 18.12. (ganztägig)“."""
     t = TXT.get(lang, TXT["de"])
     tz = data.tz
     today = dt_util.now().date()
@@ -124,12 +114,11 @@ def when_text(data: CalendarData, o: Occurrence, lang: str) -> str:
         d = t["date"](t["wd"][day.weekday()], day)
     if o.all_day:
         return f"{d} ({t['allday']})"
-    s, e = o.start.astimezone(tz), o.end.astimezone(tz)  # type: ignore[union-attr]
+    s, e = o.start.astimezone(tz), o.end.astimezone(tz)
     return f"{d}, " + t["time"](f"{s:%H:%M}", f"{e:%H:%M}")
 
 
 def occurrence_text(data: CalendarData, o: Occurrence, lang: str) -> str:
-    """Text einer Push-Nachricht: Zeit, „Für: …“ und ggf. Ort (je eine Zeile)."""
     t = TXT.get(lang, TXT["de"])
     names = data.user_names(lang)
     who = ", ".join(names.get(u, u) for u in o.event["users"])
@@ -166,17 +155,16 @@ class ReminderService:
         tz = self.data.tz
         if o.all_day:
             at = _allday_time(self.data.options.get(OPT_ALLDAY_TIME))
-            days = minutes // 1440  # unter 1 Tag = am Tag selbst
-            return datetime.combine(o.start - timedelta(days=days), at, tzinfo=tz)  # type: ignore[operator]
-        return o.start - timedelta(minutes=minutes)  # type: ignore[operator]
+            days = minutes // 1440
+            return datetime.combine(o.start - timedelta(days=days), at, tzinfo=tz)
+        return o.start - timedelta(minutes=minutes)
 
     @callback
     def _tick(self, now: datetime) -> None:
         now = dt_util.as_local(now)
         last, self._last = self._last, now
         if now - last > timedelta(hours=2):
-            last = now - timedelta(minutes=2)  # nach langer Pause keine Flut alter Erinnerungen
-        # Erinnerungszeitpunkte nur bei Änderungen bzw. einmal am Tag neu berechnen
+            last = now - timedelta(minutes=2)
         key = (self.data.version, now.date())
         if key != getattr(self, "_fkey", None):
             fires = []
@@ -193,7 +181,6 @@ class ReminderService:
         return occurrence_text(self.data, o, lang)
 
     def _speech(self, o: Occurrence, lang: str) -> str:
-        """Satz für die Sprachansage, z. B. „Erinnerung für Lena: Zahnarzt, heute um 15:00 Uhr.“"""
         t = SPEAK.get(lang, SPEAK["de"])
         today = dt_util.now().date()
         day = o.day
@@ -203,14 +190,14 @@ class ReminderService:
             dname = t["tomorrow"]
         else:
             dname = t["on"](t["wd"][day.weekday()], day)
-        when = dname if o.all_day else t["at"](dname, f"{o.start.astimezone(self.data.tz):%H:%M}")  # type: ignore[union-attr]
+        when = dname if o.all_day else t["at"](dname, f"{o.start.astimezone(self.data.tz):%H:%M}")
         names = self.data.user_names(lang)
         persons = [names.get(u, u) for u in o.event["users"] if u not in ("hh", "fe")]
         conj = t["and"]
         if persons and conj == " y " and re.match(r"(?i)h?[iíï](?!e)", persons[-1]):
-            conj = " e "   # Spanisch: „Max e Isabel“
+            conj = " e "
         elif persons and conj == " e " and re.match(r"(?i)[eèé]", persons[-1]):
-            conj = " ed "  # Italienisch: „Max ed Elisa“
+            conj = " ed "
         who = conj.join(persons) if len(persons) <= 2 else ", ".join(persons[:-1]) + conj + persons[-1]
         title = o.event["title"]
         if o.event.get("birth_year"):
@@ -226,12 +213,10 @@ class ReminderService:
         await Announcer(self.hass, self.data.options).async_announce(users, texts)
 
     async def _send(self, o: Occurrence, minutes: int) -> None:
-        # Zusätzlich zur Push-Nachricht: Sprachansage (falls eingerichtet)
         try:
             await self._announce(o)
-        except Exception as err:  # noqa: BLE001
+        except Exception as err:
             _LOGGER.warning("Familienkalender: Sprachansage fehlgeschlagen: %s", err)
-        # Jeder Dienst bekommt die Sprache der jeweiligen Person
         targets: dict[str, str] = {}
         for u in self.data.users:
             if u["active"] and u["id"] in o.event["users"]:
@@ -249,5 +234,5 @@ class ReminderService:
                     "message": self._text(o, lang),
                     "data": {"tag": f"familienkalender-{o.key}-{minutes}", "group": "familienkalender"},
                 }, blocking=True)
-            except Exception as err:  # noqa: BLE001 – ein defekter Dienst darf die anderen nicht stoppen
+            except Exception as err:
                 _LOGGER.warning("Familienkalender: Senden an %s fehlgeschlagen: %s", svc, err)

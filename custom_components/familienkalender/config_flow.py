@@ -1,4 +1,3 @@
-"""Einrichtung und Einstellungen des Familienkalenders."""
 from __future__ import annotations
 
 import secrets
@@ -65,9 +64,6 @@ from .feed import ALL, ALL_NAME, links_text, new_token, normalize_feeds
 
 def _state_selector() -> sel.SelectSelector:
     return sel.SelectSelector(sel.SelectSelectorConfig(
-        # Werte klein (Übersetzungsschlüssel erlauben nur a-z/0-9), gespeichert wird groß („BY“)
-        # Erst die deutschen und österreichischen Bundesländer, dann die Schweizer Kantone,
-        # dann die Länder mit landesweiten Feiertagen
         options=[sel.SelectOptionDict(value=k.lower(), label=v) for k, v in sorted(STATES.items(), key=lambda x: x[1])]
         + [sel.SelectOptionDict(value=k.lower(), label=v[0]) for k, v in sorted(AT_STATES.items(), key=lambda x: x[1][0])]
         + [sel.SelectOptionDict(value=k.lower(), label=v) for k, v in sorted(CH_CANTONS.items(), key=lambda x: x[1])]
@@ -157,15 +153,12 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                                     menu_options=["personen", "berechtigungen", "ansicht", "stundenplan", "abos", "handy_abo", "wandtablet",
                                                   "feiertage", "erinnerungen", "sprachansage", "sicherung"])
 
-    # ----------------------------------------------------- Personen
     async def async_step_personen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         users = normalize_users(self._o.get(OPT_USERS))
         if user_input is not None:
             slot = user_input["slot"]
             self._slot = "hh" if slot.startswith("hh") else ("fe" if slot.startswith("fe") else slot)
             return await self.async_step_person()
-        # Beschriftung: ✓ = aktiv, ✗ = inaktiv, — = frei. Der Haushalt ohne eigenen Namen wird über
-        # die Übersetzung beschriftet (Werte „hh_on“/„hh_off“ → „🏠 Háztartás ✓“ usw.).
         options = []
         for i, u in enumerate(users):
             mark = "✓" if u["active"] else "✗"
@@ -200,8 +193,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                 return self.async_create_entry(data={**self._o, OPT_USERS: normalize_users(users)})
         notify = sorted(f"notify.{s}" for s in self.hass.services.async_services_for_domain("notify")
                         if s not in ("send_message", "persistent_notification"))
-        # Alexa-Ziele: Notify-Entitäten der Integration „Alexa Devices“ (…_announce zuerst)
-        # sowie Dienste der Community-Integration „Alexa Media Player“ (notify.alexa_media_…)
         ents = sorted(st.entity_id for st in self.hass.states.async_all("notify"))
         alexa = [e for e in ents if e.endswith("_announce")] + [e for e in ents if not e.endswith("_announce")]
         alexa += [n for n in notify if n.startswith("notify.alexa_media")]
@@ -222,7 +213,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                 sel.SelectSelectorConfig(options=alexa, multiple=True, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)),
         }), errors=errors, description_placeholders={"slot": "🏠" if u.get("household") else ("🎂" if u.get("celebration") else self._slot[1:])})
 
-    # ----------------------------------------------------- Wandtablet-Modus
     async def async_step_wandtablet(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         accounts = [u for u in await self.hass.auth.async_get_users() if not u.system_generated and u.is_active]
         keys: dict[str, str] = {}
@@ -254,7 +244,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         schema[vol.Required(OPT_KIOSK_SOLID, default=bool(o.get(OPT_KIOSK_SOLID, False)))] = sel.BooleanSelector()
         return self.async_show_form(step_id="wandtablet", data_schema=vol.Schema(schema))
 
-    # ----------------------------------------------------- Sprachansage
     async def async_step_sprachansage(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._o
         if user_input is not None:
@@ -262,7 +251,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                    OPT_QUIET_START: str(user_input.get(OPT_QUIET_START) or "21:00")[:5],
                    OPT_QUIET_END: str(user_input.get(OPT_QUIET_END) or "07:00")[:5]}
             if user_input.get("test"):
-                # Testansage an alle eingerichteten Lautsprecher/Echos (ohne Ruhezeit)
                 users = [u for u in normalize_users(o.get(OPT_USERS)) if u["active"]]
                 texts = {"de": "Das ist eine Testansage vom Familienkalender.",
                          "en": "This is a test announcement from the family calendar.",
@@ -281,7 +269,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         schema[vol.Required(OPT_ASSIST, default=bool(o.get(OPT_ASSIST, True)))] = sel.BooleanSelector()
         return self.async_show_form(step_id="sprachansage", data_schema=vol.Schema(schema))
 
-    # ----------------------------------------------------- Kalender abonnieren
     def _user_options(self) -> list:
         lang = (self.hass.config.language or "de")[:2]
         users = normalize_users(self._o.get(OPT_USERS))
@@ -354,7 +341,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             try:
                 sub["url"] = normalize_url(sub["url"])
                 if sub["active"] and (not cur or cur["url"] != sub["url"]):
-                    # Probe-Abruf: Adresse erreichbar und wirklich ein Kalender?
                     text = await async_fetch(self.hass, sub["url"])
                     await self.hass.async_add_executor_job(expand_feed, text, dt_util.get_default_time_zone(),
                                                            {**sub, "user": sub["user"] or "hh"}, dt_util.now().date())
@@ -385,7 +371,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="abo", data_schema=vol.Schema(schema), errors=errors)
 
     async def async_step_abo_neu(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Art des neuen Abos wählen: Link, Home-Assistant-Kalender oder ICS-Datei."""
         self._abo = None
         return self.async_show_menu(step_id="abo_neu", menu_options=["abo", "abo_kalender", "abo_datei"])
 
@@ -410,7 +395,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             return []
 
     async def async_step_abo_kalender(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Abo aus einem anderen Kalender in Home Assistant (calendar.*)."""
         user_ids = {u["id"] for u in normalize_users(self._o.get(OPT_USERS))}
         subs = normalize_subs(self._o.get(OPT_SUBS), user_ids)
         cur = next((s for s in subs if s["id"] == self._abo and s["kind"] == "entity"), None)
@@ -433,7 +417,7 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             elif ent in own:
                 errors["entity"] = "abo_own"
             elif sub["active"] and (not cur or cur["entity"] != ent):
-                try:  # Probe: liefert der Kalender Termine?
+                try:
                     await async_fetch_entity(self.hass, ent, dt_util.get_default_time_zone(),
                                              {**sub, "user": sub["user"] or "hh"}, dt_util.now().date())
                 except SubError as err:
@@ -455,7 +439,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="abo_kalender", data_schema=vol.Schema(schema), errors=errors)
 
     async def async_step_abo_datei(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Abo aus einer ICS-Datei: hochladen oder Pfad unter /config, /share oder /media."""
         user_ids = {u["id"] for u in normalize_users(self._o.get(OPT_USERS))}
         subs = normalize_subs(self._o.get(OPT_SUBS), user_ids)
         cur = next((s for s in subs if s["id"] == self._abo and s["kind"] == "file"), None)
@@ -515,7 +498,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="abo_datei", data_schema=vol.Schema(schema), errors=errors,
                                     description_placeholders={"folder": self.hass.config.path("familienkalender_abos")})
 
-    # ----------------------------------------------------- Abo-Link für Handy-Kalender
     def _feed_people(self) -> list[dict[str, Any]]:
         return [u for u in normalize_users(self._o.get(OPT_USERS))
                 if u["active"] and u["name"] and not u.get("household") and not u.get("celebration")]
@@ -571,7 +553,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="handy_abo_links", data_schema=vol.Schema({}),
                                     description_placeholders={"links": self._feed_links(feeds)})
 
-    # ----------------------------------------------------- ICS-Sicherung
     async def async_step_sicherung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._o
         if user_input is not None:
@@ -583,11 +564,9 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                 sel.NumberSelectorConfig(min=1, max=52, step=1, mode=sel.NumberSelectorMode.BOX)),
         }))
 
-    # ----------------------------------------------------- Berechtigungen
     async def async_step_berechtigungen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         accounts = [u for u in await self.hass.auth.async_get_users()
                     if not u.system_generated and u.is_active and not u.is_admin]
-        # Feldnamen = Anzeigename (eindeutig gemacht)
         keys: dict[str, str] = {}
         for acc in sorted(accounts, key=lambda a: (a.name or "").lower()):
             label = acc.name or acc.id[:8]
@@ -609,7 +588,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="berechtigungen", data_schema=vol.Schema(schema),
                                     description_placeholders={"count": str(len(keys))})
 
-    # ----------------------------------------------------- Feiertage
     async def async_step_feiertage(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._o
         if user_input is not None:
@@ -621,7 +599,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             vol.Required(OPT_ASSUMPTION_BY, default=o.get(OPT_ASSUMPTION_BY, True)): sel.BooleanSelector(),
         }))
 
-    # ----------------------------------------------------- Erinnerungen
     async def async_step_erinnerungen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._o
         if user_input is not None:
@@ -636,7 +613,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             vol.Required(OPT_ALLDAY_TIME, default=(o.get(OPT_ALLDAY_TIME, "08:00") + ":00")[:8]): sel.TimeSelector(),
         }))
 
-    # ----------------------------------------------------- Stundenplan
     async def async_step_stundenplan(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._o
         if user_input is not None:
@@ -652,7 +628,6 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
             vol.Required(OPT_TT_REMIND, default=(o.get(OPT_TT_REMIND, "19:00") + ":00")[:8]): sel.TimeSelector(),
         }))
 
-    # ----------------------------------------------------- Ansicht (Kernzeit)
     async def async_step_ansicht(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._o
         errors: dict[str, str] = {}

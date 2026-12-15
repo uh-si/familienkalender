@@ -1,7 +1,3 @@
-"""Wiederholungen berechnen (täglich, wöchentlich, monatlich, jährlich).
-
-Reines Python, keine Home-Assistant-Abhängigkeit.
-"""
 from __future__ import annotations
 
 import calendar
@@ -13,7 +9,6 @@ MAX_ITER = 50000
 
 
 def _add_months(d: date, months: int) -> date | None:
-    """Gleicher Tag im Monat; None, wenn es den Tag nicht gibt (z. B. 31.)."""
     y, m = divmod(d.month - 1 + months, 12)
     y += d.year
     m += 1
@@ -30,10 +25,6 @@ def iter_dates(
     count: int | None = None,
     byday: list[int] | None = None,
 ) -> Iterator[date]:
-    """Alle Startdaten einer Serie (ohne Ausnahmen), aufsteigend.
-
-    byday (nur wöchentlich): Wochentage 0=Mo … 6=So, z. B. [0, 2] = Mo und Mi.
-    """
     if not freq:
         yield start
         return
@@ -91,10 +82,6 @@ def occurrences(
     count: int | None = None,
     byday: list[int] | None = None,
 ) -> list[date]:
-    """Startdaten der Vorkommen, die den Zeitraum [range_start, range_end) berühren.
-
-    span_days: wie viele Kalendertage ein Vorkommen überspannt (mind. 1).
-    """
     exdates = exdates or set()
     span = max(1, span_days)
     out: list[date] = []

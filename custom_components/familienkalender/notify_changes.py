@@ -1,16 +1,3 @@
-"""Push-Nachricht, wenn jemand anderes einen Termin für eine Person einträgt oder ändert.
-
-- Nur Änderungen über die Karte (Anlegen, Bearbeiten, Verschieben). Kein Push bei Import,
-  Wiederherstellen, Löschen, Kalender-Abos und Stundenplan.
-- Empfänger: die Personen des Termins (bei Änderungen vorher und nachher) mit Push-Diensten und
-  eingeschalteter Option „Push bei neuen und geänderten Terminen“.
-- Wer ändert, bekommt selbst nichts: Handys, die in der Companion-App mit dem ändernden
-  Home-Assistant-Konto angemeldet sind, und eine Person gleichen Namens werden übersprungen.
-- Mehrere Änderungen kurz hintereinander werden zusammengefasst (Anlegen + Korrektur = eine
-  Nachricht „Neu“; sofort wieder gelöscht = keine Nachricht).
-- Vergangene Termine und Änderungen ohne Auswirkung (z. B. nur Notiz oder Erinnerung) lösen nichts aus.
-- Fehler hier dürfen das Speichern nie stören: Aufrufer fangen alles ab.
-"""
 from __future__ import annotations
 
 import copy
@@ -31,7 +18,7 @@ if TYPE_CHECKING:
     from .data import CalendarData
 
 _LOGGER = logging.getLogger(__name__)
-DELAY = 10  # Sekunden: Änderungen kurz hintereinander zusammenfassen
+DELAY = 10
 HORIZON = timedelta(days=400)
 SPECIAL = ("hh", "fe")
 
@@ -47,7 +34,6 @@ ICON = {"new": "📅", "changed": "✏️"}
 
 
 def _fields(ev: dict[str, Any], with_recurrence: bool = True) -> tuple:
-    """Was für die Familie zählt: Titel, Personen, Ort, ganztägig (und Wiederholung)."""
     rec = json.dumps(ev.get("recurrence") or None, sort_keys=True) if with_recurrence else ""
     return (str(ev.get("title") or ""), tuple(sorted(ev.get("users") or [])), str(ev.get("location") or ""),
             bool(ev.get("all_day")), rec)
@@ -61,10 +47,8 @@ class ChangeNotifier:
     def __init__(self, hass: HomeAssistant, data: CalendarData) -> None:
         self.hass = hass
         self.data = data
-        # uid → {"kind", "actor", "before": {"fields", "times", "occ", "users"} | None, "cancel"}
         self._pending: dict[str, dict[str, Any]] = {}
 
-    # ------------------------------------------------------------ von der Karte
     def note_create(self, ev: dict[str, Any], actor: str | None) -> None:
         self._note(ev["uid"], "new", actor, None)
 
@@ -73,7 +57,6 @@ class ChangeNotifier:
         if not old:
             return
         if new["uid"] != old.get("uid"):
-            # Nur ein Vorkommen einer Serie geändert: Vergleich mit genau diesem Vorkommen
             occ = self._occurrence_on(old, occurrence)
             if occ is None:
                 return
@@ -88,7 +71,6 @@ class ChangeNotifier:
     def _note(self, uid: str, kind: str, actor: str | None, before: dict[str, Any] | None) -> None:
         p = self._pending.get(uid)
         if p:
-            # schon vorgemerkt: „Neu“ bleibt „Neu“, der erste Vorher-Stand bleibt
             p["actor"] = actor
             p["cancel"]()
         else:
@@ -103,14 +85,11 @@ class ChangeNotifier:
         p["cancel"] = async_call_later(self.hass, DELAY, _fire)
 
     def stop(self) -> None:
-        """Beim Entladen: ausstehende Nachrichten verwerfen (keine Zeitgeber zurücklassen)."""
         for p in self._pending.values():
             p["cancel"]()
         self._pending.clear()
 
-    # ------------------------------------------------------------ Hilfen
     def _first(self, ev: dict[str, Any]) -> Occurrence | None:
-        """Nächstes (oder gerade laufendes) Vorkommen."""
         now = dt_util.now()
         occ = expand(ev, now, now + HORIZON, self.data.tz)
         return occ[0] if occ else None
@@ -130,7 +109,6 @@ class ChangeNotifier:
         return None
 
     def _actor_services(self, actor: str | None) -> set[str]:
-        """Push-Dienste der Handys, die mit dem ändernden Konto angemeldet sind."""
         if not actor:
             return set()
         out = set()
@@ -142,17 +120,17 @@ class ChangeNotifier:
     async def _async_send(self, uid: str, p: dict[str, Any]) -> None:
         try:
             await self._send(uid, p)
-        except Exception as err:  # noqa: BLE001 – darf nie etwas anderes stören
+        except Exception as err:
             _LOGGER.warning("Familienkalender: Push bei Änderung fehlgeschlagen: %s", err)
 
     async def _send(self, uid: str, p: dict[str, Any]) -> None:
         ev = self.data.events.get(uid)
         if not ev:
-            return  # inzwischen gelöscht
+            return
         ev = copy.deepcopy(ev)
         occ = self._first(ev)
         if occ is None:
-            return  # liegt in der Vergangenheit
+            return
         before = p["before"]
         kind = p["kind"]
         moved = False
@@ -165,7 +143,7 @@ class ChangeNotifier:
                 same = _fields(ev) == before["fields"]
             moved = new_times != before["times"]
             if same and not moved:
-                return  # nichts, was die Familie betrifft (z. B. nur Notiz oder Erinnerung)
+                return
         users = list(dict.fromkeys(list(ev.get("users") or []) + list((before or {}).get("users") or [])))
         actor_name = ""
         if p["actor"]:
@@ -177,7 +155,7 @@ class ChangeNotifier:
             if not u["active"] or u["id"] not in users or not u.get("notify_changes", True):
                 continue
             if actor_name and u["name"] and u["name"].casefold() == actor_name.casefold():
-                continue  # die Person hat es selbst eingetragen
+                continue
             for svc in u["notify"]:
                 if svc not in skip:
                     targets.setdefault(svc, u.get("lang", "de"))
@@ -197,5 +175,5 @@ class ChangeNotifier:
                     "message": "\n".join(lines),
                     "data": {"tag": f"familienkalender-change-{uid}", "group": "familienkalender"},
                 }, blocking=True)
-            except Exception as err:  # noqa: BLE001 – ein defekter Dienst darf die anderen nicht stoppen
+            except Exception as err:
                 _LOGGER.warning("Familienkalender: Senden an %s fehlgeschlagen: %s", svc, err)

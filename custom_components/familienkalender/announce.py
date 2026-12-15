@@ -1,11 +1,3 @@
-"""Sprachansagen: Lautsprecher (Mediaplayer über TTS) und Alexa (Echo).
-
-- Mediaplayer: Aktion tts.speak mit der gewählten Sprachausgabe (TTS-Entität).
-- Alexa (offizielle Integration „Alexa Devices“): notify.send_message an eine
-  Notify-Entität, z. B. notify.echo_kueche_announce.
-- Alexa Media Player (Community-Integration): Dienst notify.alexa_media_… mit type „announce“.
-Während der Ruhezeit werden keine Ansagen abgespielt.
-"""
 from __future__ import annotations
 
 import logging
@@ -46,12 +38,10 @@ class Announcer:
         engine = self.options.get(OPT_TTS_ENGINE)
         if engine and self.hass.states.get(engine):
             return engine
-        # Keine Auswahl: erste vorhandene Sprachausgabe nehmen
         ids = sorted(s.entity_id for s in self.hass.states.async_all("tts"))
         return ids[0] if ids else None
 
     async def async_announce(self, users: list[dict], texts: dict[str, str], respect_quiet: bool = True) -> int:
-        """Ansage an alle Lautsprecher/Echos der angegebenen Personen. Gibt die Anzahl der Ziele zurück."""
         if respect_quiet and in_quiet_time(self.options, dt_util.now()):
             _LOGGER.debug("Familienkalender: Ruhezeit – keine Sprachansage")
             return 0
@@ -63,7 +53,6 @@ class Announcer:
             for e in u.get("speak_alexa") or []:
                 alexa.setdefault(e, u.get("lang", "de"))
         sent = 0
-        # Lautsprecher, nach Sprache gruppiert
         if media:
             engine = self._tts_engine()
             if not engine:
@@ -76,14 +65,13 @@ class Announcer:
                     data = {"entity_id": engine, "media_player_entity_id": ents, "message": texts.get(lang) or texts["de"]}
                     try:
                         await self.hass.services.async_call("tts", "speak", {**data, "language": lang}, blocking=True)
-                    except Exception:  # noqa: BLE001 – Sprache evtl. nicht unterstützt → Standardsprache der TTS
+                    except Exception:
                         try:
                             await self.hass.services.async_call("tts", "speak", data, blocking=True)
-                        except Exception as err:  # noqa: BLE001
+                        except Exception as err:
                             _LOGGER.warning("Familienkalender: Ansage auf %s fehlgeschlagen: %s", ents, err)
                             continue
                     sent += len(ents)
-        # Alexa
         for target, lang in alexa.items():
             msg = texts.get(lang) or texts["de"]
             try:
@@ -98,6 +86,6 @@ class Announcer:
                     await self.hass.services.async_call("notify", name,
                                                         {"message": msg, "data": {"type": "announce"}}, blocking=True)
                 sent += 1
-            except Exception as err:  # noqa: BLE001 – ein Gerät darf die anderen nicht blockieren
+            except Exception as err:
                 _LOGGER.warning("Familienkalender: Alexa-Ansage an %s fehlgeschlagen: %s", target, err)
         return sent

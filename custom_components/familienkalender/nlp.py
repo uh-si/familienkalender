@@ -1,7 +1,3 @@
-"""Personen und Zeitangaben aus gesprochenen Fragen lesen (de, en, hu, es, fr, it).
-
-Reines Python, keine Home-Assistant-Abhängigkeit.
-"""
 from __future__ import annotations
 
 import re
@@ -25,7 +21,6 @@ MONTHS = {
     "fr": ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"],
     "it": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
 }
-# Eindeutiger Monatsanfang: fr „juin“/„juillet“, es/it „marzo“ vs. „martes“/„martedì“ – erst der 4. Buchstabe trennt
 MONTH_STEM = {"fr": 4, "es": 4, "it": 4}
 REL = {
     "de": {"heute": 0, "morgen": 1, "ubermorgen": 2},
@@ -47,17 +42,14 @@ WEEK = {
     "it": {"this": ["questa settimana"], "next": ["la prossima settimana", "prossima settimana", "la settimana prossima", "settimana prossima"],
            "weekend": ["fine settimana", "weekend"]},
 }
-# „nächster Montag“ in den anderen Sprachen (Wochentag als {d})
 NEXT_WD = {"de": ["nachsten {d}"], "en": ["next {d}"], "es": ["proximo {d}", "{d} que viene", "{d} proximo"],
            "fr": ["{d} prochain"], "it": ["{d} prossimo", "prossimo {d}"]}
-# Wörter für „alle/wir“ – keine bestimmte Person
 ALL_WORDS = {"wir", "uns", "ich", "mich", "mir", "we", "us", "i", "me", "mi", "nekunk", "nekem", "en", "familie", "family", "csalad",
              "nosotros", "nos", "yo", "familia", "nous", "je", "moi", "on", "famille", "noi", "ci", "io", "famiglia"}
 
 
 def detect_lang(text: str, fallback: str = "de") -> str:
     t = f" {_norm(text)} "
-    # Zuerst die romanischen Sprachen mit eindeutigen Wörtern (Ungarisch „mi“/„ma“ kommt dort auch vor)
     if re.search(r" (qu|quand|quel|quelle|quels|demain|aujourd|ecole|prochain|prochaine|est ce|il y a|rendez vous)\b", t):
         return "fr"
     if re.search(r" (cosa|quando|domani|oggi|dopodomani|scuola|prossimo|prossima|che ora|c e|impegni|appuntamento)\b", t):
@@ -74,13 +66,10 @@ def detect_lang(text: str, fallback: str = "de") -> str:
 
 
 def _norm(text: str) -> str:
-    """Kleinschreibung ohne Akzente; Apostroph, Bindestrich und Satzzeichen werden zu Leerzeichen
-    („aujourd'hui ?“ → „aujourd hui“). Punkt und Schrägstrich bleiben (Datum „3.12.“ / „3/12“)."""
     return re.sub(r"\s+", " ", re.sub(r"['’\-?!¿¡,;:\"«»“”„()]", " ", fold(text))).strip()
 
 
 def parse_when(text: str, lang: str, today: date) -> tuple[date, date, str] | None:
-    """Zeitraum aus der Frage: (start, ende_exklusiv, art) – art: day | week | weekend."""
     t = f" {_norm(text)} "
     for phrase, off in sorted(REL.get(lang, {}).items(), key=lambda x: -len(x[0])):
         if f" {phrase} " in t:
@@ -97,7 +86,6 @@ def parse_when(text: str, lang: str, today: date) -> tuple[date, date, str] | No
         if today > sat + timedelta(days=1):
             sat += timedelta(days=7)
         return max(today, sat), sat + timedelta(days=2), "weekend"
-    # Datum „3.12.“ / „3. Dezember“ / „december 3“ / „3 december“
     m = re.search(r"\b(\d{1,2})[./]\s?(\d{1,2})(?:[./](\d{2,4}))?\b", t)
     d: date | None = None
     if m:
@@ -125,7 +113,6 @@ def parse_when(text: str, lang: str, today: date) -> tuple[date, date, str] | No
                 break
     if d:
         return d, d + timedelta(days=1), "day"
-    # Wochentag (nächstes Vorkommen, heute eingeschlossen); Ungarisch mit Endung (kedden, szerdán …)
     words = tokens(text)
     for i, names in enumerate(WEEKDAYS.get(lang, [])):
         for n in names:
@@ -140,7 +127,6 @@ def parse_when(text: str, lang: str, today: date) -> tuple[date, date, str] | No
 
 
 def find_persons(text: str, users: list[dict], names: dict[str, str]) -> list[str]:
-    """Personen-IDs, deren Name in der Frage vorkommt (auch mit Endung: „Lenas“, „Lenának“)."""
     words = tokens(text)
     found = []
     for u in users:
@@ -158,6 +144,5 @@ def find_persons(text: str, users: list[dict], names: dict[str, str]) -> list[st
 
 
 def strip_words(text: str, drop: list[str]) -> list[str]:
-    """Suchwörter für Titel: Füllwörter, Personen und Zeitwörter entfernen."""
     d = {fold(x) for x in drop}
     return [w for w in tokens(text) if w not in d and len(w) > 1]

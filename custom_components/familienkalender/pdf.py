@@ -1,9 +1,3 @@
-"""Kalenderblätter als PDF: speichern, ausliefern und aufs Handy schicken.
-
-Das PDF entsteht im Browser (Dashboard-Karte). Home Assistant legt es im
-Medien-Ordner ab, liefert es über einen zeitlich begrenzten, signierten Link aus
-und kann diesen Link per Push an die Handys der Familie schicken.
-"""
 from __future__ import annotations
 
 import base64
@@ -43,7 +37,6 @@ PUSH_TEXT = {
 
 
 class PdfError(Exception):
-    """Fehler mit Code, den die Karte übersetzt."""
 
     def __init__(self, message: str, code: str) -> None:
         super().__init__(message)
@@ -51,7 +44,6 @@ class PdfError(Exception):
 
 
 def pdf_dir(hass: HomeAssistant) -> Path:
-    """Ordner im Medienbereich (Home Assistant OS: /media/Familienkalender)."""
     dirs = getattr(hass.config, "media_dirs", None) or {}
     base = dirs.get("local") or next(iter(dirs.values()), None) or hass.config.path("media")
     return Path(base) / PDF_DIR_NAME
@@ -70,13 +62,12 @@ def decode_pdf(data: str) -> bytes:
 
 
 def write_pdf(folder: Path, slug: str, raw: bytes, now: datetime, keep: int = PDF_KEEP) -> str:
-    """PDF speichern und nur die neuesten `keep` Blätter behalten (läuft im Executor)."""
     if not SLUG_RE.match(slug):
         raise PdfError("Ungültiger Name.", "invalid")
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{PDF_PREFIX}{slug}_{now:%Y%m%d-%H%M%S}"
     name = f"{stem}.pdf"
-    for n in range(2, 100):  # zwei Blätter in derselben Sekunde
+    for n in range(2, 100):
         if not (folder / name).exists():
             break
         name = f"{stem}-{n}.pdf"
@@ -103,7 +94,6 @@ def signed_path(hass: HomeAssistant, name: str, refresh_token_id: str | None) ->
 
 
 def absolute_url(hass: HomeAssistant, path: str) -> str | None:
-    """Vollständiger Link fürs Handy – bevorzugt die externe Adresse (auch unterwegs)."""
     try:
         return get_url(hass, prefer_external=True) + path
     except NoURLAvailableError:
@@ -111,7 +101,6 @@ def absolute_url(hass: HomeAssistant, path: str) -> str | None:
 
 
 async def async_push(hass: HomeAssistant, services: list[str], lang: str, label: str, path: str) -> int:
-    """Link per Push senden. Gibt die Zahl der erfolgreich angesprochenen Dienste zurück."""
     url = absolute_url(hass, path) or path
     title, text = PUSH_TEXT.get(lang, PUSH_TEXT["de"])
     sent = 0
@@ -122,26 +111,25 @@ async def async_push(hass: HomeAssistant, services: list[str], lang: str, label:
             continue
         message = text.format(label=label)
         if not name.startswith("mobile_app_"):
-            message += f"\n{url}"  # z. B. Telegram/E-Mail: Link als Text
+            message += f"\n{url}"
         try:
             await hass.services.async_call("notify", name, {
                 "title": title,
                 "message": message,
                 "data": {
-                    "url": url,            # iOS
-                    "clickAction": url,    # Android
+                    "url": url,
+                    "clickAction": url,
                     "tag": "familienkalender-pdf",
                     "group": "familienkalender",
                 },
             }, blocking=True)
             sent += 1
-        except Exception as err:  # noqa: BLE001 – ein defekter Dienst darf die anderen nicht stoppen
+        except Exception as err:
             _LOGGER.warning("Familienkalender: Senden an %s fehlgeschlagen: %s", svc, err)
     return sent
 
 
 class PdfView(HomeAssistantView):
-    """Liefert gespeicherte Kalenderblätter aus (Anmeldung oder signierter Link nötig)."""
 
     url = PDF_URL + "/{name}"
     name = "api:familienkalender:pdf"

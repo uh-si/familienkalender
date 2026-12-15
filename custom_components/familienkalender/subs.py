@@ -1,18 +1,3 @@
-"""Abonnierte Kalender: regelmäßig abrufen, zwischenspeichern, nur lesend anzeigen.
-
-Drei Arten (``kind``):
-- ``url``: ICS-/webcal-Link aus dem Internet, Abruf alle 1–24 Stunden (je Abo einstellbar).
-- ``entity``: ein anderer Kalender in Home Assistant (``calendar.*``, z. B. Schulmanager, Google,
-  Müllabfuhr), gelesen über den Dienst ``calendar.get_events``; eigene Kalender sind ausgeschlossen.
-- ``file``: eine ICS-Datei unter /config, /share oder /media (auch hochgeladen nach
-  /config/familienkalender_abos/); neu eingelesen, sobald sich die Datei ändert (Prüfung alle 15 Minuten).
-
-- Zwischenspeicher in .storage/familienkalender.abos – ohne Internet bleiben die
-  zuletzt geladenen Termine sichtbar.
-- Serien werden in Einzeltermine aufgelöst (ca. 1 Monat zurück bis 13 Monate voraus).
-- Die Adresse (kann einen geheimen Schlüssel enthalten) wird nie protokolliert
-  und nicht an die Karte geschickt.
-"""
 from __future__ import annotations
 
 import asyncio
@@ -44,12 +29,12 @@ STORAGE_KEY_SUBS = "familienkalender.abos"
 MAX_SUBS = 10
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PER_SUB = 3000
-FAILS_FOR_ISSUE = 3   # so viele Fehlversuche nacheinander → Hinweis unter „Reparaturen“
+FAILS_FOR_ISSUE = 3
 DAYS_BACK = 31
 DAYS_AHEAD = 400
 HOURS = (1, 3, 6, 12, 24)
 KINDS = ("url", "entity", "file")
-FILE_DIR = "familienkalender_abos"   # hochgeladene Dateien: /config/familienkalender_abos/<id>.ics
+FILE_DIR = "familienkalender_abos"
 _ID = re.compile(r"^[a-z0-9]{1,12}$")
 _ENTITY = re.compile(r"^calendar\.[a-z0-9_]{1,200}$")
 
@@ -113,7 +98,6 @@ def normalize_subs(raw: Any, user_ids: set[str]) -> list[dict]:
 
 
 def expand_feed(text: str, tz: tzinfo, sub: dict, today: date) -> list[dict[str, Any]]:
-    """ICS-Text eines Abos in Einzeltermine (internes Termin-Format) umwandeln."""
     win_s, win_e = today - timedelta(days=DAYS_BACK), today + timedelta(days=DAYS_AHEAD)
     users = {sub["user"]}
     out: list[dict[str, Any]] = []
@@ -169,7 +153,6 @@ def expand_feed(text: str, tz: tzinfo, sub: dict, today: date) -> list[dict[str,
 
 
 async def async_fetch(hass: HomeAssistant, url: str) -> str:
-    """ICS-Text laden (max. 5 MB, 30 s)."""
     session = async_get_clientsession(hass)
     try:
         async with asyncio.timeout(30):
@@ -189,16 +172,13 @@ async def async_fetch(hass: HomeAssistant, url: str) -> str:
     return text
 
 
-# ------------------------------------------------------------------ ICS-Datei
 def file_roots(hass: HomeAssistant) -> list[Path]:
-    """Ordner, aus denen Abo-Dateien gelesen werden dürfen: /config, /share und die Medienordner."""
     roots = [Path(hass.config.config_dir), Path("/share")]
     roots += [Path(p) for p in (getattr(hass.config, "media_dirs", None) or {}).values()]
     return roots
 
 
 def resolve_path(hass: HomeAssistant, path: str) -> Path:
-    """Pfad prüfen (läuft im Executor): nur .ics-Dateien innerhalb der erlaubten Ordner, nicht in .storage."""
     p = Path(str(path or "").strip())
     if not str(p) or str(p) == ".":
         raise SubError("Keine Datei angegeben.", "abo_file_missing")
@@ -224,7 +204,6 @@ def check_ics(data: bytes) -> str:
 
 
 def file_stamp(hass: HomeAssistant, path: str) -> list[int] | None:
-    """Änderungsstempel der Datei (Zeit, Größe) oder None, wenn sie fehlt oder nicht erlaubt ist."""
     try:
         st = resolve_path(hass, path).stat()
     except (SubError, OSError):
@@ -233,7 +212,6 @@ def file_stamp(hass: HomeAssistant, path: str) -> list[int] | None:
 
 
 def read_file(hass: HomeAssistant, path: str) -> tuple[str, list[int]]:
-    """ICS-Datei lesen (läuft im Executor)."""
     real = resolve_path(hass, path)
     try:
         st = real.stat()
@@ -248,7 +226,6 @@ def read_file(hass: HomeAssistant, path: str) -> tuple[str, list[int]]:
 
 
 def read_upload(hass: HomeAssistant, file_id: str) -> tuple[bytes, str]:
-    """Hochgeladene Datei lesen und prüfen (läuft im Executor). Gibt Inhalt und Dateinamen (ohne Endung) zurück."""
     from homeassistant.components.file_upload import process_uploaded_file
 
     try:
@@ -268,7 +245,6 @@ def upload_path(hass: HomeAssistant, sid: str) -> Path:
 
 
 def write_upload(hass: HomeAssistant, sid: str, data: bytes) -> str:
-    """Hochgeladene Datei unter /config/familienkalender_abos/<id>.ics ablegen (läuft im Executor)."""
     target = upload_path(hass, sid)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -281,7 +257,6 @@ def write_upload(hass: HomeAssistant, sid: str, data: bytes) -> str:
 
 
 def remove_upload(hass: HomeAssistant, path: str | None) -> None:
-    """Eine von uns abgelegte Datei löschen (nur im eigenen Ordner)."""
     if not path:
         return
     p = Path(path)
@@ -292,9 +267,7 @@ def remove_upload(hass: HomeAssistant, path: str | None) -> None:
         pass
 
 
-# ------------------------------------------------------------------ Home-Assistant-Kalender
 def expand_entity(items: list[dict], tz: tzinfo, sub: dict, today: date) -> list[dict[str, Any]]:
-    """Antwort von calendar.get_events (schon aufgelöste Einzeltermine) ins interne Termin-Format umwandeln."""
     win_s, win_e = today - timedelta(days=DAYS_BACK), today + timedelta(days=DAYS_AHEAD)
     users = {sub["user"]}
     out: list[dict[str, Any]] = []
@@ -341,7 +314,6 @@ def expand_entity(items: list[dict], tz: tzinfo, sub: dict, today: date) -> list
 
 
 async def async_fetch_entity(hass: HomeAssistant, entity_id: str, tz: tzinfo, sub: dict, today: date) -> list[dict[str, Any]]:
-    """Termine eines Home-Assistant-Kalenders über calendar.get_events lesen."""
     if not _ENTITY.match(str(entity_id or "")) or hass.states.get(entity_id) is None:
         raise SubError("Kalender nicht gefunden.", "abo_entity_missing")
     start = datetime.combine(today - timedelta(days=DAYS_BACK), time(), tzinfo=tz)
@@ -352,7 +324,7 @@ async def async_fetch_entity(hass: HomeAssistant, entity_id: str, tz: tzinfo, su
                 "calendar", "get_events",
                 {"entity_id": entity_id, "start_date_time": start.isoformat(), "end_date_time": end.isoformat()},
                 blocking=True, return_response=True)
-    except Exception as err:  # noqa: BLE001 – Fehler der anderen Integration dürfen den Abruf nicht abbrechen
+    except Exception as err:
         raise SubError(type(err).__name__, "abo_entity") from err
     items = ((resp or {}).get(entity_id) or {}).get("events") if isinstance(resp, dict) else None
     if not isinstance(items, list):
@@ -361,7 +333,6 @@ async def async_fetch_entity(hass: HomeAssistant, entity_id: str, tz: tzinfo, su
 
 
 class Subscriptions:
-    """Alle Abos: Abruf, Zwischenspeicher und Übergabe an die Termindaten."""
 
     def __init__(self, hass: HomeAssistant, data, subs: list[dict]) -> None:
         self.hass = hass
@@ -371,7 +342,7 @@ class Subscriptions:
         self.cache: dict[str, dict[str, Any]] = {}
         self._unsub: Callable[[], None] | None = None
         self._unsub_started: Callable[[], None] | None = None
-        self._started = False  # Home Assistant fertig gestartet → andere Kalender sind geladen
+        self._started = False
         self._lock = asyncio.Lock()
 
     async def async_load(self) -> None:
@@ -379,7 +350,6 @@ class Subscriptions:
         ids = {s["id"] for s in self.subs}
         self.cache = {k: v for k, v in (raw.get("cache") or {}).items() if k in ids and isinstance(v, dict)}
         self._apply()
-        # Hinweise zu gelöschten oder ausgeschalteten Abos entfernen
         active = {s["id"] for s in self.subs if s["active"]}
         for (domain, issue_id) in list(ir.async_get(self.hass).issues):
             if domain == DOMAIN and issue_id.startswith("abo_") and issue_id[4:] not in active:
@@ -404,7 +374,7 @@ class Subscriptions:
                 continue
             for ev in c.get("events") or []:
                 if isinstance(ev, dict) and ev.get("uid"):
-                    ev["reminders"] = list(s["reminders"])  # Einstellung gilt sofort, auch für den Zwischenspeicher
+                    ev["reminders"] = list(s["reminders"])
                     ev["sub_name"] = s["name"]
                     ev["users"] = [s["user"]]
                     extra[ev["uid"]] = ev
@@ -417,11 +387,10 @@ class Subscriptions:
         except (KeyError, TypeError, ValueError):
             return True
         if s["kind"] == "file":
-            # Datei: neu einlesen, sobald sie sich geändert hat; nach einem Fehler spätestens alle 30 Minuten
             if stamp is not None and stamp != c.get("stamp"):
                 return True
             if c.get("ok"):
-                return stamp is None  # Datei verschwunden → Fehler melden
+                return stamp is None
             return now - last >= timedelta(minutes=30) - timedelta(minutes=2)
         wait = timedelta(hours=s["hours"]) if c.get("ok") else timedelta(minutes=30)
         return now - last >= wait - timedelta(minutes=2)
@@ -437,7 +406,6 @@ class Subscriptions:
         return await self.hass.async_add_executor_job(expand_feed, text, tz, s, today), stamp
 
     async def async_refresh(self, force: bool = False) -> bool:
-        """Fällige Abos abrufen. Gibt True zurück, wenn sich Termine geändert haben."""
         async with self._lock:
             now = dt_util.utcnow()
             changed = False
@@ -445,7 +413,7 @@ class Subscriptions:
                 if not s["active"]:
                     continue
                 if s["kind"] == "entity" and not self._started:
-                    continue  # andere Kalender sind beim Start evtl. noch nicht da – Abruf nach dem Start
+                    continue
                 stamp = None
                 if s["kind"] == "file":
                     stamp = await self.hass.async_add_executor_job(file_stamp, self.hass, s["path"])
@@ -477,7 +445,6 @@ class Subscriptions:
 
     @callback
     def _issue(self, s: dict, entry: dict) -> None:
-        """Mehrfach fehlgeschlagen → Hinweis unter Einstellungen → Reparaturen; bei Erfolg wieder weg."""
         issue_id = f"abo_{s['id']}"
         if entry["ok"] or entry.get("fails", 0) < FAILS_FOR_ISSUE:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
@@ -505,7 +472,6 @@ class Subscriptions:
                 await self.async_refresh()
 
         self._unsub = async_track_time_interval(self.hass, _tick, timedelta(minutes=15))
-        # Home-Assistant-Kalender erst nach dem Start lesen (bei einem Neuladen sofort)
         self._unsub_started = async_at_started(self.hass, _at_started)
 
     @callback
