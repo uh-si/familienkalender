@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 DOMAIN = "familienkalender"
-VERSION = "3.6.0"
+VERSION = "3.7.0"
 MAX_USERS = 10
 
 URL_BASE = "/familienkalender_static"

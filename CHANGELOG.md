@@ -1,5 +1,13 @@
 # Changelog / Änderungsprotokoll
 
+## 3.7.0 – 23.12.2026
+
+### Neu
+- **🎓 Stundenplan in DIN A5 drucken:** Im Druckdialog des Stundenplans gibt es jetzt die Formatwahl „A4 quer“ oder „A5 (halbe A4-Seite)“. Bei A5 wird der Stundenplan auf die obere Hälfte eines A4-Blatts (Hochformat) gedruckt, mit gestrichelter Schnittlinie in der Mitte. Bei mehreren Kindern kommen zwei Stundenpläne auf ein Blatt. Gilt für „Drucken“ und „PDF erstellen“; die Auswahl wird pro Gerät gemerkt.
+
+### English
+- **🎓 Print the timetable in A5:** the timetable print dialog now offers “A4 landscape” or “A5 (half an A4 page)”. With A5 the timetable is printed on the top half of an A4 sheet (portrait) with a dashed cutting line in the middle; with several children two timetables share one sheet. Works for “Print” and “Create PDF”; the choice is remembered per device.
+
 ## 3.6.0 – 15.12.2026
 
 ### Neu

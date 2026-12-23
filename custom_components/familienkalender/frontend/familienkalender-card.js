@@ -1,5 +1,5 @@
 (() => {
-const FK_CARD_VERSION = "3.6.0";
+const FK_CARD_VERSION = "3.7.0";
 
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
 const frDay = (d) => (d === 1 ? "1er" : String(d));
@@ -65,7 +65,7 @@ const I18N = {
     importBtn: "Importieren", importing: "Importiere…", importMenu: "Termine importieren (ICS)", exportMenu: "Termine exportieren (ICS)",
     exportTitle: "Termine exportieren", exportHint: "Erstellt eine .ics-Datei, die du in andere Kalender importieren kannst.", exportFrom: "Termine von", download: "Herunterladen",
     printMenu: "Drucken / PDF", printTitle: "Kalenderblatt drucken", printPeople: "Personen", printColor: "Farbe",
-    printColors: ["Farbig", "Schwarz-weiß"], printBtn: "Drucken", pdfBtn: "PDF erstellen", pdfBusy: "Erstelle PDF …",
+    printColors: ["Farbig", "Schwarz-weiß"], printFormat: "Format", printFormats: ["A4 quer", "A5 (halbe A4-Seite)"], printBtn: "Drucken", pdfBtn: "PDF erstellen", pdfBusy: "Erstelle PDF …",
     printLoading: "Vorschau wird erstellt …", pdfDone: "PDF gespeichert", pdfOpen: "PDF öffnen", pdfAgain: "Anderes Blatt",
     pdfSendTo: (n) => `An ${n} senden`, pdfSent: (n) => `An ${n} gesendet`, pdfNoPush: "Zum Versenden aufs Handy in den Einstellungen bei einer Person einen Benachrichtigungsdienst eintragen.",
     pdfStored: "Gespeichert in Home Assistant unter Medien › Familienkalender. Die letzten 10 Blätter bleiben erhalten.",
@@ -169,7 +169,7 @@ const I18N = {
     importBtn: "Import", importing: "Importing…", importMenu: "Import events (ICS)", exportMenu: "Export events (ICS)",
     exportTitle: "Export events", exportHint: "Creates an .ics file you can import into other calendars.", exportFrom: "Events of", download: "Download",
     printMenu: "Print / PDF", printTitle: "Print calendar sheet", printPeople: "People", printColor: "Colour",
-    printColors: ["Colour", "Black & white"], printBtn: "Print", pdfBtn: "Create PDF", pdfBusy: "Creating PDF …",
+    printColors: ["Colour", "Black & white"], printFormat: "Size", printFormats: ["A4 landscape", "A5 (half an A4 page)"], printBtn: "Print", pdfBtn: "Create PDF", pdfBusy: "Creating PDF …",
     printLoading: "Creating preview …", pdfDone: "PDF saved", pdfOpen: "Open PDF", pdfAgain: "Another sheet",
     pdfSendTo: (n) => `Send to ${n}`, pdfSent: (n) => `Sent to ${n}`, pdfNoPush: "To send it to a phone, add a notification service for a person in the settings.",
     pdfStored: "Saved in Home Assistant under Media › Familienkalender. The last 10 sheets are kept.",
@@ -272,7 +272,7 @@ const I18N = {
     importBtn: "Importálás", importing: "Importálás…", importMenu: "Események importálása (ICS)", exportMenu: "Események exportálása (ICS)",
     exportTitle: "Események exportálása", exportHint: "Létrehoz egy .ics fájlt, amelyet más naptárakba importálhatsz.", exportFrom: "Kinek az eseményei", download: "Letöltés",
     printMenu: "Nyomtatás / PDF", printTitle: "Naptárlap nyomtatása", printPeople: "Személyek", printColor: "Szín",
-    printColors: ["Színes", "Fekete-fehér"], printBtn: "Nyomtatás", pdfBtn: "PDF készítése", pdfBusy: "PDF készül …",
+    printColors: ["Színes", "Fekete-fehér"], printFormat: "Formátum", printFormats: ["A4 fekvő", "A5 (fél A4-es oldal)"], printBtn: "Nyomtatás", pdfBtn: "PDF készítése", pdfBusy: "PDF készül …",
     printLoading: "Előnézet készül …", pdfDone: "PDF elmentve", pdfOpen: "PDF megnyitása", pdfAgain: "Másik lap",
     pdfSendTo: (n) => `Küldés neki: ${n}`, pdfSent: (n) => `Elküldve neki: ${n}`, pdfNoPush: "Ha telefonra szeretnéd küldeni, a beállításokban adj meg egy értesítési szolgáltatást valamelyik személynél.",
     pdfStored: "Elmentve a Home Assistantban: Média › Familienkalender. Az utolsó 10 lap megmarad.",
@@ -376,7 +376,7 @@ const I18N = {
     importBtn: "Importar", importing: "Importando…", importMenu: "Importar eventos (ICS)", exportMenu: "Exportar eventos (ICS)",
     exportTitle: "Exportar eventos", exportHint: "Crea un archivo .ics que puedes importar en otros calendarios.", exportFrom: "Eventos de", download: "Descargar",
     printMenu: "Imprimir / PDF", printTitle: "Imprimir hoja de calendario", printPeople: "Personas", printColor: "Color",
-    printColors: ["Color", "Blanco y negro"], printBtn: "Imprimir", pdfBtn: "Crear PDF", pdfBusy: "Creando PDF…",
+    printColors: ["Color", "Blanco y negro"], printFormat: "Formato", printFormats: ["A4 horizontal", "A5 (media hoja A4)"], printBtn: "Imprimir", pdfBtn: "Crear PDF", pdfBusy: "Creando PDF…",
     printLoading: "Creando vista previa…", pdfDone: "PDF guardado", pdfOpen: "Abrir PDF", pdfAgain: "Otra hoja",
     pdfSendTo: (n) => `Enviar a ${n}`, pdfSent: (n) => `Enviado a ${n}`, pdfNoPush: "Para enviarlo a un móvil, configura un servicio de notificaciones para una persona en los ajustes.",
     pdfStored: "Guardado en Home Assistant en Multimedia › Familienkalender. Se conservan las 10 últimas hojas.",
@@ -479,7 +479,7 @@ const I18N = {
     importBtn: "Importer", importing: "Importation…", importMenu: "Importer des événements (ICS)", exportMenu: "Exporter des événements (ICS)",
     exportTitle: "Exporter des événements", exportHint: "Crée un fichier .ics que vous pouvez importer dans d'autres calendriers.", exportFrom: "Événements de", download: "Télécharger",
     printMenu: "Imprimer / PDF", printTitle: "Imprimer une feuille de calendrier", printPeople: "Personnes", printColor: "Couleur",
-    printColors: ["Couleur", "Noir et blanc"], printBtn: "Imprimer", pdfBtn: "Créer un PDF", pdfBusy: "Création du PDF…",
+    printColors: ["Couleur", "Noir et blanc"], printFormat: "Format", printFormats: ["A4 paysage", "A5 (demi-page A4)"], printBtn: "Imprimer", pdfBtn: "Créer un PDF", pdfBusy: "Création du PDF…",
     printLoading: "Création de l'aperçu…", pdfDone: "PDF enregistré", pdfOpen: "Ouvrir le PDF", pdfAgain: "Une autre feuille",
     pdfSendTo: (n) => `Envoyer à ${n}`, pdfSent: (n) => `Envoyé à ${n}`, pdfNoPush: "Pour l'envoyer sur un téléphone, définissez un service de notification pour une personne dans les paramètres.",
     pdfStored: "Enregistré dans Home Assistant sous Médias › Familienkalender. Les 10 dernières feuilles sont conservées.",
@@ -582,7 +582,7 @@ const I18N = {
     importBtn: "Importa", importing: "Importazione…", importMenu: "Importa eventi (ICS)", exportMenu: "Esporta eventi (ICS)",
     exportTitle: "Esporta eventi", exportHint: "Crea un file .ics che puoi importare in altri calendari.", exportFrom: "Eventi di", download: "Scarica",
     printMenu: "Stampa / PDF", printTitle: "Stampa un foglio del calendario", printPeople: "Persone", printColor: "Colore",
-    printColors: ["Colori", "Bianco e nero"], printBtn: "Stampa", pdfBtn: "Crea PDF", pdfBusy: "Creazione del PDF…",
+    printColors: ["Colori", "Bianco e nero"], printFormat: "Formato", printFormats: ["A4 orizzontale", "A5 (mezza pagina A4)"], printBtn: "Stampa", pdfBtn: "Crea PDF", pdfBusy: "Creazione del PDF…",
     printLoading: "Creazione dell'anteprima…", pdfDone: "PDF salvato", pdfOpen: "Apri il PDF", pdfAgain: "Un altro foglio",
     pdfSendTo: (n) => `Invia a ${n}`, pdfSent: (n) => `Inviato a ${n}`, pdfNoPush: "Per inviarlo a un telefono, imposta un servizio di notifica per una persona nelle impostazioni.",
     pdfStored: "Salvato in Home Assistant in Media › Familienkalender. Vengono conservati gli ultimi 10 fogli.",
@@ -1464,6 +1464,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .pnav small { display:block; font-weight:400; font-size:12px; color:var(--secondary-text-color,#777); }
 .ppv { background:var(--fk-bg2, var(--secondary-background-color,#f0f0f0)); border-radius:10px; padding:10px; margin-bottom:12px; display:flex; justify-content:center; }
 .ppv img { width:100%; max-width:620px; aspect-ratio:297/210; display:block; box-shadow:0 1px 6px rgba(0,0,0,.25); background:#fff; }
+.ppv img.ppv-a5 { width:auto; height:min(440px, 62vh); max-width:100%; aspect-ratio:210/297; }
 .ppv-empty { width:100%; aspect-ratio:297/210; max-height:260px; display:flex; align-items:center; justify-content:center; color:var(--secondary-text-color,#777); font-size:14px; }
 .pseg { display:inline-flex; }
 .dlg-f .btn svg, .pacts .btn svg { width:18px; height:18px; fill:currentColor; vertical-align:-4px; margin-right:6px; }
@@ -1848,7 +1849,7 @@ const fkPdf = async (cvs, title) => {
     const v = c - 0x10000;
     return (0xd800 + (v >> 10)).toString(16) + (0xdc00 + (v & 0x3ff)).toString(16);
   }).join("").toUpperCase() + ">";
-  const pw = 841.89, ph = 595.28, content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  const dims = (im) => im.h > im.w ? [595.28, 841.89] : [841.89, 595.28];
   const n = new Date(), stamp = `${n.getFullYear()}${pad(n.getMonth() + 1)}${pad(n.getDate())}${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}`;
   const pageNo = (k) => 3 + k * 3, info = 3 + imgs.length * 3;
   put("%PDF-1.4\n%âãÏÓ\n");
@@ -1856,6 +1857,7 @@ const fkPdf = async (cvs, title) => {
   obj(2, () => put(`<< /Type /Pages /Kids [${imgs.map((_, k) => `${pageNo(k)} 0 R`).join(" ")}] /Count ${imgs.length} >>`));
   imgs.forEach((im, k) => {
     const pg = pageNo(k);
+    const [pw, ph] = dims(im), content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
     obj(pg, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${pg + 2} 0 R >> >> /Contents ${pg + 1} 0 R >>`));
     obj(pg + 1, () => put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
     obj(pg + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter ${im.filter} /Length ${im.img.length} >>\nstream\n`); put(im.img); put("\nendstream"); });
@@ -1874,7 +1876,8 @@ const fkPrint = async (cvs) => {
     const f = document.createElement("iframe");
     f.setAttribute("aria-hidden", "true");
     f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none";
-    f.srcdoc = `<!DOCTYPE html><html><head><title>Familienkalender</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0}img{display:block;width:297mm;height:209mm;object-fit:contain;break-after:page;page-break-after:always}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>${urls.map((u) => `<img src="${u}">`).join("")}</body></html>`;
+    const port = pages[0].height > pages[0].width;
+    f.srcdoc = `<!DOCTYPE html><html><head><title>Familienkalender</title><style>@page{size:A4 ${port ? "portrait" : "landscape"};margin:0}html,body{margin:0;padding:0}img{display:block;width:${port ? "210mm;height:296mm" : "297mm;height:209mm"};object-fit:contain;break-after:page;page-break-after:always}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>${urls.map((u) => `<img src="${u}">`).join("")}</body></html>`;
     f.onload = () => {
       const imgs = f.contentDocument ? [...f.contentDocument.querySelectorAll("img")] : [];
       Promise.all(imgs.map((i) => i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))).then(() => {
@@ -2004,6 +2007,26 @@ const fkTtSheet = (m) => {
     for (let d = 0; d <= plan.days; d++) line(X0 + timeW + d * dw, y0, X0 + timeW + d * dw, y, C.line, d === 0 ? 0.3 : 0.2);
   });
   return cv;
+};
+
+const fkHalfA4 = (sheets) => {
+  const out = [];
+  for (let i = 0; i < sheets.length; i += 2) {
+    const S = sheets[i].width / FK_PAGE.w;
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(FK_PAGE.h * S); cv.height = Math.round(FK_PAGE.w * S);
+    const x = cv.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height);
+    const hw = cv.width, hh = cv.height / 2;
+    x.drawImage(sheets[i], 0, 0, hw, hh);
+    if (sheets[i + 1]) x.drawImage(sheets[i + 1], 0, hh, hw, hh);
+    x.save(); x.scale(S, S);
+    x.strokeStyle = "#b8bec6"; x.lineWidth = 0.25; x.setLineDash([2, 1.5]);
+    x.beginPath(); x.moveTo(0, FK_PAGE.w / 2); x.lineTo(FK_PAGE.h, FK_PAGE.w / 2); x.stroke();
+    x.restore();
+    out.push(cv);
+  }
+  return out;
 };
 
 const fkNow = () => (window.__fkNow ? new Date(window.__fkNow) : new Date());
@@ -3704,12 +3727,14 @@ class FamilienkalenderCard extends HTMLElement {
     const b = this._view === "school" ? sod(new Date()) : base;
     this._dlg = {
       mode: "print", kind, anchor: kind === "week" ? sow(b) : new Date(b.getFullYear(), b.getMonth(), 1),
-      users: this._users.filter((u) => !this._hidden.has(u.id)).map((u) => u.id), bw: false, cache: {}, sent: {},
+      users: this._users.filter((u) => !this._hidden.has(u.id)).map((u) => u.id), bw: false, cache: {}, sent: {}, a5: this._ttA5Pref(),
       tt: this._view === "school" && this._ttPlan() ? [this._ttPlan().user] : plans.map((p) => p.user),
     };
     if (!this._dlg.users.length) this._dlg.users = this._users.map((u) => u.id);
     return this._printLoad();
   }
+
+  _ttA5Pref() { try { return localStorage.getItem("familienkalender-tt-a5") === "1"; } catch (_) { return false; } }
 
   _printRange(d) {
     if (d.kind === "month") { const s = sow(new Date(d.anchor.getFullYear(), d.anchor.getMonth(), 1)); return [s, addDays(s, 42)]; }
@@ -3740,7 +3765,7 @@ class FamilienkalenderCard extends HTMLElement {
   _printLabel(d) {
     if (d.kind === "school") {
       const names = d.tt.map((id) => this._uname(this._user(id))).join(", ");
-      return { title: T.ttSheetTitle(names), sub: "", slug: T.ttSlug };
+      return { title: T.ttSheetTitle(names), sub: "", slug: d.a5 ? `${T.ttSlug}-A5` : T.ttSlug };
     }
     if (d.kind === "month") return { title: T.monthTitle(T.months[d.anchor.getMonth()], d.anchor.getFullYear()), sub: "",
       slug: `${d.anchor.getFullYear()}-${pad(d.anchor.getMonth() + 1)}` };
@@ -3763,8 +3788,9 @@ class FamilienkalenderCard extends HTMLElement {
   _printSheets(d, scale) {
     if (d.kind === "school") {
       const plans = this._ttPlans();
-      return d.tt.map((id) => plans.find((p) => p.user === id)).filter(Boolean)
+      const sheets = d.tt.map((id) => plans.find((p) => p.user === id)).filter(Boolean)
         .map((plan) => fkTtSheet({ plan, user: this._user(plan.user), subjects: this._tt.subjects, bw: d.bw, scale }));
+      return d.a5 ? fkHalfA4(sheets) : sheets;
     }
     return [fkSheet(this._printModel(d, scale))];
   }
@@ -3804,11 +3830,14 @@ class FamilienkalenderCard extends HTMLElement {
           <span>${esc(lb.title)}${lb.sub ? `<small>${esc(lb.sub)}</small>` : ""}</span>
           <button class="icon-btn" data-a="p-next" title="${T.next}">${svg(ICON.next)}</button></div>`}
       </div>
-      <div class="ppv">${d.preview ? `<img src="${d.preview}" alt="">${d.more ? `<span class="ppv-more">${T.ttMoreSheets(d.more)}</span>` : ""}` : `<div class="ppv-empty">${(school ? d.tt.length : d.users.length) ? T.printLoading : T.errPerson}</div>`}</div>
+      <div class="ppv">${d.preview ? `<img src="${d.preview}" alt=""${school && d.a5 ? ` class="ppv-a5"` : ""}>${d.more ? `<span class="ppv-more">${T.ttMoreSheets(d.more)}</span>` : ""}` : `<div class="ppv-empty">${(school ? d.tt.length : d.users.length) ? T.printLoading : T.errPerson}</div>`}</div>
       <div class="fld"><span class="lbl2">${school ? T.ttPrintWho : T.printPeople}</span>
         ${school ? this._ttPills(plans.map((p) => this._user(p.user)), d.tt, "p-tt") : `<div class="pills">
         ${this._users.map((u) => { const on = d.users.includes(u.id); return `<button class="pill upill ${on ? "on" : ""}" data-a="p-user" data-id="${esc(u.id)}" style="${on ? `background:${u.color};color:${textOn(u.color)}` : ""}"><i style="background:${on ? textOn(u.color) : u.color}"></i>${esc(this._uname(u))}</button>`; }).join("")}
       </div>`}</div>
+      ${school ? `<div class="fld"><span class="lbl2">${T.printFormat}</span><div class="seg pseg">
+        ${T.printFormats.map((l, i) => `<button data-a="p-a5" data-v="${i}" class="${(d.a5 ? 1 : 0) === i ? "on" : ""}">${l}</button>`).join("")}
+      </div></div>` : ""}
       <div class="fld"><span class="lbl2">${T.printColor}</span><div class="seg pseg">
         ${T.printColors.map((l, i) => `<button data-a="p-bw" data-v="${i}" class="${(d.bw ? 1 : 0) === i ? "on" : ""}">${l}</button>`).join("")}
       </div></div>`;
@@ -4688,6 +4717,7 @@ class FamilienkalenderCard extends HTMLElement {
       case "p-tt": { const id = el.dataset.id; d.tt = d.tt.includes(id) ? d.tt.filter((x) => x !== id) : this._ttPlans().map((p) => p.user).filter((x) => x === id || d.tt.includes(x)); return this._printPreview(); }
       case "p-user": { const id = el.dataset.id; d.users = d.users.includes(id) ? d.users.filter((x) => x !== id) : [...d.users, id]; return this._printPreview(); }
       case "p-bw": d.bw = el.dataset.v === "1"; return this._printPreview();
+      case "p-a5": d.a5 = el.dataset.v === "1"; try { localStorage.setItem("familienkalender-tt-a5", d.a5 ? "1" : "0"); } catch (_) {} return this._printPreview();
       case "p-print": return this._printDo("print");
       case "p-pdf": return this._printDo("pdf");
       case "p-send": return this._printSend(el.dataset.id);

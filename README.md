@@ -47,7 +47,7 @@
 - **Ferien und Feiertage** erkennt der Plan automatisch.
 - **Schulzeit im Kalender** als dezenter Streifen in Wochen- und Tagesansicht.
 - **Erinnerung am Vorabend** per Push mit Unterrichtszeit, Ausfällen und Hinweisen.
-- **Drucken oder PDF** – A/B-Wochen nebeneinander auf einem A4-Blatt, mehrere Kinder in einem PDF.
+- **Drucken oder PDF** – A/B-Wochen nebeneinander auf einem A4-Blatt, mehrere Kinder in einem PDF. Wahlweise in **DIN A5** auf einer halben A4-Seite (zwei Stundenpläne pro Blatt, mit Schnittlinie).
 - Kartenoptionen `initial_view: timetable` und `timetable_person: <Name>` für ein eigenes Stundenplan-Dashboard.
 
 ![Stundenplan](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/timetable.png)
@@ -149,7 +149,7 @@ Dies ist ein Community-Projekt. Es wird nicht vom Home-Assistant-Projekt erstell
 - **School and public holidays** are recognised automatically.
 - **School hours in the calendar:** a subtle stripe per child in week and day view.
 - **Evening reminder** by push notification: school hours, cancellations and the subjects' notes for the next day.
-- **Print or PDF** – A/B weeks side by side on one A4 sheet, several children in one PDF.
+- **Print or PDF** – A/B weeks side by side on one A4 sheet, several children in one PDF. Optionally in **A5** on half an A4 page (two timetables per sheet, with a cutting line).
 - Card options `initial_view: timetable` and `timetable_person: <name>` for a dedicated timetable dashboard.
 
 ![Timetable](https://raw.githubusercontent.com/uh-si/familienkalender/main/images/en/timetable.png)
