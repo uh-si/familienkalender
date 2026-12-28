@@ -1,5 +1,5 @@
 (() => {
-const FK_CARD_VERSION = "3.7.0";
+const FK_CARD_VERSION = "3.7.1";
 
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
 const frDay = (d) => (d === 1 ? "1er" : String(d));
@@ -1301,6 +1301,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .fab svg { width:30px; height:30px; fill:currentColor; }
 .ovl { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:20; display:flex; align-items:center; justify-content:center; padding:16px; animation:fade .15s; }
 @keyframes fade { from { opacity:0; } }
+.still .ovl { animation:none; }
 .dlg { background:var(--fk-bg, var(--card-background-color,#fff)); color:var(--primary-text-color,#212121); border-radius:20px; width:min(560px, 100%); max-height:92vh; display:flex; flex-direction:column; box-shadow:0 12px 40px rgba(0,0,0,.3); }
 .dlg-h { display:flex; align-items:center; gap:8px; padding:16px 16px 8px 22px; }
 .dlg-h h2 { margin:0; font-size:20px; font-weight:500; flex:1; }
@@ -2639,10 +2640,12 @@ class FamilienkalenderCard extends HTMLElement {
         ${this._jump ? this._jumpHtml() : ""}
         ${this._loaded && this._perm.write && this._view !== "school" ? `<div class="fab-wrap"><button class="fab" data-a="add" title="${T.newEvent}">${svg(ICON.plus)}</button></div>` : ""}
       </div>`;
+    const still = !!(this._dlg && this._dlgShown);
+    this._dlgShown = !!this._dlg;
     if (this._dlg || this._toastMsg || this._portalHost) {
       const pr = this._pr();
       pr.innerHTML = (this._dlg || this._toastMsg) ? `<style>${STYLE}</style>
-        <div class="${this._narrow ? "narrow" : "wide"}" style="--fk-all:${this._users.map((u) => u.color).join(",") || "#888,#888"};font-family:var(--paper-font-body1_-_font-family, var(--ha-font-family-body, Roboto, 'Segoe UI', sans-serif));color:var(--primary-text-color,#212121)">
+        <div class="${this._narrow ? "narrow" : "wide"}${still ? " still" : ""}" style="--fk-all:${this._users.map((u) => u.color).join(",") || "#888,#888"};font-family:var(--paper-font-body1_-_font-family, var(--ha-font-family-body, Roboto, 'Segoe UI', sans-serif));color:var(--primary-text-color,#212121)">
           ${this._dlg ? this._dialog() : ""}
           ${this._toastMsg ? `<div class="toast"><span>${esc(this._toastMsg)}</span>${this._toastAct ? `<button data-a="toast-act">${esc(this._toastAct.label)}</button>` : ""}</div>` : ""}
         </div>` : "";

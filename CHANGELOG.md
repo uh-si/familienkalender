@@ -1,5 +1,13 @@
 # Changelog / Änderungsprotokoll
 
+## 3.7.1 – 28.12.2026
+
+### Behoben
+- Beim Antippen von Personen (und anderen Auswahlen) in einem geöffneten Dialog flackerte das Fenster kurz. Der Dialog blendet jetzt nur noch beim Öffnen weich ein.
+
+### English
+- **Fixed:** dialogs briefly flickered when tapping people (or other choices) inside them. The fade-in now only runs when a dialog opens.
+
 ## 3.7.0 – 23.12.2026
 
 ### Neu
