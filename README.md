@@ -33,6 +33,7 @@
 - **Drucken oder PDF:** Monat oder Woche als A4-Kalenderblatt (farbig oder schwarz-weiß). Drucken im Browser oder auf jedem Gerät ein PDF erstellen – es liegt unter *Medien › Familienkalender* und lässt sich per Push aufs Handy schicken.
 - **ICS-Import/-Export** und wöchentliche Sicherung.
 - **Kalender abonnieren** (nur lesen): Müllabfuhr, Schul- oder Vereinskalender, freigegebene Google- oder iCloud-Kalender über ihren ICS-/webcal-Link, **andere Kalender aus Home Assistant** (z. B. Klassenarbeiten aus *Schulmanager Online*, Google, *Waste Collection Schedule*) oder eine **ICS-Datei** (hochladen oder unter `/config`, `/share`, `/media` ablegen) – automatisch aktuell, mit eigener Erinnerung.
+- **Kleine Karte „Heute & Morgen“:** zeigt kompakt nur die Termine von heute und morgen – ideal für schmale Spalten oder das Handy-Dashboard.
 - **Sensoren für Automationen:** nächster Termin je Person, Termine heute/morgen, Schulbeginn und Schulschluss heute/morgen je Kind.
 - **Sprachassistent (Assist):** *„Was steht morgen an?“*, *„Wann hat Lena morgen Schluss?“*, *„Wann ist der nächste Elternabend?“* – in allen sechs Sprachen.
 - **Sechs Sprachen:** Deutsch, Englisch, Ungarisch, Spanisch, Französisch und Italienisch – automatisch je Gerät; Push-Nachrichten und Ansagen je Person.
@@ -81,6 +82,17 @@ language: de            # de | en | hu | es | fr | it (Standard: Sprache des Ger
 seasonal: false         # Weihnachtsmann (1.–26.12.), Osterhase und Feuerwerk (31.12./1.1.) ausschalten
 reduce_motion: true     # Animationen aus, wenn im System „Bewegung reduzieren“ eingestellt ist
 animation_speed: slow   # Tempo der Animationen: slow (Standard) | normal | fast
+```
+
+### Kleine Karte „Heute & Morgen“
+Im Dashboard über **Karte hinzufügen** → *Familienplaner – Heute & Morgen*. Sie zeigt die Termine von heute und morgen mit Uhrzeit, Personen und Ort, dazu Feiertage und Ferien; vergangene Termine werden abgeblendet, laufende hervorgehoben.
+
+```yaml
+type: custom:familienkalender-today-card
+days: 3               # Anzahl Tage (1–7, Standard 2)
+persons: [Lena, Max]  # nur Termine dieser Personen
+title: Familie        # Überschrift
+show_holidays: false  # Feiertage/Ferien ausblenden
 ```
 
 ## Datenschutz & Internetzugriff
@@ -135,6 +147,7 @@ Dies ist ein Community-Projekt. Es wird nicht vom Home-Assistant-Projekt erstell
 - **Print or PDF:** a month or week as an A4 calendar sheet (colour or black & white). Print from the browser, or create a PDF on any device – it is stored under *Media › Familienkalender* and can be sent to a phone as a push notification.
 - **ICS import and export**, automatic weekly ICS backup.
 - **Subscribe to calendars** (read-only): waste collection, school or club calendars, shared Google or iCloud calendars via their ICS/webcal link, **other calendars in Home Assistant** (e.g. tests from *Schulmanager Online*, Google, *Waste Collection Schedule*) or an **ICS file** (upload it or place it in `/config`, `/share`, `/media`) – refreshed automatically, with their own reminder.
+- **Small “Today & tomorrow” card:** a compact list of just today's and tomorrow's events – ideal for narrow columns or the phone dashboard.
 - **Sensors for automations:** next event per person, events today/tomorrow, school start and end today/tomorrow per child.
 - **Voice assistant (Assist):** *“What's on tomorrow?”*, *“When does Lena finish school?”*, *“When is the next parents' evening?”* – in all six languages.
 - **Six languages:** English, German, Hungarian, Spanish, French and Italian – chosen automatically per device; push notifications and announcements per person.
@@ -185,6 +198,17 @@ reduce_motion: true     # hide the animations when “Reduce motion” is set in
 animation_speed: slow   # animation speed: slow (default) | normal | fast
 ```
 
+#### Small “Today & tomorrow” card
+In the dashboard via **Add card** → *Family planner – Today & tomorrow*. It lists today's and tomorrow's events with time, people and location, plus holidays and school holidays; past events are dimmed, running ones highlighted.
+
+```yaml
+type: custom:familienkalender-today-card
+days: 3               # number of days (1–7, default 2)
+persons: [Lena, Max]  # only events of these people
+title: Family         # heading
+show_holidays: false  # hide public/school holidays
+```
+
 ### Privacy & internet access
 
 Your events, people and settings are stored only in your Home Assistant and are never sent anywhere.
@@ -226,7 +250,7 @@ This is a community project. It is not made, tested or supported by the Home Ass
 - **Push al añadir o cambiar eventos** y **calendario en el móvil** mediante un enlace de suscripción por persona (solo lectura).
 - **Horario escolar** para cada niño, con semanas A/B, clases suprimidas, sustituciones y recordatorio la tarde anterior.
 - **Asistente de voz (Assist):** *«¿Qué hay mañana?»*, *«¿A qué hora sale Lena del colegio?»*.
-- Modo tableta de pared, permisos por cuenta, importación y exportación ICS, impresión y PDF, suscripción a calendarios (enlace, archivo ICS u otro calendario de Home Assistant) y sensores.
+- Modo tableta de pared, permisos por cuenta, importación y exportación ICS, impresión y PDF, suscripción a calendarios (enlace, archivo ICS u otro calendario de Home Assistant), sensores y una tarjeta pequeña **«Hoy y mañana»**.
 
 Instalación: **Ajustes → Marketplace** (o el enlace de arriba) → *Familienplaner* → **Descargar**; después **Ajustes → Dispositivos y servicios → Añadir integración → Planificador familiar**.
 
@@ -245,7 +269,7 @@ Instalación: **Ajustes → Marketplace** (o el enlace de arriba) → *Familienp
 - **Push lors d'un ajout ou d'une modification** et **calendrier sur le téléphone** grâce à un lien d'abonnement par personne (lecture seule).
 - **Emploi du temps** pour chaque enfant, avec semaines A/B, cours annulés, remplacements et rappel la veille au soir.
 - **Assistant vocal (Assist) :** *« Qu'est-ce qu'on a demain ? »*, *« À quelle heure Lena finit l'école ? »*.
-- Mode tablette murale, autorisations par compte, import et export ICS, impression et PDF, abonnement à des calendriers (lien, fichier ICS ou autre calendrier de Home Assistant) et capteurs.
+- Mode tablette murale, autorisations par compte, import et export ICS, impression et PDF, abonnement à des calendriers (lien, fichier ICS ou autre calendrier de Home Assistant), capteurs et une petite carte **« Aujourd'hui et demain »**.
 
 Installation : **Paramètres → Marketplace** (ou le lien ci-dessus) → *Familienplaner* → **Télécharger** ; ensuite **Paramètres → Appareils et services → Ajouter une intégration → Planificateur familial**.
 
@@ -264,7 +288,7 @@ Installation : **Paramètres → Marketplace** (ou le lien ci-dessus) → *Famil
 - **Push per eventi nuovi o modificati** e **calendario sul telefono** con un link di abbonamento per persona (solo lettura).
 - **Orario scolastico** per ogni bambino, con settimane A/B, lezioni annullate, supplenze e promemoria la sera prima.
 - **Assistente vocale (Assist):** *«Cosa c'è domani?»*, *«A che ora esce Lena da scuola?»*.
-- Modalità tablet a parete, autorizzazioni per account, importazione ed esportazione ICS, stampa e PDF, abbonamento a calendari (link, file ICS o un altro calendario di Home Assistant) e sensori.
+- Modalità tablet a parete, autorizzazioni per account, importazione ed esportazione ICS, stampa e PDF, abbonamento a calendari (link, file ICS o un altro calendario di Home Assistant), sensori e una piccola scheda **«Oggi e domani»**.
 
 Installazione: **Impostazioni → Marketplace** (o il link in alto) → *Familienplaner* → **Scarica**; poi **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Pianificatore familiare**.
 
@@ -283,7 +307,7 @@ Installazione: **Impostazioni → Marketplace** (o il link in alto) → *Familie
 - **Push új vagy módosított eseményeknél** és **naptár a telefonon** személyenkénti feliratkozási linkkel (csak olvasható).
 - **Órarend** minden gyereknek A/B hetekkel, elmaradó órákkal, helyettesítéssel és előző esti emlékeztetővel.
 - **Hangasszisztens (Assist):** *„Mi a program holnap?”*, *„Mikor végez Lena holnap az iskolában?”*.
-- Fali tablet mód, fiókonkénti jogosultságok, ICS importálás és exportálás, nyomtatás és PDF, naptár-előfizetés (link, ICS-fájl vagy másik Home Assistant-naptár) és szenzorok.
+- Fali tablet mód, fiókonkénti jogosultságok, ICS importálás és exportálás, nyomtatás és PDF, naptár-előfizetés (link, ICS-fájl vagy másik Home Assistant-naptár), szenzorok, valamint egy kis **„Ma és holnap”** kártya.
 
 Telepítés: **Beállítások → Marketplace** (vagy a fenti link) → *Familienplaner* → **Letöltés**; utána **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Családi tervező**.
 

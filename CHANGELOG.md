@@ -1,5 +1,15 @@
 # Changelog / Änderungsprotokoll
 
+## 3.8.0 – 02.01.2027
+
+### Neu
+- **Kleine Karte „Familienplaner – Heute & Morgen“** (`custom:familienkalender-today-card`): zeigt kompakt die Termine von heute und morgen mit Uhrzeit, Personen (Farbbalken und -punkte) und Ort, dazu Feiertage und Schulferien. Ganztägige Termine und Geburtstage (🎂 mit Alter) stehen oben, vergangene Termine werden abgeblendet, laufende hervorgehoben. Aktualisiert sich bei jeder Änderung und um Mitternacht von selbst, passt sich hell/dunkel an und ist in allen sechs Sprachen verfügbar. Optionen: `days` (1–7), `persons`, `title`, `show_holidays`.
+- **Handbücher:** die neue Karte ist in allen sechs Handbüchern beschrieben (Kapitel 5).
+
+### English
+- **Small card “Family planner – Today & tomorrow”** (`custom:familienkalender-today-card`): a compact list of today's and tomorrow's events with time, people (colour bars and dots) and location, plus public and school holidays. All-day events and birthdays (🎂 with age) come first, past events are dimmed, running ones highlighted. Updates itself on every change and at midnight, follows light/dark mode and is available in all six languages. Options: `days` (1–7), `persons`, `title`, `show_holidays`.
+- **Manuals:** the new card is described in all six manuals (chapter 5).
+
 ## 3.7.1 – 28.12.2026
 
 ### Behoben

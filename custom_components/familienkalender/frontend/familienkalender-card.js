@@ -1,5 +1,5 @@
 (() => {
-const FK_CARD_VERSION = "3.7.1";
+const FK_CARD_VERSION = "3.8.0";
 
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
 const frDay = (d) => (d === 1 ? "1er" : String(d));
@@ -29,7 +29,7 @@ const I18N = {
     undo: "Rückgängig", restored: "Wiederhergestellt", moved: "Termin verschoben", moveQ: "Wiederkehrenden Termin verschieben?",
     birthYear: "Geburtsjahr (optional – zeigt das Alter an)", turns: (n) => `wird ${n}`, dragHint: "Zum Verschieben gedrückt halten und ziehen", dragDayHint: "zum Verschieben auf einen anderen Tag ziehen",
     subFrom: (n) => `Aus dem abonnierten Kalender „${n}“`, subRo: "Nur lesen – Änderungen bitte im Original-Kalender.", subTip: (n) => `Abo „${n}“ – nur lesen`,
-    today: "Heute", jumpTitle: "Zu Datum springen", enterDate: "oder Datum eingeben:", month: "Monat", week: "Woche", day: "Tag", event: "Termin", newEvent: "Neuer Termin", editEvent: "Termin bearbeiten",
+    today: "Heute", agTomorrow: "Morgen", agAllDay: "ganztags", jumpTitle: "Zu Datum springen", enterDate: "oder Datum eingeben:", month: "Monat", week: "Woche", day: "Tag", event: "Termin", newEvent: "Neuer Termin", editEvent: "Termin bearbeiten",
     prev: "Zurück", next: "Weiter", more: "Mehr", show: "Einblenden", hide: "Ausblenden",
     holidays: "Feiertage", ferien: "Ferien", readOnly: "Nur lesen", readOnlyTip: "Du kannst Termine ansehen, aber nicht ändern.",
     moreN: (n) => `+${n} weitere`, alldayShort: "ganzt.", alldayAgenda: "ganzer<br>Tag", alldayDetail: "ganztägig",
@@ -133,7 +133,7 @@ const I18N = {
     undo: "Undo", restored: "Restored", moved: "Event moved", moveQ: "Move recurring event?",
     birthYear: "Year of birth (optional – shows the age)", turns: (n) => `turns ${n}`, dragHint: "Press and hold, then drag to move", dragDayHint: "drag to another day to move",
     subFrom: (n) => `From the subscribed calendar “${n}”`, subRo: "Read-only – please change it in the original calendar.", subTip: (n) => `Subscription “${n}” – read-only`,
-    today: "Today", jumpTitle: "Go to date", enterDate: "or enter a date:", month: "Month", week: "Week", day: "Day", event: "Event", newEvent: "New event", editEvent: "Edit event",
+    today: "Today", agTomorrow: "Tomorrow", agAllDay: "all day", jumpTitle: "Go to date", enterDate: "or enter a date:", month: "Month", week: "Week", day: "Day", event: "Event", newEvent: "New event", editEvent: "Edit event",
     prev: "Previous", next: "Next", more: "More", show: "Show", hide: "Hide",
     holidays: "Holidays", ferien: "School holidays", readOnly: "Read only", readOnlyTip: "You can view events but not change them.",
     moreN: (n) => `+${n} more`, alldayShort: "all day", alldayAgenda: "all<br>day", alldayDetail: "all day",
@@ -236,7 +236,7 @@ const I18N = {
     undo: "Visszavonás", restored: "Visszaállítva", moved: "Esemény áthelyezve", moveQ: "Áthelyezed az ismétlődő eseményt?",
     birthYear: "Születési év (nem kötelező – mutatja az életkort)", turns: (n) => `${n} éves lesz`, dragHint: "Tartsd lenyomva, majd húzd az áthelyezéshez", dragDayHint: "húzd egy másik napra az áthelyezéshez",
     subFrom: (n) => `Az előfizetett „${n}” naptárból`, subRo: "Csak olvasható – a módosítást az eredeti naptárban végezd.", subTip: (n) => `„${n}” előfizetés – csak olvasható`,
-    today: "Ma", jumpTitle: "Ugrás dátumra", enterDate: "vagy add meg a dátumot:", month: "Hónap", week: "Hét", day: "Nap", event: "Esemény", newEvent: "Új esemény", editEvent: "Esemény szerkesztése",
+    today: "Ma", agTomorrow: "Holnap", agAllDay: "egész nap", jumpTitle: "Ugrás dátumra", enterDate: "vagy add meg a dátumot:", month: "Hónap", week: "Hét", day: "Nap", event: "Esemény", newEvent: "Új esemény", editEvent: "Esemény szerkesztése",
     prev: "Előző", next: "Következő", more: "Továbbiak", show: "Megjelenítés", hide: "Elrejtés",
     holidays: "Ünnepnapok", ferien: "Iskolai szünet", readOnly: "Csak olvasás", readOnlyTip: "Az eseményeket megtekintheted, de nem módosíthatod.",
     moreN: (n) => `+${n} további`, alldayShort: "egész nap", alldayAgenda: "egész<br>nap", alldayDetail: "egész napos",
@@ -340,7 +340,7 @@ const I18N = {
     undo: "Deshacer", restored: "Restaurado", moved: "Evento movido", moveQ: "¿Mover el evento periódico?",
     birthYear: "Año de nacimiento (opcional; muestra la edad)", turns: (n) => n === 1 ? "cumple 1 año" : `cumple ${n} años`, dragHint: "Mantén pulsado y arrastra para mover", dragDayHint: "arrastra a otro día para mover",
     subFrom: (n) => `Del calendario suscrito «${n}»`, subRo: "Solo lectura: haz los cambios en el calendario original.", subTip: (n) => `Suscripción «${n}», solo lectura`,
-    today: "Hoy", jumpTitle: "Ir a una fecha", enterDate: "o introduce una fecha:", month: "Mes", week: "Semana", day: "Día", event: "Evento", newEvent: "Nuevo evento", editEvent: "Editar evento",
+    today: "Hoy", agTomorrow: "Mañana", agAllDay: "todo el día", jumpTitle: "Ir a una fecha", enterDate: "o introduce una fecha:", month: "Mes", week: "Semana", day: "Día", event: "Evento", newEvent: "Nuevo evento", editEvent: "Editar evento",
     prev: "Anterior", next: "Siguiente", more: "Más", show: "Mostrar", hide: "Ocultar",
     holidays: "Festivos", ferien: "Vacaciones escolares", readOnly: "Solo lectura", readOnlyTip: "Puedes ver los eventos, pero no modificarlos.",
     moreN: (n) => `+${n} más`, alldayShort: "todo el día", alldayAgenda: "todo<br>el día", alldayDetail: "todo el día",
@@ -443,7 +443,7 @@ const I18N = {
     undo: "Annuler", restored: "Restauré", moved: "Événement déplacé", moveQ: "Déplacer l'événement récurrent ?",
     birthYear: "Année de naissance (facultatif, affiche l'âge)", turns: (n) => n < 2 ? `aura ${n} an` : `aura ${n} ans`, dragHint: "Maintenez appuyé puis faites glisser pour déplacer", dragDayHint: "faites glisser vers un autre jour pour déplacer",
     subFrom: (n) => `Du calendrier abonné « ${n} »`, subRo: "Lecture seule : modifiez-le dans le calendrier d'origine.", subTip: (n) => `Abonnement « ${n} » – lecture seule`,
-    today: "Aujourd'hui", jumpTitle: "Aller à une date", enterDate: "ou saisissez une date :", month: "Mois", week: "Semaine", day: "Jour", event: "Événement", newEvent: "Nouvel événement", editEvent: "Modifier l'événement",
+    today: "Aujourd'hui", agTomorrow: "Demain", agAllDay: "journée", jumpTitle: "Aller à une date", enterDate: "ou saisissez une date :", month: "Mois", week: "Semaine", day: "Jour", event: "Événement", newEvent: "Nouvel événement", editEvent: "Modifier l'événement",
     prev: "Précédent", next: "Suivant", more: "Plus", show: "Afficher", hide: "Masquer",
     holidays: "Jours fériés", ferien: "Vacances scolaires", readOnly: "Lecture seule", readOnlyTip: "Vous pouvez voir les événements, mais pas les modifier.",
     moreN: (n) => `+${n} autre${n > 1 ? "s" : ""}`, alldayShort: "journée", alldayAgenda: "toute la<br>journée", alldayDetail: "toute la journée",
@@ -546,7 +546,7 @@ const I18N = {
     undo: "Annulla", restored: "Ripristinato", moved: "Evento spostato", moveQ: "Spostare l'evento ricorrente?",
     birthYear: "Anno di nascita (facoltativo, mostra l'età)", turns: (n) => n === 1 ? "compie 1 anno" : `compie ${n} anni`, dragHint: "Tieni premuto e trascina per spostare", dragDayHint: "trascina su un altro giorno per spostare",
     subFrom: (n) => `Dal calendario in abbonamento «${n}»`, subRo: "Sola lettura: modificalo nel calendario originale.", subTip: (n) => `Abbonamento «${n}», sola lettura`,
-    today: "Oggi", jumpTitle: "Vai a una data", enterDate: "oppure inserisci una data:", month: "Mese", week: "Settimana", day: "Giorno", event: "Evento", newEvent: "Nuovo evento", editEvent: "Modifica evento",
+    today: "Oggi", agTomorrow: "Domani", agAllDay: "tutto il giorno", jumpTitle: "Vai a una data", enterDate: "oppure inserisci una data:", month: "Mese", week: "Settimana", day: "Giorno", event: "Evento", newEvent: "Nuovo evento", editEvent: "Modifica evento",
     prev: "Indietro", next: "Avanti", more: "Altro", show: "Mostra", hide: "Nascondi",
     holidays: "Festività", ferien: "Vacanze scolastiche", readOnly: "Sola lettura", readOnlyTip: "Puoi vedere gli eventi, ma non modificarli.",
     moreN: (n) => n === 1 ? "+1 altro" : `+${n} altri`, alldayShort: "tutto il giorno", alldayAgenda: "tutto il<br>giorno", alldayDetail: "tutto il giorno",
@@ -4774,9 +4774,153 @@ fkHealSoon();
 window.addEventListener("location-changed", fkHealSoon);
 window.addEventListener("popstate", fkHealSoon);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) fkHealSoon(); });
+const FK_AG_CSS = `
+:host { display:block; }
+ha-card { padding:12px 14px 10px; overflow:hidden; }
+.ttl { font-size:1.05rem; font-weight:600; color:var(--primary-text-color); margin:0 0 6px; }
+.day + .day { margin-top:10px; padding-top:10px; border-top:1px solid var(--divider-color, rgba(127,127,127,.25)); }
+.dh { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; margin-bottom:6px; }
+.dn { font-weight:700; font-size:.95rem; color:var(--primary-text-color); }
+.dd { font-size:.85rem; color:var(--secondary-text-color); }
+.chip { font-size:.72rem; line-height:1.5; padding:0 7px; border-radius:9px; background:rgba(229,57,53,.14); color:var(--error-color, #c62828); white-space:nowrap; }
+.chip.fe { background:rgba(67,160,71,.15); color:var(--success-color, #2e7d32); }
+.ev { display:flex; gap:9px; align-items:stretch; padding:4px 0; }
+.ev.past { opacity:.45; }
+.bar { width:4px; border-radius:2px; flex:none; }
+.tm { width:48px; flex:none; font-size:.8rem; line-height:1.25; color:var(--secondary-text-color); font-variant-numeric:tabular-nums; padding-top:1px; }
+.tm b { display:block; font-weight:600; color:var(--primary-text-color); }
+.tm .ad { display:block; font-size:.72rem; line-height:1.2; color:var(--primary-text-color); padding-top:2px; }
+.ev.now .tm b { color:var(--primary-color); }
+.tx { min-width:0; flex:1; }
+.ti { font-size:.92rem; color:var(--primary-text-color); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.who { font-size:.76rem; color:var(--secondary-text-color); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px; }
+.dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:3px; vertical-align:1px; }
+.empty { font-size:.85rem; color:var(--secondary-text-color); padding:2px 0 2px 13px; }
+.err { font-size:.85rem; color:var(--error-color, #c62828); }
+`;
+
+class FamilienkalenderTodayCard extends HTMLElement {
+  static getStubConfig() { return {}; }
+  setConfig(cfg) {
+    this._cfg = { ...(cfg || {}) };
+    this._days = Math.min(7, Math.max(1, parseInt(this._cfg.days, 10) || 2));
+    if (this._hass) this._load();
+  }
+  getCardSize() { return 1 + this._days * 2; }
+  getGridOptions() { return { columns: 6, min_columns: 3, rows: "auto" }; }
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    const lang = pickLang(this._cfg && this._cfg.language, hass);
+    if (lang !== LANG) setLang(lang);
+    if (first) { this._init(); }
+  }
+  connectedCallback() {
+    if (this._hass && !this._unsub) this._init();
+  }
+  disconnectedCallback() {
+    if (this._unsub) { try { Promise.resolve(this._unsub).then((u) => typeof u === "function" && u()); } catch (_) {} this._unsub = null; }
+    clearInterval(this._tick); this._tick = null;
+  }
+  async _init() {
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    if (this._unsub || !this._hass) return;
+    try {
+      this._unsub = this._hass.connection.subscribeMessage((msg) => {
+        if (msg && msg.config_changed) this._users = null;
+        if (!msg || !msg.tt) this._load();
+      }, { type: "familienkalender/subscribe" });
+    } catch (_) { this._unsub = null; }
+    clearInterval(this._tick);
+    this._tick = setInterval(() => {
+      if (ymd(fkNow()) !== this._dayKey) this._load(); else this._render();
+    }, 60000);
+    this._load();
+  }
+  async _load() {
+    if (!this._hass || !this.shadowRoot) return;
+    const token = (this._tok = (this._tok || 0) + 1);
+    const s = sod(fkNow()), e = addDays(s, this._days);
+    try {
+      if (!this._users) {
+        const cfg = await this._hass.callWS({ type: "familienkalender/config" });
+        this._users = cfg.users || [];
+      }
+      const res = await this._hass.callWS({ type: "familienkalender/events", start: ymd(s), end: ymd(e) });
+      if (token !== this._tok) return;
+      this._dayKey = ymd(s);
+      this._events = (res.events || []).map((ev) => ({ ...ev, _s: ev.all_day ? parseYmd(ev.start) : new Date(ev.start), _e: ev.all_day ? parseYmd(ev.end) : new Date(ev.end) }));
+      this._holidays = new Map((res.holidays || []).map((h) => [h.date, h.name]));
+      this._ferien = (res.school_holidays || []).map((f) => ({ ...f, _s: parseYmd(f.start), _e: addDays(parseYmd(f.end), 1) }));
+      this._error = null;
+    } catch (err) {
+      if (token !== this._tok) return;
+      this._error = T.loadFail;
+    }
+    this._render();
+  }
+  _match(ev) {
+    const want = this._cfg.persons;
+    if (!want || !want.length) return true;
+    const ids = new Set(this._users.filter((u) => want.some((w) => String(w).toLowerCase() === String(u.name).toLowerCase() || w === u.id)).map((u) => u.id));
+    return ev.users.some((u) => ids.has(u));
+  }
+  _render() {
+    if (!this.shadowRoot) return;
+    const now = fkNow(), base = sod(now);
+    const uMap = new Map((this._users || []).map((u) => [u.id, u]));
+    const loc = { de: "de-DE", en: "en-GB", hu: "hu-HU", es: "es-ES", fr: "fr-FR", it: "it-IT" }[LANG] || "en-GB";
+    const fmt = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short" });
+    const wdLong = new Intl.DateTimeFormat(loc, { weekday: "long" });
+    const showHol = this._cfg.show_holidays !== false;
+    let html = this._cfg.title ? `<div class="ttl">${esc(this._cfg.title)}</div>` : "";
+    if (this._error) html += `<div class="err">${esc(this._error)}</div>`;
+    else if (this._events) {
+      for (let i = 0; i < this._days; i++) {
+        const d = addDays(base, i), dEnd = addDays(d, 1), key = ymd(d);
+        const name = i === 0 ? T.today : i === 1 ? T.agTomorrow : wdLong.format(d);
+        let chips = "";
+        if (showHol) {
+          const h = this._holidays.get(key);
+          if (h) chips += `<span class="chip">${esc(trName(h))}</span>`;
+          const f = this._ferien.find((x) => x._s <= d && x._e > d);
+          if (f) chips += `<span class="chip fe">${esc(trName(f.name || "Ferien"))}</span>`;
+        }
+        const list = this._events.filter((ev) => ev._s < dEnd && ev._e > d && this._match(ev))
+          .sort((a, b) => (b.all_day - a.all_day) || (a._s - b._s) || String(a.title).localeCompare(String(b.title)));
+        html += `<div class="day"><div class="dh"><span class="dn">${esc(name)}</span><span class="dd">${esc(fmt.format(d))}</span>${chips}</div>`;
+        if (!list.length) html += `<div class="empty">${esc(T.noEvents)}</div>`;
+        for (const ev of list) {
+          const us = ev.users.map((u) => uMap.get(u)).filter(Boolean);
+          const cols = us.length ? us.map((u) => u.color) : ["var(--primary-color)"];
+          const bar = cols.length > 1 ? `linear-gradient(${cols.map((c, k) => `${c} ${Math.round(k * 100 / cols.length)}% ${Math.round((k + 1) * 100 / cols.length)}%`).join(",")})` : cols[0];
+          let tm;
+          if (ev.all_day) tm = `<span class="ad">${esc(T.agAllDay)}</span>`;
+          else {
+            const a = ev._s < d ? "…" : hm(ev._s), b = ev._e > dEnd ? "…" : hm(ev._e);
+            tm = `<b>${a}</b>${b}`;
+          }
+          const past = i === 0 && !ev.all_day && ev._e <= now;
+          const running = i === 0 && !ev.all_day && ev._s <= now && ev._e > now;
+          const title = (ev.birth_year ? "🎂 " : "") + ev.title + (ev.age != null && ev.birth_year ? ` (${ev.age})` : "");
+          const who = us.map((u) => `<span class="dot" style="background:${esc(u.color)}"></span>${esc(u.name)}`).join("&nbsp; ");
+          const extra = ev.location ? `${who ? " · " : ""}${esc(ev.location)}` : "";
+          html += `<div class="ev${past ? " past" : ""}${running ? " now" : ""}"><span class="bar" style="background:${bar}"></span><span class="tm">${tm}</span><div class="tx"><div class="ti">${esc(title)}</div>${who || extra ? `<div class="who">${who}${extra}</div>` : ""}</div></div>`;
+        }
+        html += `</div>`;
+      }
+    }
+    this.shadowRoot.innerHTML = `<style>${FK_AG_CSS}</style><ha-card>${html}</ha-card>`;
+  }
+}
+if (!customElements.get("familienkalender-today-card")) customElements.define("familienkalender-today-card", FamilienkalenderTodayCard);
+
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "familienkalender-card")) {
   window.customCards.push({ type: "familienkalender-card", name: { de: "Familienplaner – Kalender & Stundenplan", hu: "Családi tervező – naptár és órarend", en: "Family planner – calendar & timetable", es: "Planificador familiar – calendario y horario escolar", fr: "Planificateur familial – calendrier et emploi du temps", it: "Pianificatore familiare – calendario e orario scolastico" }[pickLang(null, null)], description: { de: "Gemeinsamer Familienkalender – mit Stundenplänen für die Kinder", hu: "Közös családi naptár – órarendekkel a gyerekeknek", en: "Shared family calendar – with timetables for the kids", es: "Calendario familiar compartido, con horarios escolares para los niños", fr: "Calendrier familial partagé – avec les emplois du temps des enfants", it: "Calendario di famiglia condiviso – con gli orari scolastici dei bambini" }[pickLang(null, null)], preview: false });
   console.info(`%c FAMILIENKALENDER %c ${FK_CARD_VERSION} `, "background:#03a9f4;color:#fff;border-radius:3px 0 0 3px", "background:#555;color:#fff;border-radius:0 3px 3px 0");
+}
+if (!window.customCards.some((c) => c.type === "familienkalender-today-card")) {
+  window.customCards.push({ type: "familienkalender-today-card", name: { de: "Familienplaner – Heute & Morgen", en: "Family planner – Today & tomorrow", hu: "Családi tervező – Ma és holnap", es: "Planificador familiar – Hoy y mañana", fr: "Planificateur familial – Aujourd'hui et demain", it: "Pianificatore familiare – Oggi e domani" }[pickLang(null, null)], description: { de: "Kompakte Übersicht der Termine von heute und morgen", en: "Compact overview of today's and tomorrow's events", hu: "A mai és a holnapi események tömör áttekintése", es: "Resumen compacto de los eventos de hoy y de mañana", fr: "Aperçu compact des événements d'aujourd'hui et de demain", it: "Panoramica compatta degli eventi di oggi e di domani" }[pickLang(null, null)], preview: true });
 }
 })();
