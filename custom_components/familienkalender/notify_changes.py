@@ -11,6 +11,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
+from .chat import chat_send, chat_user_id, push_services, uses_chat
 from .model import Occurrence, expand
 from .reminders import COLON, occurrence_text, when_text
 
@@ -151,28 +152,38 @@ class ChangeNotifier:
             actor_name = (acc.name or "").strip() if acc else ""
         skip = self._actor_services(p["actor"])
         targets: dict[str, str] = {}
+        chats: dict[str, str] = {}
         for u in self.data.users:
             if not u["active"] or u["id"] not in users or not u.get("notify_changes", True):
                 continue
             if actor_name and u["name"] and u["name"].casefold() == actor_name.casefold():
                 continue
-            for svc in u["notify"]:
+            for svc in push_services(self.hass, u):
                 if svc not in skip:
                     targets.setdefault(svc, u.get("lang", "de"))
-        for svc, lang in targets.items():
-            domain, _, name = svc.partition(".")
-            if domain != "notify" or not name or not self.hass.services.has_service("notify", name):
-                continue
+            if uses_chat(self.hass, u) and not (p["actor"] and chat_user_id(self.hass, u) == p["actor"]):
+                chats.setdefault(u["chat"], u.get("lang", "de"))
+
+        def compose(lang: str) -> tuple[str, str]:
             t = TEXT.get(lang, TEXT["de"])
             lines = [occurrence_text(self.data, occ, lang)]
             if moved and before and before.get("occ") is not None:
                 lines.append(f"{t['before']}{COLON.get(lang, ':')} {when_text(self.data, before['occ'], lang)}")
             if actor_name:
                 lines.append(t["by_" + kind].format(n=actor_name))
+            return f"{ICON[kind]} {t[kind]}{COLON.get(lang, ':')} {ev['title']}", "\n".join(lines)
+
+        for target, lang in chats.items():
+            await chat_send(self.hass, target, *compose(lang))
+        for svc, lang in targets.items():
+            domain, _, name = svc.partition(".")
+            if domain != "notify" or not name or not self.hass.services.has_service("notify", name):
+                continue
+            title, message = compose(lang)
             try:
                 await self.hass.services.async_call("notify", name, {
-                    "title": f"{ICON[kind]} {t[kind]}{COLON.get(lang, ':')} {ev['title']}",
-                    "message": "\n".join(lines),
+                    "title": title,
+                    "message": message,
                     "data": {"tag": f"familienkalender-change-{uid}", "group": "familienkalender"},
                 }, blocking=True)
             except Exception as err:

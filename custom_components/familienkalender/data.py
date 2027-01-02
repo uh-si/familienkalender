@@ -57,6 +57,8 @@ def normalize_users(raw: list[dict] | None) -> list[dict]:
             "lang": u.get("lang") if u.get("lang") in LANGUAGES else "de",
             "speak_media": [str(e) for e in (u.get("speak_media") or []) if str(e).startswith("media_player.")][:10],
             "speak_alexa": [str(e) for e in (u.get("speak_alexa") or []) if str(e).startswith("notify.")][:10],
+            "chat": str(u.get("chat") or "") if str(u.get("chat") or "").startswith("person.") else "",
+            "chat_only": bool(u.get("chat_only")) and str(u.get("chat") or "").startswith("person."),
             "household": hh,
             "celebration": fe,
         })
@@ -170,6 +172,8 @@ class CalendarData:
         old = self.events.get(uid)
         if not old:
             raise EventError("Der Termin existiert nicht mehr.", "gone")
+        if "countdown" not in raw:
+            raw = {**raw, "countdown": bool(old.get("countdown"))}
         if occurrence and old.get("recurrence"):
             day = date.fromisoformat(occurrence[:10]).isoformat()
             single = clean_event({**raw, "recurrence": None}, self.active_ids | set(old["users"]), self.tz)

@@ -93,6 +93,7 @@ def clean_event(raw: dict[str, Any], valid_users: set[str], tz: tzinfo) -> dict[
         "location": str(raw.get("location") or "").strip()[:300],
         "description": str(raw.get("description") or "").strip()[:4000],
         "birth_year": birth_year if recurrence and recurrence["freq"] == "yearly" else None,
+        "countdown": bool(raw.get("countdown")),
     }
 
 
@@ -177,5 +178,6 @@ def occurrence_payload(o: Occurrence) -> dict[str, Any]:
         "description": ev.get("description", ""),
         "birth_year": ev.get("birth_year"),
         "age": (o.day.year - ev["birth_year"]) if ev.get("birth_year") else None,
+        "countdown": bool(ev.get("countdown")),
         **({"sub": ev["sub"], "sub_name": ev.get("sub_name", "")} if ev.get("sub") else {}),
     }

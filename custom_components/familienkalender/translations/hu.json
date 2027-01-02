@@ -71,10 +71,14 @@
           "notify_changes": "Push új és módosított eseményeknél",
           "lang": "A push-értesítések nyelve",
           "speak_media": "Hangos bejelentés hangszórón (médialejátszó)",
-          "speak_alexa": "Hangos bejelentés Alexán (Echo)"
+          "speak_alexa": "Hangos bejelentés Alexán (Echo)",
+          "chat": "Üzenetek a HA Chatben ennek:",
+          "chat_only": "Csak HA Chaten keresztül (nincs push)"
         },
         "data_description": {
-          "notify_changes": "Push-értesítést küld, ha valaki más a kártyán eseményt vesz fel vagy módosít ennek a személynek (pl. „📅 Új: Fogorvos”). Azok a telefonok, amelyek azzal a fiókkal vannak bejelentkezve, amelyről a változtatás történt, nem kapnak értesítést."
+          "notify_changes": "Push-értesítést küld, ha valaki más a kártyán eseményt vesz fel vagy módosít ennek a személynek (pl. „📅 Új: Fogorvos”). Azok a telefonok, amelyek azzal a fiókkal vannak bejelentkezve, amelyről a változtatás történt, nem kapnak értesítést.",
+          "chat": "Az emlékeztetők, az új és módosított eseményekről szóló értesítések és az órarend esti értesítése üzenetként is megérkeznek a HA Chatbe. A személynek be kell jelentkeznie a HA Chatbe.",
+          "chat_only": "A fenti telefonokra nem küld több push értesítést, csak a HA Chat üzenetet."
         }
       },
       "berechtigungen": {

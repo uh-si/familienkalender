@@ -71,10 +71,14 @@
           "notify_changes": "Push for new and changed events",
           "lang": "Language of push notifications",
           "speak_media": "Voice announcement on speakers (media players)",
-          "speak_alexa": "Voice announcement on Alexa (Echo)"
+          "speak_alexa": "Voice announcement on Alexa (Echo)",
+          "chat": "Messages in HA Chat to",
+          "chat_only": "Only via HA Chat (no push)"
         },
         "data_description": {
-          "notify_changes": "Sends a push message when someone else adds or changes an event for this person on the card (e.g. “📅 New: Dentist”). Phones signed in with the account that made the change get no message."
+          "notify_changes": "Sends a push message when someone else adds or changes an event for this person on the card (e.g. “📅 New: Dentist”). Phones signed in with the account that made the change get no message.",
+          "chat": "Reminders, notices about new and changed events and the evening timetable notice are also sent as a message in HA Chat. The person must be signed in to HA Chat.",
+          "chat_only": "Sends no push notification to the phones above any more, only the message in HA Chat."
         }
       },
       "berechtigungen": {

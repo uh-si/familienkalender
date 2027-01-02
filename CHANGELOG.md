@@ -1,5 +1,19 @@
 # Changelog / Änderungsprotokoll
 
+## 4.0.0 – 02.01.2027
+
+### Neu
+- **Countdown-Karte „Familienplaner – Countdown“** (`custom:familienkalender-countdown-card`): Im Termin „⏳ Als Countdown anzeigen“ einschalten – die Karte zählt die Tage bis dahin („Skiurlaub · 40 Tage“, am Tag selbst „Heute! 🎉“). Bei Serien zählt der nächste Termin, auf Wunsch auch die nächsten Geburts- & Festtage. Personen, Anzahl (1–10) und Ziel beim Antippen im visuellen Editor.
+- **Packliste:** In den Stundenplan-Einstellungen gibt es „Mitbringen (je Wochentag)“, z. B. freitags Bücherei-Bücher. Zusammen mit den Hinweisen der Fächer ergibt das die Packliste – im Abend-Hinweis und neu auch in den Karten „Stundenplan“ (Ansicht Heute) und „Heute & Morgen“. Fällt eine Stunde aus, fällt auch ihr Hinweis weg; in Ferien, an Feiertagen und nach Schulschluss wird nichts angezeigt. Abschaltbar mit `show_packing: false`.
+- **Zusammen mit HA Chat:** Ist die Integration HA Chat installiert, lässt sich bei jeder Person ein Empfänger in HA Chat wählen. Erinnerungen, Hinweise auf neue und geänderte Termine und der Abend-Hinweis zum Stundenplan kommen dann als Nachricht in HA Chat – zusätzlich oder mit „Nur über HA Chat“ statt der Push. In den Termin-Details teilt „💬 In HA Chat teilen“ einen Termin im Kanal „Home“. Ohne HA Chat ändert sich nichts.
+- **Handbücher:** Countdown, Packliste und HA Chat in allen sechs Handbüchern beschrieben.
+
+### English
+- **Countdown card “Family planner – Countdown”** (`custom:familienkalender-countdown-card`): switch on “⏳ Show as countdown” in an event – the card counts the days until then (“Ski trip · 40 days”, “Today! 🎉” on the day itself). For recurring events the next occurrence counts; optionally the next birthdays & occasions too. People, number (1–10) and tap target in the visual editor.
+- **Packing list:** the timetable settings have “Bring along (per weekday)”, e.g. library books on Fridays. Together with the subjects' notes this makes the packing list – in the evening notice and now also in the “Timetable” (today view) and “Today & tomorrow” cards. If a lesson is cancelled its note is left out; nothing is shown during holidays, on public holidays or after school. Can be switched off with `show_packing: false`.
+- **Together with HA Chat:** if the HA Chat integration is installed, each person can get a recipient in HA Chat. Reminders, notices about new and changed events and the evening timetable notice then arrive as a message in HA Chat – in addition to the push, or instead of it with “Only via HA Chat”. In the event details, “💬 Share in HA Chat” posts an event to the “Home” channel. Without HA Chat nothing changes.
+- **Manuals:** countdown, packing list and HA Chat described in all six manuals.
+
 ## 3.9.1 – 02.01.2027
 
 ### Behoben

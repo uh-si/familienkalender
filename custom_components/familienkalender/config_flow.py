@@ -178,6 +178,7 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
     async def async_step_person(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         users = normalize_users(self._o.get(OPT_USERS))
         u = next(x for x in users if x["id"] == self._slot)
+        chat_on = "ha_chat" in self.hass.config.components
         errors: dict[str, str] = {}
         if user_input is not None:
             name = str(user_input.get("name") or "").strip()
@@ -190,6 +191,8 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                           "notify_changes": bool(user_input.get("notify_changes", True)),
                           "speak_media": list(user_input.get("speak_media") or []),
                           "speak_alexa": list(user_input.get("speak_alexa") or [])})
+                if chat_on:
+                    u.update({"chat": str(user_input.get("chat") or ""), "chat_only": bool(user_input.get("chat_only"))})
                 return self.async_create_entry(data={**self._o, OPT_USERS: normalize_users(users)})
         notify = sorted(f"notify.{s}" for s in self.hass.services.async_services_for_domain("notify")
                         if s not in ("send_message", "persistent_notification"))
@@ -197,7 +200,7 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
         alexa = [e for e in ents if e.endswith("_announce")] + [e for e in ents if not e.endswith("_announce")]
         alexa += [n for n in notify if n.startswith("notify.alexa_media")]
         alexa = list(dict.fromkeys(alexa + list(u.get("speak_alexa", []))))
-        return self.async_show_form(step_id="person", data_schema=vol.Schema({
+        schema = {
             vol.Optional("name", description={"suggested_value": u["name"]}): sel.TextSelector(),
             vol.Required("color", default=_hex_to_rgb(u["color"])): sel.ColorRGBSelector(),
             vol.Required("active", default=u["active"] or not u["name"]): sel.BooleanSelector(),
@@ -211,7 +214,12 @@ class FamilienkalenderOptionsFlow(OptionsFlow):
                 sel.EntitySelectorConfig(domain="media_player", multiple=True)),
             vol.Optional("speak_alexa", default=[a for a in u.get("speak_alexa", []) if a in alexa] or []): sel.SelectSelector(
                 sel.SelectSelectorConfig(options=alexa, multiple=True, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)),
-        }), errors=errors, description_placeholders={"slot": "🏠" if u.get("household") else ("🎂" if u.get("celebration") else self._slot[1:])})
+        }
+        if chat_on:
+            schema[vol.Optional("chat", description={"suggested_value": u.get("chat") or None})] = sel.EntitySelector(
+                sel.EntitySelectorConfig(domain="person"))
+            schema[vol.Required("chat_only", default=bool(u.get("chat_only")))] = sel.BooleanSelector()
+        return self.async_show_form(step_id="person", data_schema=vol.Schema(schema), errors=errors, description_placeholders={"slot": "🏠" if u.get("household") else ("🎂" if u.get("celebration") else self._slot[1:])})
 
     async def async_step_wandtablet(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         accounts = [u for u in await self.hass.auth.async_get_users() if not u.system_generated and u.is_active]

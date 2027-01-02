@@ -38,9 +38,11 @@ from .const import (
     PERM_WRITE,
     SIGNAL_CHANGED,
 )
+from .chat import chat_ready, chat_send, uses_chat
 from .holidays_de import has_school, holidays_between
 from .ics import IcsError, build_ics, parse_ics
 from .model import EventError, occurrence_payload
+from .reminders import occurrence_text
 from .timetable import TimetableError
 from .pdf import MAX_PDF_B64, PdfError, async_push, decode_pdf, file_exists, pdf_dir, signed_path, write_pdf
 
@@ -66,6 +68,7 @@ EVENT_SCHEMA = vol.Schema({
     vol.Optional("location", default=""): vol.All(str, vol.Length(max=500)),
     vol.Optional("description", default=""): vol.All(str, vol.Length(max=5000)),
     vol.Optional("birth_year"): vol.Any(None, vol.All(int, vol.Range(min=1850, max=2200))),
+    vol.Optional("countdown"): bool,
 })
 
 
@@ -108,7 +111,7 @@ def async_register(hass: HomeAssistant) -> None:
     for cmd in (ws_config, ws_events, ws_conflicts, ws_create, ws_update, ws_delete, ws_restore,
                 ws_delete_many, ws_restore_many, ws_import, ws_export, ws_subscribe,
                 ws_pdf_save, ws_pdf_send, ws_tt_get, ws_tt_plan_save, ws_tt_plan_delete,
-                ws_tt_subjects_save, ws_tt_change):
+                ws_tt_subjects_save, ws_tt_change, ws_chat_share):
         websocket_api.async_register_command(hass, cmd)
 
 
@@ -121,7 +124,8 @@ async def ws_config(hass, connection, msg):
         kiosk_on = bool(connection.user and (o.get(OPT_KIOSK) or {}).get(connection.user.id))
         connection.send_result(msg["id"], {
             "users": [{**{k: u[k] for k in ("id", "name", "color", "active", "household")},
-                       "celebration": bool(u.get("celebration")), "push": bool(u.get("notify"))}
+                       "celebration": bool(u.get("celebration")), "push": bool(u.get("notify")),
+                       "chat": uses_chat(hass, u)}
                       for u in rt.data.users],
             "kiosk": {"enabled": kiosk_on, "timeout": int(o.get(OPT_KIOSK_TIMEOUT, 5)),
                       "night": bool(o.get(OPT_KIOSK_NIGHT, True)), "night_start": o.get(OPT_KIOSK_NIGHT_START, "22:00"),
@@ -133,6 +137,7 @@ async def ws_config(hass, connection, msg):
             "school": bool(o.get(OPT_SHOW_SCHOOL, True)) and has_school(o.get(OPT_STATE, "BY")),
             "timetable": {"enabled": bool(o.get(OPT_TT, True)), "blocks": bool(o.get(OPT_TT_BLOCKS, True))},
             "view": {"day_start": int(o.get(OPT_DAY_START, 6)), "day_end": int(o.get(OPT_DAY_END, 20))},
+            "chat": chat_ready(hass),
         })
     await _guard(run)(hass, connection, msg)
 
@@ -416,3 +421,34 @@ async def ws_tt_change(hass, connection, msg):
         _tt(rt).set_change(msg["plan"], msg["date"], msg["p"], msg.get("change"))
         connection.send_result(msg["id"], {})
     await _guard(run, PERM_WRITE)(hass, connection, msg)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "familienkalender/chat_share",
+    vol.Required("uid"): vol.All(str, vol.Length(max=64)),
+    vol.Required("day"): vol.All(str, vol.Length(min=10, max=10)),
+})
+@websocket_api.async_response
+async def ws_chat_share(hass, connection, msg):
+    async def run(hass, connection, msg, entry, rt):
+        if not chat_ready(hass):
+            raise EventError("HA Chat ist nicht erreichbar.", "chat")
+        try:
+            start, end = rt.data.range_from_dates(msg["day"], msg["day"])
+        except ValueError as err:
+            raise EventError("Ungültiges Datum.", "date") from err
+        occ = next((o for o in rt.data.occurrences(start, end) if o.event.get("uid") == msg["uid"]), None)
+        if occ is None:
+            raise EventError("Der Termin existiert nicht mehr.", "gone")
+        lang = (hass.config.language or "de")[:2]
+        lang = lang if lang in LANGUAGES else "en"
+        title = f"📅 {occ.event['title']}"
+        if occ.event.get("birth_year"):
+            title += f" ({occ.day.year - occ.event['birth_year']})"
+        text = occurrence_text(rt.data, occ, lang)
+        if occ.event.get("description"):
+            text += "\n" + occ.event["description"][:500]
+        if not await chat_send(hass, None, title, text):
+            raise EventError("HA Chat ist nicht erreichbar.", "chat")
+        connection.send_result(msg["id"], {"ok": True})
+    await _guard(run)(hass, connection, msg)

@@ -12,6 +12,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .chat import chat_send, push_services, uses_chat
 from .const import SIGNAL_CHANGED
 
 _LOGGER = logging.getLogger(__name__)
@@ -136,6 +137,8 @@ def norm_plan(raw: Any, subject_ids: set[str], user_ids: set[str]) -> dict:
         "ab_ref": ref if ab else "",
         "lessons": lessons,
         "notify": [u for u in (raw.get("notify") or []) if u in user_ids][:10],
+        "bring": {str(k): _s(v, 120) for k, v in (raw.get("bring") if isinstance(raw.get("bring"), dict) else {}).items()
+                  if str(k) in {str(i) for i in range(days)} and _s(v, 120)},
     }
 
 
@@ -261,6 +264,21 @@ class Timetable:
                         "kind": c["kind"] if c else None, "orig": subj.get((cell or {}).get("s"))})
         return out
 
+    def pack_items(self, plan: dict, day: date) -> list[str]:
+        held = [x for x in self.day_lessons(plan, day) if x["kind"] != "cancel"]
+        if not held:
+            return []
+        out, seen = [], set()
+        for x in held:
+            s = x["subject"]
+            if s and s.get("note") and s["id"] not in seen:
+                seen.add(s["id"])
+                out.append(f"{s['name']}: {s['note']}")
+        extra = (plan.get("bring") or {}).get(str(day.weekday()))
+        if extra:
+            out.append(extra)
+        return out
+
     def evening_message(self, plan: dict, day: date, name: str, lang: str) -> tuple[str, str] | None:
         t = MSG.get(lang, MSG["de"])
         lessons = self.day_lessons(plan, day)
@@ -275,13 +293,7 @@ class Timetable:
                 lines.append(t["cancel"](x["p"] + 1, (x["orig"] or x["subject"] or {}).get("name", "?")))
             elif x["kind"] == "sub":
                 lines.append(t["sub"](x["p"] + 1, (x["subject"] or {}).get("name", "?")))
-        notes, seen = [], set()
-        for x in held:
-            s = x["subject"]
-            if s and s.get("note") and s["id"] not in seen:
-                seen.add(s["id"])
-                notes.append(f"{s['name']}: {s['note']}")
-        lines += notes
+        lines += self.pack_items(plan, day)
         return t["title"](name, t["wd"][day.weekday()]), "\n".join(lines) if lines else t["none"]
 
     @callback
@@ -319,7 +331,9 @@ class Timetable:
                 msg = self.evening_message(plan, tomorrow, kid.get("name") or "?", r.get("lang", "de"))
                 if not msg:
                     continue
-                for svc in r.get("notify") or []:
+                if uses_chat(self.hass, r) and await chat_send(self.hass, r["chat"], msg[0], msg[1]):
+                    sent += 1
+                for svc in push_services(self.hass, r):
                     domain, _, name = svc.partition(".")
                     if domain != "notify" or not name or not self.hass.services.has_service("notify", name):
                         continue

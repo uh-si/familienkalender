@@ -71,10 +71,14 @@
           "notify_changes": "Push bei neuen und geänderten Terminen",
           "lang": "Sprache der Push-Benachrichtigungen",
           "speak_media": "Sprachansage auf Lautsprecher (Mediaplayer)",
-          "speak_alexa": "Sprachansage auf Alexa (Echo)"
+          "speak_alexa": "Sprachansage auf Alexa (Echo)",
+          "chat": "Nachrichten in HA Chat an",
+          "chat_only": "Nur über HA Chat (keine Push)"
         },
         "data_description": {
-          "notify_changes": "Schickt eine Push-Nachricht, wenn jemand anderes über die Karte einen Termin für diese Person einträgt oder ändert (z. B. „📅 Neu: Zahnarzt“). Handys, die mit dem Konto angemeldet sind, über das der Termin eingetragen wurde, bekommen keine Nachricht."
+          "notify_changes": "Schickt eine Push-Nachricht, wenn jemand anderes über die Karte einen Termin für diese Person einträgt oder ändert (z. B. „📅 Neu: Zahnarzt“). Handys, die mit dem Konto angemeldet sind, über das der Termin eingetragen wurde, bekommen keine Nachricht.",
+          "chat": "Erinnerungen, Hinweise auf neue und geänderte Termine und der Abend-Hinweis zum Stundenplan kommen zusätzlich als Nachricht in HA Chat. Die Person muss in HA Chat angemeldet sein.",
+          "chat_only": "Schickt keine Push-Nachricht mehr an die Handys oben, sondern nur die Nachricht in HA Chat."
         }
       },
       "berechtigungen": {

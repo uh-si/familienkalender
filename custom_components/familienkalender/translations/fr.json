@@ -71,10 +71,14 @@
           "notify_changes": "Push pour les événements nouveaux ou modifiés",
           "lang": "Langue des notifications push",
           "speak_media": "Annonce vocale sur les enceintes (lecteurs multimédias)",
-          "speak_alexa": "Annonce vocale sur Alexa (Echo)"
+          "speak_alexa": "Annonce vocale sur Alexa (Echo)",
+          "chat": "Messages dans HA Chat pour",
+          "chat_only": "Uniquement via HA Chat (sans push)"
         },
         "data_description": {
-          "notify_changes": "Envoie un message push lorsque quelqu'un d'autre ajoute ou modifie sur la carte un événement pour cette personne (p. ex. « 📅 Nouveau : Dentiste »). Les téléphones connectés avec le compte qui a fait la modification ne reçoivent aucun message."
+          "notify_changes": "Envoie un message push lorsque quelqu'un d'autre ajoute ou modifie sur la carte un événement pour cette personne (p. ex. « 📅 Nouveau : Dentiste »). Les téléphones connectés avec le compte qui a fait la modification ne reçoivent aucun message.",
+          "chat": "Les rappels, les avis d'événements nouveaux ou modifiés et le rappel de l'emploi du temps la veille arrivent aussi comme message dans HA Chat. La personne doit être connectée à HA Chat.",
+          "chat_only": "N'envoie plus de notification push aux téléphones ci-dessus, seulement le message dans HA Chat."
         }
       },
       "berechtigungen": {

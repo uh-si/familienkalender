@@ -10,6 +10,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
 from .announce import Announcer
+from .chat import chat_send, push_services, uses_chat
 from .const import OPT_ALLDAY_TIME
 
 if TYPE_CHECKING:
@@ -218,10 +219,16 @@ class ReminderService:
         except Exception as err:
             _LOGGER.warning("Familienkalender: Sprachansage fehlgeschlagen: %s", err)
         targets: dict[str, str] = {}
+        chats: dict[str, str] = {}
         for u in self.data.users:
             if u["active"] and u["id"] in o.event["users"]:
-                for svc in u["notify"]:
+                for svc in push_services(self.hass, u):
                     targets.setdefault(svc, u.get("lang", "de"))
+                if uses_chat(self.hass, u):
+                    chats.setdefault(u["chat"], u.get("lang", "de"))
+        title = f"📅 {o.event['title']}" + (f" ({o.day.year - o.event['birth_year']})" if o.event.get("birth_year") else "")
+        for target, lang in chats.items():
+            await chat_send(self.hass, target, title, self._text(o, lang))
         for svc, lang in targets.items():
             domain, _, name = svc.partition(".")
             if domain != "notify" or not name or not self.hass.services.has_service("notify", name):
@@ -229,8 +236,7 @@ class ReminderService:
                 continue
             try:
                 await self.hass.services.async_call("notify", name, {
-                    "title": f"📅 {o.event['title']}" + (f" ({o.day.year - o.event['birth_year']})"
-                                                          if o.event.get("birth_year") else ""),
+                    "title": title,
                     "message": self._text(o, lang),
                     "data": {"tag": f"familienkalender-{o.key}-{minutes}", "group": "familienkalender"},
                 }, blocking=True)

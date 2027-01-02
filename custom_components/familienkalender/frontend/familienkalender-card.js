@@ -1,5 +1,5 @@
 (() => {
-const FK_CARD_VERSION = "3.9.1";
+const FK_CARD_VERSION = "4.0.0";
 
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
 const frDay = (d) => (d === 1 ? "1er" : String(d));
@@ -27,7 +27,7 @@ const I18N = {
     household: "Haushalt", celebration: "Geburts- & Festtage", editQ: "Was möchtest du ändern?", editOnly: "Nur diesen Termin", editSeries: "Ganze Serie",
     occNote: "Nur dieser eine Termin wird geändert – die übrige Serie bleibt unverändert.", duplicate: "Duplizieren",
     undo: "Rückgängig", restored: "Wiederhergestellt", moved: "Termin verschoben", moveQ: "Wiederkehrenden Termin verschieben?",
-    birthYear: "Geburtsjahr (optional – zeigt das Alter an)", turns: (n) => `wird ${n}`, dragHint: "Zum Verschieben gedrückt halten und ziehen", dragDayHint: "zum Verschieben auf einen anderen Tag ziehen",
+    birthYear: "Geburtsjahr (optional – zeigt das Alter an)", cdShow: "Als Countdown anzeigen", cdShown: "Wird als Countdown angezeigt", cdHint: "Erscheint in der Countdown-Karte („Noch 12 Tage“).", chatShare: "In HA Chat teilen", chatShared: "In HA Chat geteilt", ttBring: "Mitbringen (je Wochentag)", ttBringPh: "z. B. Bücherei-Bücher", ttBringHint: "Kommt zusammen mit den Hinweisen der Fächer in die Packliste – am Vorabend und in den kleinen Karten, nur an Schultagen.", pack: "Packliste", turns: (n) => `wird ${n}`, dragHint: "Zum Verschieben gedrückt halten und ziehen", dragDayHint: "zum Verschieben auf einen anderen Tag ziehen",
     subFrom: (n) => `Aus dem abonnierten Kalender „${n}“`, subRo: "Nur lesen – Änderungen bitte im Original-Kalender.", subTip: (n) => `Abo „${n}“ – nur lesen`,
     today: "Heute", agTomorrow: "Morgen", agAllDay: "ganztags", jumpTitle: "Zu Datum springen", enterDate: "oder Datum eingeben:", month: "Monat", week: "Woche", day: "Tag", event: "Termin", newEvent: "Neuer Termin", editEvent: "Termin bearbeiten",
     prev: "Zurück", next: "Weiter", more: "Mehr", show: "Einblenden", hide: "Ausblenden",
@@ -86,7 +86,7 @@ const I18N = {
     ttAsPlanned: "Wie geplant", ttSetCancel: "Fällt aus", ttSetSub: "Vertretung / anderes Fach", ttChangeHint: "Gilt nur für diesen einen Tag – der Stundenplan selbst bleibt unverändert.",
     ttSubjHint: "Farbe, Name, Kürzel und ein Hinweis für die Erinnerung am Vorabend (z. B. „Sportsachen einpacken“).", ttColor: "Farbe",
     ttSubjShort: "Kürzel", ttSubjNotePh: "Hinweis (optional)", ttAddSubj: "Fach hinzufügen", ttAddPeriod: "Stunde hinzufügen", ttThisWeek: "Diese Woche ist eine",
-    ttRemind: "Erinnerung am Vorabend an", ttRemindHint: "Push-Nachricht am Abend vor jedem Schultag mit Unterrichtszeit, Ausfällen und den Hinweisen der Fächer. Die Uhrzeit stellst du unter Konfigurieren → Stundenplan ein.",
+    ttRemind: "Erinnerung am Vorabend an", ttRemindHint: "Push-Nachricht (oder Nachricht in HA Chat) am Abend vor jedem Schultag mit Unterrichtszeit, Ausfällen und der Packliste. Die Uhrzeit stellst du unter Konfigurieren → Stundenplan ein.",
     ttDelete: "Stundenplan löschen", ttDeleteQ: "Wirklich löschen? Nochmal tippen", ttSaveFail: "Speichern fehlgeschlagen", ttCreated: "Stundenplan angelegt – jetzt die Stunden eintragen",
     ttDeleted: "Stundenplan gelöscht", ttSheetTitle: (n) => `Stundenplan ${n}`, ttSlug: "Stundenplan", ttMoreSheets: (n) => `+ ${n} weiteres Blatt`, ttPrintWho: "Stundenpläne",
     ttDefaultSubjects: [["Deutsch", "D", "#e53935"], ["Mathematik", "M", "#1e88e5"], ["Englisch", "E", "#8e24aa"], ["Sport", "Sp", "#43a047", "Sportsachen einpacken"],
@@ -104,7 +104,7 @@ const I18N = {
       recurrence_end: "Die Wiederholung endet vor dem ersten Termin.", gone: "Der Termin existiert nicht mehr.", range: "Ungültiger Zeitraum.",
       not_setup: "Der Familienkalender ist nicht eingerichtet.", ics_invalid: "Das ist keine gültige ICS-Datei.",
       ics_too_big: "Die Datei ist zu groß (max. 3 MB).", ics_too_many: "Die Datei enthält zu viele Termine.", invalid: "Ungültige Eingabe.",
-      birth_year: "Ungültiges Geburtsjahr.",
+      birth_year: "Ungültiges Geburtsjahr.", chat: "HA Chat ist nicht erreichbar.",
       tt_invalid: "Ungültige Eingabe im Stundenplan.", tt_time: "Bitte das Stundenraster prüfen: Jede Stunde braucht Beginn und Ende, ohne Überschneidung.", tt_exists: "Für diese Person gibt es schon einen Stundenplan.",
       pdf_invalid: "Das PDF ist ungültig.", pdf_too_big: "Das PDF ist zu groß.", pdf_gone: "Das Kalenderblatt gibt es nicht mehr – bitte neu erstellen.",
       no_push: "Für diese Person ist keine Push-Benachrichtigung eingerichtet.", push_failed: "Senden fehlgeschlagen – ist die Companion-App eingerichtet?",
@@ -131,7 +131,7 @@ const I18N = {
     household: "Household", celebration: "Birthdays & occasions", editQ: "What would you like to change?", editOnly: "Only this event", editSeries: "Whole series",
     occNote: "Only this one event will be changed – the rest of the series stays as it is.", duplicate: "Duplicate",
     undo: "Undo", restored: "Restored", moved: "Event moved", moveQ: "Move recurring event?",
-    birthYear: "Year of birth (optional – shows the age)", turns: (n) => `turns ${n}`, dragHint: "Press and hold, then drag to move", dragDayHint: "drag to another day to move",
+    birthYear: "Year of birth (optional – shows the age)", cdShow: "Show as countdown", cdShown: "Shown as a countdown", cdHint: "Appears in the countdown card (“12 days to go”).", chatShare: "Share in HA Chat", chatShared: "Shared in HA Chat", ttBring: "Bring along (per weekday)", ttBringPh: "e.g. library books", ttBringHint: "Goes into the packing list together with the subjects' notes – the evening before and in the small cards, on school days only.", pack: "Packing list", turns: (n) => `turns ${n}`, dragHint: "Press and hold, then drag to move", dragDayHint: "drag to another day to move",
     subFrom: (n) => `From the subscribed calendar “${n}”`, subRo: "Read-only – please change it in the original calendar.", subTip: (n) => `Subscription “${n}” – read-only`,
     today: "Today", agTomorrow: "Tomorrow", agAllDay: "all day", jumpTitle: "Go to date", enterDate: "or enter a date:", month: "Month", week: "Week", day: "Day", event: "Event", newEvent: "New event", editEvent: "Edit event",
     prev: "Previous", next: "Next", more: "More", show: "Show", hide: "Hide",
@@ -190,7 +190,7 @@ const I18N = {
     ttAsPlanned: "As planned", ttSetCancel: "Cancelled", ttSetSub: "Substitute / other subject", ttChangeHint: "Applies to this one day only – the timetable itself stays the same.",
     ttSubjHint: "Colour, name, short name and a note for the evening reminder (e.g. “Bring PE kit”).", ttColor: "Colour",
     ttSubjShort: "Short", ttSubjNotePh: "Note (optional)", ttAddSubj: "Add subject", ttAddPeriod: "Add period", ttThisWeek: "This week is",
-    ttRemind: "Evening reminder to", ttRemindHint: "Push notification the evening before each school day with school hours, cancellations and the subjects' notes. Set the time under Configure → Timetable.",
+    ttRemind: "Evening reminder to", ttRemindHint: "Push notification (or HA Chat message) the evening before each school day with school hours, cancellations and the packing list. Set the time under Configure → Timetable.",
     ttDelete: "Delete timetable", ttDeleteQ: "Really delete? Tap again", ttSaveFail: "Saving failed", ttCreated: "Timetable created – now add the lessons",
     ttDeleted: "Timetable deleted", ttSheetTitle: (n) => `Timetable ${n}`, ttSlug: "Timetable", ttMoreSheets: (n) => `+ ${n} more sheet${n > 1 ? "s" : ""}`, ttPrintWho: "Timetables",
     ttDefaultSubjects: [["English", "En", "#e53935"], ["Maths", "Ma", "#1e88e5"], ["Science", "Sc", "#7cb342"], ["PE", "PE", "#43a047", "Bring PE kit"],
@@ -207,7 +207,7 @@ const I18N = {
       recurrence_end: "The repeat ends before the first event.", gone: "This event no longer exists.", range: "Invalid time range.",
       not_setup: "The family calendar is not set up.", ics_invalid: "This is not a valid ICS file.",
       ics_too_big: "The file is too large (max. 3 MB).", ics_too_many: "The file contains too many events.", invalid: "Invalid input.",
-      birth_year: "Invalid year of birth.",
+      birth_year: "Invalid year of birth.", chat: "HA Chat is not available.",
       tt_invalid: "Invalid timetable input.", tt_time: "Please check the bell schedule: every period needs a start and an end, without overlaps.", tt_exists: "This person already has a timetable.",
       pdf_invalid: "The PDF is invalid.", pdf_too_big: "The PDF is too large.", pdf_gone: "This sheet no longer exists – please create it again.",
       no_push: "No push notification is set up for this person.", push_failed: "Sending failed – is the companion app set up?",
@@ -234,7 +234,7 @@ const I18N = {
     household: "Háztartás", celebration: "Születésnapok és ünnepek", editQ: "Mit szeretnél módosítani?", editOnly: "Csak ezt az eseményt", editSeries: "Teljes sorozat",
     occNote: "Csak ez az egy esemény módosul – a sorozat többi része változatlan marad.", duplicate: "Duplikálás",
     undo: "Visszavonás", restored: "Visszaállítva", moved: "Esemény áthelyezve", moveQ: "Áthelyezed az ismétlődő eseményt?",
-    birthYear: "Születési év (nem kötelező – mutatja az életkort)", turns: (n) => `${n} éves lesz`, dragHint: "Tartsd lenyomva, majd húzd az áthelyezéshez", dragDayHint: "húzd egy másik napra az áthelyezéshez",
+    birthYear: "Születési év (nem kötelező – mutatja az életkort)", cdShow: "Visszaszámlálásként mutatva", cdShown: "Visszaszámlálásként jelenik meg", cdHint: "Megjelenik a visszaszámláló kártyán („Még 12 nap”).", chatShare: "Megosztás a HA Chatben", chatShared: "Megosztva a HA Chatben", ttBring: "Vinni kell (naponként)", ttBringPh: "pl. könyvtári könyvek", ttBringHint: "A tantárgyak megjegyzéseivel együtt bekerül a csomagolási listába – előző este és a kis kártyákon, csak tanítási napokon.", pack: "Csomagolási lista", turns: (n) => `${n} éves lesz`, dragHint: "Tartsd lenyomva, majd húzd az áthelyezéshez", dragDayHint: "húzd egy másik napra az áthelyezéshez",
     subFrom: (n) => `Az előfizetett „${n}” naptárból`, subRo: "Csak olvasható – a módosítást az eredeti naptárban végezd.", subTip: (n) => `„${n}” előfizetés – csak olvasható`,
     today: "Ma", agTomorrow: "Holnap", agAllDay: "egész nap", jumpTitle: "Ugrás dátumra", enterDate: "vagy add meg a dátumot:", month: "Hónap", week: "Hét", day: "Nap", event: "Esemény", newEvent: "Új esemény", editEvent: "Esemény szerkesztése",
     prev: "Előző", next: "Következő", more: "Továbbiak", show: "Megjelenítés", hide: "Elrejtés",
@@ -293,7 +293,7 @@ const I18N = {
     ttAsPlanned: "A terv szerint", ttSetCancel: "Elmarad", ttSetSub: "Helyettesítés / más tantárgy", ttChangeHint: "Csak erre az egy napra vonatkozik – maga az órarend nem változik.",
     ttSubjHint: "Szín, név, rövidítés és egy megjegyzés az előző esti emlékeztetőhöz (pl. „Tornafelszerelés bepakolása”).", ttColor: "Szín",
     ttSubjShort: "Rövidítés", ttSubjNotePh: "Megjegyzés (nem kötelező)", ttAddSubj: "Tantárgy hozzáadása", ttAddPeriod: "Óra hozzáadása", ttThisWeek: "Ez a hét:",
-    ttRemind: "Előző esti emlékeztető címzettjei", ttRemindHint: "Push-értesítés minden tanítási nap előtti estén a tanítási idővel, elmaradó órákkal és a tantárgyak megjegyzéseivel. Az időpontot a Konfigurálás → Órarend alatt állíthatod be.",
+    ttRemind: "Előző esti emlékeztető címzettjei", ttRemindHint: "Push-értesítés (vagy HA Chat üzenet) minden tanítási nap előtti estén a tanítási idővel, elmaradó órákkal és a csomagolási listával. Az időpontot a Konfigurálás → Órarend alatt állíthatod be.",
     ttDelete: "Órarend törlése", ttDeleteQ: "Biztosan törlöd? Koppints újra", ttSaveFail: "A mentés nem sikerült", ttCreated: "Órarend létrehozva – most add meg az órákat",
     ttDeleted: "Órarend törölve", ttSheetTitle: (n) => `${n} órarendje`, ttSlug: "Orarend", ttMoreSheets: (n) => `+ ${n} további lap`, ttPrintWho: "Órarendek",
     ttDefaultSubjects: [["Magyar nyelv és irodalom", "Magyar", "#e53935"], ["Matematika", "Mat", "#1e88e5"], ["Angol", "Ang", "#8e24aa"], ["Testnevelés", "Tesi", "#43a047", "Tornafelszerelés bepakolása"],
@@ -311,7 +311,7 @@ const I18N = {
       recurrence_end: "Az ismétlés az első esemény előtt ér véget.", gone: "Ez az esemény már nem létezik.", range: "Érvénytelen időszak.",
       not_setup: "A családi naptár nincs beállítva.", ics_invalid: "Ez nem érvényes ICS fájl.",
       ics_too_big: "A fájl túl nagy (max. 3 MB).", ics_too_many: "A fájl túl sok eseményt tartalmaz.", invalid: "Érvénytelen adat.",
-      birth_year: "Érvénytelen születési év.",
+      birth_year: "Érvénytelen születési év.", chat: "A HA Chat nem érhető el.",
       tt_invalid: "Érvénytelen adat az órarendben.", tt_time: "Ellenőrizd a csengetési rendet: minden órának legyen kezdete és vége, átfedés nélkül.", tt_exists: "Ennek a személynek már van órarendje.",
       pdf_invalid: "A PDF érvénytelen.", pdf_too_big: "A PDF túl nagy.", pdf_gone: "Ez a naptárlap már nem létezik – készítsd el újra.",
       no_push: "Ennél a személynél nincs beállítva push-értesítés.", push_failed: "A küldés nem sikerült – be van állítva a társalkalmazás?",
@@ -338,7 +338,7 @@ const I18N = {
     household: "Hogar", celebration: "Cumpleaños y celebraciones", editQ: "¿Qué quieres modificar?", editOnly: "Solo este evento", editSeries: "Toda la serie",
     occNote: "Solo se modificará este evento; el resto de la serie no cambia.", duplicate: "Duplicar",
     undo: "Deshacer", restored: "Restaurado", moved: "Evento movido", moveQ: "¿Mover el evento periódico?",
-    birthYear: "Año de nacimiento (opcional; muestra la edad)", turns: (n) => n === 1 ? "cumple 1 año" : `cumple ${n} años`, dragHint: "Mantén pulsado y arrastra para mover", dragDayHint: "arrastra a otro día para mover",
+    birthYear: "Año de nacimiento (opcional; muestra la edad)", cdShow: "Mostrar como cuenta atrás", cdShown: "Se muestra como cuenta atrás", cdHint: "Aparece en la tarjeta de cuenta atrás («Faltan 12 días»).", chatShare: "Compartir en HA Chat", chatShared: "Compartido en HA Chat", ttBring: "Llevar (por día de la semana)", ttBringPh: "p. ej. libros de la biblioteca", ttBringHint: "Se añade a la lista de cosas que llevar junto con las notas de las asignaturas: la tarde anterior y en las tarjetas pequeñas, solo en días de clase.", pack: "Cosas que llevar", turns: (n) => n === 1 ? "cumple 1 año" : `cumple ${n} años`, dragHint: "Mantén pulsado y arrastra para mover", dragDayHint: "arrastra a otro día para mover",
     subFrom: (n) => `Del calendario suscrito «${n}»`, subRo: "Solo lectura: haz los cambios en el calendario original.", subTip: (n) => `Suscripción «${n}», solo lectura`,
     today: "Hoy", agTomorrow: "Mañana", agAllDay: "todo el día", jumpTitle: "Ir a una fecha", enterDate: "o introduce una fecha:", month: "Mes", week: "Semana", day: "Día", event: "Evento", newEvent: "Nuevo evento", editEvent: "Editar evento",
     prev: "Anterior", next: "Siguiente", more: "Más", show: "Mostrar", hide: "Ocultar",
@@ -397,7 +397,7 @@ const I18N = {
     ttAsPlanned: "Según el horario", ttSetCancel: "No hay clase", ttSetSub: "Sustitución / otra asignatura", ttChangeHint: "Solo se aplica a este día; el horario no cambia.",
     ttSubjHint: "Color, nombre, abreviatura y una nota para el recordatorio de la tarde anterior (p. ej., «Traer la ropa de deporte»).", ttColor: "Color",
     ttSubjShort: "Abrev.", ttSubjNotePh: "Nota (opcional)", ttAddSubj: "Añadir asignatura", ttAddPeriod: "Añadir clase", ttThisWeek: "Semana actual",
-    ttRemind: "Recordatorio de la tarde anterior para", ttRemindHint: "Notificación push la tarde antes de cada día de clase con el horario, las clases canceladas y las notas de las asignaturas. La hora se define en Configurar → Horario escolar.",
+    ttRemind: "Recordatorio de la tarde anterior para", ttRemindHint: "Notificación push (o mensaje en HA Chat) la tarde antes de cada día de clase con el horario, las clases canceladas y las cosas que llevar. La hora se define en Configurar → Horario escolar.",
     ttDelete: "Eliminar horario", ttDeleteQ: "¿Seguro? Vuelve a tocar", ttSaveFail: "Error al guardar", ttCreated: "Horario creado: ahora añade las clases",
     ttDeleted: "Horario eliminado", ttSheetTitle: (n) => `Horario de ${n}`, ttSlug: "Horario", ttMoreSheets: (n) => n === 1 ? "+ 1 hoja más" : `+ ${n} hojas más`, ttPrintWho: "Horarios",
     ttDefaultSubjects: [["Lengua", "Len", "#e53935"], ["Matemáticas", "Mat", "#1e88e5"], ["Inglés", "Ing", "#8e24aa"], ["Educación Física", "EF", "#43a047", "Traer la ropa de deporte"],
@@ -414,7 +414,7 @@ const I18N = {
       recurrence_end: "La repetición termina antes del primer evento.", gone: "Este evento ya no existe.", range: "Intervalo de tiempo no válido.",
       not_setup: "El calendario familiar no está configurado.", ics_invalid: "No es un archivo ICS válido.",
       ics_too_big: "El archivo es demasiado grande (máx. 3 MB).", ics_too_many: "El archivo contiene demasiados eventos.", invalid: "Entrada no válida.",
-      birth_year: "Año de nacimiento no válido.",
+      birth_year: "Año de nacimiento no válido.", chat: "HA Chat no está disponible.",
       tt_invalid: "Datos del horario no válidos.", tt_time: "Revisa las horas de clase: cada clase necesita inicio y fin, sin solaparse.", tt_exists: "Esta persona ya tiene un horario.",
       pdf_invalid: "El PDF no es válido.", pdf_too_big: "El PDF es demasiado grande.", pdf_gone: "Esta hoja ya no existe: vuelve a crearla.",
       no_push: "No hay ninguna notificación push configurada para esta persona.", push_failed: "Error al enviar: ¿está configurada la aplicación complementaria?",
@@ -441,7 +441,7 @@ const I18N = {
     household: "Foyer", celebration: "Anniversaires et fêtes", editQ: "Que voulez-vous modifier ?", editOnly: "Cet événement uniquement", editSeries: "Toute la série",
     occNote: "Seul cet événement sera modifié ; le reste de la série ne change pas.", duplicate: "Dupliquer",
     undo: "Annuler", restored: "Restauré", moved: "Événement déplacé", moveQ: "Déplacer l'événement récurrent ?",
-    birthYear: "Année de naissance (facultatif, affiche l'âge)", turns: (n) => n < 2 ? `aura ${n} an` : `aura ${n} ans`, dragHint: "Maintenez appuyé puis faites glisser pour déplacer", dragDayHint: "faites glisser vers un autre jour pour déplacer",
+    birthYear: "Année de naissance (facultatif, affiche l'âge)", cdShow: "Afficher en compte à rebours", cdShown: "Affiché en compte à rebours", cdHint: "Apparaît dans la carte compte à rebours (« Encore 12 jours »).", chatShare: "Partager dans HA Chat", chatShared: "Partagé dans HA Chat", ttBring: "À apporter (par jour)", ttBringPh: "p. ex. livres de la bibliothèque", ttBringHint: "S'ajoute à la liste des affaires avec les notes des matières – la veille et dans les petites cartes, uniquement les jours d'école.", pack: "Affaires à prendre", turns: (n) => n < 2 ? `aura ${n} an` : `aura ${n} ans`, dragHint: "Maintenez appuyé puis faites glisser pour déplacer", dragDayHint: "faites glisser vers un autre jour pour déplacer",
     subFrom: (n) => `Du calendrier abonné « ${n} »`, subRo: "Lecture seule : modifiez-le dans le calendrier d'origine.", subTip: (n) => `Abonnement « ${n} » – lecture seule`,
     today: "Aujourd'hui", agTomorrow: "Demain", agAllDay: "journée", jumpTitle: "Aller à une date", enterDate: "ou saisissez une date :", month: "Mois", week: "Semaine", day: "Jour", event: "Événement", newEvent: "Nouvel événement", editEvent: "Modifier l'événement",
     prev: "Précédent", next: "Suivant", more: "Plus", show: "Afficher", hide: "Masquer",
@@ -500,7 +500,7 @@ const I18N = {
     ttAsPlanned: "Comme prévu", ttSetCancel: "Annulé", ttSetSub: "Remplacement / autre matière", ttChangeHint: "S'applique uniquement à ce jour ; l'emploi du temps lui-même ne change pas.".replace(" ;", " ;"),
     ttSubjHint: "Couleur, nom, abréviation et une note pour le rappel de la veille (p. ex. « Prendre ses affaires de sport »).", ttColor: "Couleur",
     ttSubjShort: "Abrév.", ttSubjNotePh: "Note (facultatif)", ttAddSubj: "Ajouter une matière", ttAddPeriod: "Ajouter un cours", ttThisWeek: "Semaine en cours",
-    ttRemind: "Rappel de la veille pour", ttRemindHint: "Notification push la veille de chaque jour d'école avec les horaires, les cours annulés et les notes des matières. L'heure se règle sous Configurer → Emploi du temps.",
+    ttRemind: "Rappel de la veille pour", ttRemindHint: "Notification push (ou message HA Chat) la veille de chaque jour d'école avec les horaires, les cours annulés et les affaires à prendre. L'heure se règle sous Configurer → Emploi du temps.",
     ttDelete: "Supprimer l'emploi du temps", ttDeleteQ: "Vraiment supprimer ? Touchez à nouveau", ttSaveFail: "Échec de l'enregistrement", ttCreated: "Emploi du temps créé – ajoutez maintenant les cours",
     ttDeleted: "Emploi du temps supprimé", ttSheetTitle: (n) => `Emploi du temps de ${n}`, ttSlug: "Emploi-du-temps", ttMoreSheets: (n) => n === 1 ? "+ 1 autre feuille" : `+ ${n} autres feuilles`, ttPrintWho: "Emplois du temps",
     ttDefaultSubjects: [["Français", "Fr", "#e53935"], ["Mathématiques", "Ma", "#1e88e5"], ["Anglais", "An", "#8e24aa"], ["EPS", "EPS", "#43a047", "Prendre ses affaires de sport"],
@@ -517,7 +517,7 @@ const I18N = {
       recurrence_end: "La répétition se termine avant le premier événement.", gone: "Cet événement n'existe plus.", range: "Période non valide.",
       not_setup: "Le calendrier familial n'est pas configuré.", ics_invalid: "Ce n'est pas un fichier ICS valide.",
       ics_too_big: "Le fichier est trop volumineux (3 Mo max.).", ics_too_many: "Le fichier contient trop d'événements.", invalid: "Saisie non valide.",
-      birth_year: "Année de naissance non valide.",
+      birth_year: "Année de naissance non valide.", chat: "HA Chat n'est pas disponible.",
       tt_invalid: "Données d'emploi du temps non valides.", tt_time: "Vérifiez les horaires : chaque cours doit avoir un début et une fin, sans chevauchement.", tt_exists: "Cette personne a déjà un emploi du temps.",
       pdf_invalid: "Le PDF n'est pas valide.", pdf_too_big: "Le PDF est trop volumineux.", pdf_gone: "Cette feuille n'existe plus – veuillez la recréer.",
       no_push: "Aucune notification push n'est définie pour cette personne.", push_failed: "Échec de l'envoi – l'application compagnon est-elle configurée ?",
@@ -544,7 +544,7 @@ const I18N = {
     household: "Casa", celebration: "Compleanni e ricorrenze", editQ: "Cosa vuoi modificare?", editOnly: "Solo questo evento", editSeries: "Tutta la serie",
     occNote: "Verrà modificato solo questo evento; il resto della serie resta invariato.", duplicate: "Duplica",
     undo: "Annulla", restored: "Ripristinato", moved: "Evento spostato", moveQ: "Spostare l'evento ricorrente?",
-    birthYear: "Anno di nascita (facoltativo, mostra l'età)", turns: (n) => n === 1 ? "compie 1 anno" : `compie ${n} anni`, dragHint: "Tieni premuto e trascina per spostare", dragDayHint: "trascina su un altro giorno per spostare",
+    birthYear: "Anno di nascita (facoltativo, mostra l'età)", cdShow: "Mostra come conto alla rovescia", cdShown: "Mostrato come conto alla rovescia", cdHint: "Compare nella scheda conto alla rovescia («Mancano 12 giorni»).", chatShare: "Condividi in HA Chat", chatShared: "Condiviso in HA Chat", ttBring: "Da portare (per giorno)", ttBringPh: "es. libri della biblioteca", ttBringHint: "Finisce nella lista delle cose da portare insieme alle note delle materie: la sera prima e nelle schede piccole, solo nei giorni di scuola.", pack: "Cose da portare", turns: (n) => n === 1 ? "compie 1 anno" : `compie ${n} anni`, dragHint: "Tieni premuto e trascina per spostare", dragDayHint: "trascina su un altro giorno per spostare",
     subFrom: (n) => `Dal calendario in abbonamento «${n}»`, subRo: "Sola lettura: modificalo nel calendario originale.", subTip: (n) => `Abbonamento «${n}», sola lettura`,
     today: "Oggi", agTomorrow: "Domani", agAllDay: "tutto il giorno", jumpTitle: "Vai a una data", enterDate: "oppure inserisci una data:", month: "Mese", week: "Settimana", day: "Giorno", event: "Evento", newEvent: "Nuovo evento", editEvent: "Modifica evento",
     prev: "Indietro", next: "Avanti", more: "Altro", show: "Mostra", hide: "Nascondi",
@@ -603,7 +603,7 @@ const I18N = {
     ttAsPlanned: "Come da orario", ttSetCancel: "Annullata", ttSetSub: "Supplenza / altra materia", ttChangeHint: "Vale solo per questo giorno; l'orario stesso non cambia.",
     ttSubjHint: "Colore, nome, abbreviazione e una nota per il promemoria della sera prima (ad es. «Portare la tuta da ginnastica»).", ttColor: "Colore",
     ttSubjShort: "Abbr.", ttSubjNotePh: "Nota (facoltativa)", ttAddSubj: "Aggiungi materia", ttAddPeriod: "Aggiungi ora", ttThisWeek: "Settimana corrente",
-    ttRemind: "Promemoria della sera prima a", ttRemindHint: "Notifica push la sera prima di ogni giorno di scuola con orario, lezioni annullate e note delle materie. L'ora si imposta in Configura → Orario scolastico.",
+    ttRemind: "Promemoria della sera prima a", ttRemindHint: "Notifica push (o messaggio HA Chat) la sera prima di ogni giorno di scuola con orario, lezioni annullate e cose da portare. L'ora si imposta in Configura → Orario scolastico.",
     ttDelete: "Elimina orario", ttDeleteQ: "Eliminare davvero? Tocca di nuovo", ttSaveFail: "Salvataggio non riuscito", ttCreated: "Orario creato: ora aggiungi le lezioni",
     ttDeleted: "Orario eliminato", ttSheetTitle: (n) => `Orario di ${n}`, ttSlug: "Orario", ttMoreSheets: (n) => n === 1 ? "+ 1 altro foglio" : `+ altri ${n} fogli`, ttPrintWho: "Orari",
     ttDefaultSubjects: [["Italiano", "Ita", "#e53935"], ["Matematica", "Mat", "#1e88e5"], ["Inglese", "Ing", "#8e24aa"], ["Educazione fisica", "EF", "#43a047", "Portare la tuta da ginnastica"],
@@ -620,7 +620,7 @@ const I18N = {
       recurrence_end: "La ripetizione termina prima del primo evento.", gone: "Questo evento non esiste più.", range: "Intervallo di tempo non valido.",
       not_setup: "Il calendario di famiglia non è configurato.", ics_invalid: "Non è un file ICS valido.",
       ics_too_big: "Il file è troppo grande (max 3 MB).", ics_too_many: "Il file contiene troppi eventi.", invalid: "Dati non validi.",
-      birth_year: "Anno di nascita non valido.",
+      birth_year: "Anno di nascita non valido.", chat: "HA Chat non è raggiungibile.",
       tt_invalid: "Dati dell'orario non validi.", tt_time: "Controlla le ore di lezione: ogni ora deve avere un inizio e una fine, senza sovrapposizioni.", tt_exists: "Questa persona ha già un orario.",
       pdf_invalid: "Il PDF non è valido.", pdf_too_big: "Il PDF è troppo grande.", pdf_gone: "Questo foglio non esiste più: crealo di nuovo.",
       no_push: "Per questa persona non è impostata nessuna notifica push.", push_failed: "Invio non riuscito: l'app companion è configurata?",
@@ -1370,6 +1370,12 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .detail .n { font-size:22px; font-weight:500; margin:0 0 6px; }
 .detail .r { display:flex; gap:12px; align-items:flex-start; padding:8px 0; font-size:15px; }
 .detail .r svg { width:20px; height:20px; fill:var(--secondary-text-color,#777); flex:none; margin-top:1px; }
+.detail .r .emo { width:20px; flex:none; text-align:center; font-size:16px; line-height:20px; }
+.detail .chat-row { padding-top:10px; }
+.cd-sw span { display:flex; flex-direction:column; gap:2px; }
+.cd-sw small { font-size:12px; }
+.tt-bring { display:grid; gap:6px; }
+.tt-brow { display:grid; grid-template-columns:34px 1fr; align-items:center; gap:8px; }
 .today-btn { display:inline-flex; align-items:center; gap:2px; }
 .today-btn svg { width:18px; height:18px; fill:currentColor; margin-right:-6px; opacity:.7; }
 .solid .today-btn svg { fill:var(--secondary-text-color,#777); opacity:1; }
@@ -2446,6 +2452,7 @@ class FamilienkalenderCard extends HTMLElement {
     try {
       const cfg = await this._hass.callWS({ type: "familienkalender/config" });
       this._users = cfg.users.filter((u) => u.active);
+      this._chat = !!cfg.chat;
       this._defaults = cfg.defaults || {};
       this._perm = cfg.permissions || { write: true, delete: true };
       this._kiosk = cfg.kiosk || null;
@@ -2525,7 +2532,7 @@ class FamilienkalenderCard extends HTMLElement {
     try {
       this._unsub = this._hass.connection.subscribeMessage((msg) => {
         if (msg && msg.config_changed) {
-          this._hass.callWS({ type: "familienkalender/config" }).then((cfg) => { this._users = cfg.users.filter((u) => u.active); this._defaults = cfg.defaults || {}; this._perm = cfg.permissions || this._perm; this._kiosk = cfg.kiosk || null; this._ttCfg = cfg.timetable || this._ttCfg; this._viewCfg = cfg.view || this._viewCfg; this._kioskStop(); this._kioskSetup(); this._load(); this._ttLoad(); });
+          this._hass.callWS({ type: "familienkalender/config" }).then((cfg) => { this._users = cfg.users.filter((u) => u.active); this._chat = !!cfg.chat; this._defaults = cfg.defaults || {}; this._perm = cfg.permissions || this._perm; this._kiosk = cfg.kiosk || null; this._ttCfg = cfg.timetable || this._ttCfg; this._viewCfg = cfg.view || this._viewCfg; this._kioskStop(); this._kioskSetup(); this._load(); this._ttLoad(); });
         } else if (msg && msg.tt) this._ttLoad();
         else this._load();
       }, { type: "familienkalender/subscribe" });
@@ -3251,7 +3258,8 @@ class FamilienkalenderCard extends HTMLElement {
           ${REMINDER_MIN.map((m, i) => (x.all_day && m > 0 && m < 1440) ? "" : `<button class="pill ${x.reminders.includes(m) ? "on" : ""}" data-a="f-rem" data-m="${m}">${x.all_day && m === 0 ? T.remOnDay : T.rem[i]}</button>`).join("")}
         </div></div>
         <div class="fld"><label>${T.location}</label><input class="inp" id="f-loc" value="${esc(x.location)}" placeholder="${T.optional}"></div>
-        <div class="fld"><label>${T.notes}</label><textarea class="inp" id="f-desc" rows="2" placeholder="${T.optional}">${esc(x.description)}</textarea></div>`;
+        <div class="fld"><label>${T.notes}</label><textarea class="inp" id="f-desc" rows="2" placeholder="${T.optional}">${esc(x.description)}</textarea></div>
+        <div class="sw cd-sw"><span>⏳ ${T.cdShow}<small class="hint">${T.cdHint}</small></span><button class="toggle ${x.countdown ? "on" : ""}" data-a="f-cd" aria-pressed="${x.countdown ? "true" : "false"}" aria-label="${T.cdShow}"></button></div>`;
       foot = d.conflict
         ? `<div class="conf" role="alert">${svg(ICON.warn)}<div>${this._conflictText(d.conflict)}</div></div>
            <span class="sp"></span><button class="btn" data-a="conf-back">${T.confBack}</button><button class="btn pri warnb" data-a="save-force">${T.confSave}</button>`
@@ -3277,7 +3285,9 @@ class FamilienkalenderCard extends HTMLElement {
         ${ev.reminders && ev.reminders.length ? `<div class="r">${svg(ICON.bell)}<div>${ev.reminders.map((m) => (ev.all_day && m === 0) ? T.remListDay : (T.remList[REMINDER_MIN.indexOf(m)] || `${m} min`)).join(", ")}</div></div>` : ""}
         ${ev.location ? `<div class="r">${svg(ICON.place)}<div>${esc(ev.location)}</div></div>` : ""}
         ${ev.description ? `<div class="r">${svg(ICON.note)}<div style="white-space:pre-wrap">${esc(ev.description)}</div></div>` : ""}
+        ${ev.countdown ? `<div class="r"><span class="emo">⏳</span><div>${T.cdShown}</div></div>` : ""}
         ${ev.sub ? `<div class="r sub">${svg(ICON.link)}<div>${T.subFrom(esc(ev.sub_name || ""))}<br><span class="hint">${T.subRo}</span></div></div>` : ""}
+        ${this._chat ? `<div class="chat-row"><button class="pill" data-a="chat-share" ${d.sharing ? "disabled" : ""}>💬 ${T.chatShare}</button></div>` : ""}
       </div>`;
       foot = ev.sub
         ? `<span class="sp"></span>${this._perm.write ? `<button class="btn" data-a="dup">${T.duplicate}</button>` : ""}<button class="btn pri" data-a="close">${T.close}</button>`
@@ -3517,6 +3527,9 @@ class FamilienkalenderCard extends HTMLElement {
     if (d.mode === "tt-settings") {
       if (v("tt-label")) d.plan.label = v("tt-label").value;
       d.plan.periods.forEach((p, i) => { if (v(`tp-s${i}`)) p.start = v(`tp-s${i}`).value; if (v(`tp-e${i}`)) p.end = v(`tp-e${i}`).value; });
+      const bring = { ...(d.plan.bring || {}) };
+      for (let i = 0; i < 6; i++) { const el = v(`tb-${i}`); if (el) { const t = el.value.trim(); if (t) bring[i] = t; else delete bring[i]; } }
+      d.plan.bring = bring;
     }
   }
 
@@ -3587,7 +3600,7 @@ class FamilienkalenderCard extends HTMLElement {
     } else if (d.mode === "tt-settings") {
       const p = d.plan, u = this._user(p.user);
       title = `${T.ttSettings} · ${esc(this._uname(u))}`;
-      const pushers = this._users.filter((x) => x.active && x.push);
+      const pushers = this._users.filter((x) => x.active && (x.push || x.chat));
       const others = this._ttPlans().filter((x) => x.id !== p.id);
       body = `<div class="fld"><label>${T.ttLabel}</label><input class="inp" id="tt-label" value="${esc(p.label)}" placeholder="${T.ttLabelPh}"></div>
         <div class="fld"><span class="lbl2">${T.ttGrid}</span><div class="tt-pers">
@@ -3598,6 +3611,8 @@ class FamilienkalenderCard extends HTMLElement {
         <div class="sw"><span>${T.ttSat}</span><button class="toggle ${p.days === 6 ? "on" : ""}" data-a="tt-s-sat"></button></div>
         <div class="sw"><span>${T.ttAB}</span><button class="toggle ${p.ab ? "on" : ""}" data-a="tt-s-ab"></button></div>
         ${p.ab ? `<div class="fld"><span class="lbl2">${T.ttThisWeek}</span><div class="seg">${["A", "B"].map((k) => `<button data-a="tt-s-now" data-v="${k}" class="${d.now === k ? "on" : ""}">${T.ttWeekN(k)}</button>`).join("")}</div></div>` : ""}
+        <div class="fld"><span class="lbl2">${T.ttBring}</span><div class="tt-bring">${Array.from({ length: p.days }, (_, i) => `<div class="tt-brow"><b>${T.wd[i]}</b><input class="inp" id="tb-${i}" maxlength="120" value="${esc((p.bring || {})[i] || "")}" placeholder="${T.ttBringPh}"></div>`).join("")}</div>
+          <div class="hint" style="margin-top:6px">${T.ttBringHint}</div></div>
         <div class="fld"><span class="lbl2">${T.ttRemind}</span>${pushers.length ? this._ttPills(pushers, p.notify || [], "tt-s-notify") : `<p class="hint">${T.pdfNoPush}</p>`}
           <div class="hint" style="margin-top:6px">${T.ttRemindHint}</div></div>
         ${this._perm.delete ? `<button class="btn del" data-a="tt-s-del">${svg(ICON.trash)}${d.confirmDel ? T.ttDeleteQ : T.ttDelete}</button>` : ""}`;
@@ -3936,7 +3951,7 @@ class FamilienkalenderCard extends HTMLElement {
     const r = day === undefined ? this._rangeDays() : null;
     if (r) {
       return { title: "", users: [], all_day: true, sd: ymd(r.a), st: "09:00", ed: ymd(r.b), et: "10:00", freq: "", until: "", rmode: "", interval: 2, unit: "weekly", byday: [],
-        reminders: [...(this._defaults?.reminders || [])], location: "", description: "", birth_year: "" };
+        reminders: [...(this._defaults?.reminders || [])], location: "", description: "", birth_year: "", countdown: false };
     }
     const base = day ? sod(day) : sod(this._view === "month" ? this._sel : this._date);
     let s;
@@ -3946,14 +3961,14 @@ class FamilienkalenderCard extends HTMLElement {
       s = new Date(base); s.setHours(sameDay(base, now) ? Math.min(now.getHours() + 1, 23) : 9, 0, 0, 0);
     }
     const e = new Date(s.getTime() + 3600000);
-    return { title: "", users: [], all_day: false, sd: ymd(s), st: hm(s), ed: ymd(e), et: hm(e), freq: "", until: "", rmode: "", interval: 2, unit: "weekly", byday: [], reminders: [...(this._defaults?.reminders || [])], location: "", description: "", birth_year: "" };
+    return { title: "", users: [], all_day: false, sd: ymd(s), st: hm(s), ed: ymd(e), et: hm(e), freq: "", until: "", rmode: "", interval: 2, unit: "weekly", byday: [], reminders: [...(this._defaults?.reminders || [])], location: "", description: "", birth_year: "", countdown: false };
   }
 
   _draftFromEvent(ev, occurrence = false) {
     const s = ev.all_day ? parseYmd(occurrence ? ev.start : (ev.series_start || ev.start)) : new Date(occurrence ? ev.start : (ev.series_start || ev.start));
     const e = ev.all_day ? addDays(parseYmd(occurrence ? ev.end : (ev.series_end || ev.end)), -1) : new Date(occurrence ? ev.end : (ev.series_end || ev.end));
     return {
-      birth_year: ev.birth_year || "",
+      birth_year: ev.birth_year || "", countdown: !!ev.countdown,
       title: ev.title, users: [...ev.users], all_day: !!ev.all_day, sd: ymd(s), st: ev.all_day ? "09:00" : hm(s), ed: ymd(e), et: ev.all_day ? "10:00" : hm(e),
       freq: ev.recurrence ? ev.recurrence.freq : "", until: ev.recurrence?.until || "", reminders: [...(ev.reminders || [])], location: ev.location || "", description: ev.description || "",
       ...this._recDraft(ev.recurrence, ymd(s)),
@@ -4026,6 +4041,7 @@ class FamilienkalenderCard extends HTMLElement {
       reminders: x.all_day ? [...new Set(x.reminders.map((m) => (m < 1440 ? 0 : m)))] : x.reminders,
       location: x.location.trim(), description: x.description.trim(),
       birth_year: !d.occ && x.freq === "yearly" && String(x.birth_year || "").trim() ? Number(x.birth_year) : null,
+      countdown: !!x.countdown,
     };
     if (d.occ) event.recurrence = null;
     if (!event.all_day && !d.force) {
@@ -4366,7 +4382,7 @@ class FamilienkalenderCard extends HTMLElement {
     return {
       title: ev.title, users: ev.users, all_day: ad, start: ad ? ymd(s) : localIso(s), end: ad ? ymd(e) : localIso(e),
       recurrence: ev.recurrence || null, reminders: ev.reminders || [], location: ev.location || "",
-      description: ev.description || "", birth_year: ev.birth_year || null,
+      description: ev.description || "", birth_year: ev.birth_year || null, countdown: !!ev.countdown,
     };
   }
 
@@ -4654,6 +4670,15 @@ class FamilienkalenderCard extends HTMLElement {
       }
       case "f-allday": this._sync(); d.draft.all_day = !d.draft.all_day; return this._render();
       case "f-wd": { this._sync(); const i = +el.dataset.i, x = d.draft; x.byday = x.byday.includes(i) ? x.byday.filter((k) => k !== i) : [...x.byday, i].sort((a, b) => a - b); return this._render(); }
+      case "f-cd": { this._sync(); d.draft.countdown = !d.draft.countdown; return this._render(); }
+      case "chat-share": {
+        if (d.sharing) return;
+        d.sharing = true; this._render();
+        this._hass.callWS({ type: "familienkalender/chat_share", uid: d.ev.uid, day: ymd(d.ev._s) })
+          .then(() => { d.sharing = false; this._toast(T.chatShared); })
+          .catch((err) => { d.sharing = false; this._toast(this._err(err, T.srv.chat)); });
+        return;
+      }
       case "f-rem": { this._sync(); const m = Number(el.dataset.m), x = d.draft; x.reminders = x.reminders.includes(m) ? x.reminders.filter((r) => r !== m) : [...x.reminders, m].sort((p, q) => p - q); return this._render(); }
       case "save": return this._save();
       case "save-force": d.force = true; return this._save();
@@ -4797,6 +4822,9 @@ ha-card { padding:12px 14px 10px; overflow:hidden; }
 .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:3px; vertical-align:1px; }
 .ti .dot { width:8px; height:8px; margin-right:4px; vertical-align:2px; }
 .empty { font-size:.85rem; color:var(--secondary-text-color); padding:2px 0 2px 13px; }
+.pk { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:baseline; font-size:.85rem; margin:0 0 6px; padding:5px 9px; border-radius:8px; background:var(--secondary-background-color, rgba(127,127,127,.1)); color:var(--primary-text-color); }
+.pkw { font-weight:600; white-space:nowrap; }
+.pki { color:var(--secondary-text-color); overflow-wrap:anywhere; }
 .err { font-size:.85rem; color:var(--error-color, #c62828); }
 ha-card.nav { cursor:pointer; }
 `;
@@ -4831,7 +4859,7 @@ class FamilienkalenderTodayCard extends HTMLElement {
     try {
       this._unsub = this._hass.connection.subscribeMessage((msg) => {
         if (msg && msg.config_changed) this._users = null;
-        if (!msg || !msg.tt) this._load();
+        if (!msg || !msg.tt || this._cfg.show_packing !== false) this._load();
       }, { type: "familienkalender/subscribe" });
     } catch (_) { this._unsub = null; }
     clearInterval(this._tick);
@@ -4848,9 +4876,15 @@ class FamilienkalenderTodayCard extends HTMLElement {
       if (!this._users) {
         const cfg = await this._hass.callWS({ type: "familienkalender/config" });
         this._users = cfg.users || [];
+        this._ttOn = !(cfg.timetable && cfg.timetable.enabled === false);
       }
-      const res = await this._hass.callWS({ type: "familienkalender/events", start: ymd(s), end: ymd(e) });
+      const pack = this._cfg.show_packing !== false && this._ttOn !== false;
+      const [res, tt] = await Promise.all([
+        this._hass.callWS({ type: "familienkalender/events", start: ymd(s), end: ymd(e) }),
+        pack ? this._hass.callWS({ type: "familienkalender/tt_get" }).catch(() => null) : Promise.resolve(null),
+      ]);
       if (token !== this._tok) return;
+      this._tt = tt && Array.isArray(tt.plans) ? tt : null;
       this._dayKey = ymd(s);
       this._events = (res.events || []).map((ev) => ({ ...ev, _s: ev.all_day ? parseYmd(ev.start) : new Date(ev.start), _e: ev.all_day ? parseYmd(ev.end) : new Date(ev.end) }));
       this._holidays = new Map((res.holidays || []).map((h) => [h.date, h.name]));
@@ -4861,6 +4895,25 @@ class FamilienkalenderTodayCard extends HTMLElement {
       this._error = T.loadFail;
     }
     this._render();
+  }
+  _packRows(d, i, now) {
+    if (this._cfg.show_packing === false || !this._tt || !this._tt.plans.length) return "";
+    if (this._holidays.get(ymd(d)) || this._ferien.find((x) => x._s <= d && x._e > d)) return "";
+    const want = [].concat(this._cfg.persons || []).filter((w) => w != null && String(w).trim()).map((w) => String(w).toLowerCase());
+    const subj = new Map((this._tt.subjects || []).map((x) => [x.id, x])), nowM = now.getHours() * 60 + now.getMinutes();
+    let html = "";
+    for (const plan of this._tt.plans) {
+      const u = (this._users || []).find((x) => x.id === plan.user);
+      if (!u || u.active === false) continue;
+      if (want.length && !want.includes(String(u.name).toLowerCase()) && !want.includes(String(u.id).toLowerCase())) continue;
+      if (i === 0) {
+        const held = fkTcDay(plan, d, subj, this._tt.changes).filter((l) => l.kind !== "cancel");
+        if (held.length && ttMin(held[held.length - 1].end) <= nowM) continue;
+      }
+      const items = fkPack(plan, d, subj, this._tt.changes);
+      if (items.length) html += `<div class="pk" title="${esc(T.pack)}"><span class="pkw"><span class="dot" style="background:${esc(u.color)}"></span>${esc(fkUName(u))}</span><span class="pki">🎒 ${items.map(esc).join(" · ")}</span></div>`;
+    }
+    return html;
   }
   _match(ev) {
     const want = [].concat(this._cfg.persons || []).filter((w) => w != null && String(w).trim());
@@ -4893,6 +4946,7 @@ class FamilienkalenderTodayCard extends HTMLElement {
         const list = this._events.filter((ev) => ev._s < dEnd && ev._e > d && this._match(ev) && !(hidePast && i === 0 && !ev.all_day && ev._e <= now))
           .sort((a, b) => (b.all_day - a.all_day) || (a._s - b._s) || String(a.title).localeCompare(String(b.title)));
         html += `<div class="day"><div class="dh"><span class="dn">${esc(name)}</span><span class="dd">${esc(fmt.format(d))}</span>${chips}</div>`;
+        html += this._packRows(d, i, now);
         if (!list.length) html += `<div class="empty">${esc(T.noEvents)}</div>`;
         for (const ev of list) {
           const us = ev.users.map((u) => uMap.get(u)).filter(Boolean);
@@ -4925,9 +4979,16 @@ class FamilienkalenderTodayCard extends HTMLElement {
   }
 }
 if (!customElements.get("familienkalender-today-card")) customElements.define("familienkalender-today-card", FamilienkalenderTodayCard);
-const FK_AG_LABELS = {"de": {"title": "Titel (optional)", "days": "Anzahl Tage", "persons": "Nur diese Personen (leer = alle)", "show_holidays": "Feiertage und Ferien anzeigen", "hide_past": "Vergangene Termine von heute ausblenden", "show_location": "Ort anzeigen", "show_names": "Namen der Personen anzeigen", "start_only": "Nur Beginn-Uhrzeit anzeigen", "navigation_path": "Antippen öffnet (Dashboard-Pfad, z. B. /familie)"}, "en": {"title": "Title (optional)", "days": "Number of days", "persons": "Only these people (empty = all)", "show_holidays": "Show public and school holidays", "hide_past": "Hide today's past events", "show_location": "Show location", "show_names": "Show people's names", "start_only": "Show start time only", "navigation_path": "Tap opens (dashboard path, e.g. /family)"}, "hu": {"title": "Cím (nem kötelező)", "days": "Napok száma", "persons": "Csak ezek a személyek (üres = mind)", "show_holidays": "Ünnepnapok és iskolai szünetek mutatása", "hide_past": "A mai elmúlt események elrejtése", "show_location": "Helyszín mutatása", "show_names": "Személyek nevének mutatása", "start_only": "Csak a kezdési időpont", "navigation_path": "Koppintásra megnyílik (irányítópult útvonala, pl. /csalad)"}, "es": {"title": "Título (opcional)", "days": "Número de días", "persons": "Solo estas personas (vacío = todas)", "show_holidays": "Mostrar festivos y vacaciones escolares", "hide_past": "Ocultar los eventos ya pasados de hoy", "show_location": "Mostrar lugar", "show_names": "Mostrar nombres de las personas", "start_only": "Mostrar solo la hora de inicio", "navigation_path": "Al tocar se abre (ruta del panel, p. ej. /familia)"}, "fr": {"title": "Titre (facultatif)", "days": "Nombre de jours", "persons": "Uniquement ces personnes (vide = toutes)", "show_holidays": "Afficher jours fériés et vacances scolaires", "hide_past": "Masquer les événements déjà passés aujourd'hui", "show_location": "Afficher le lieu", "show_names": "Afficher le nom des personnes", "start_only": "Afficher seulement l'heure de début", "navigation_path": "Un appui ouvre (chemin du tableau de bord, p. ex. /famille)"}, "it": {"title": "Titolo (facoltativo)", "days": "Numero di giorni", "persons": "Solo queste persone (vuoto = tutte)", "show_holidays": "Mostra festività e vacanze scolastiche", "hide_past": "Nascondi gli eventi già passati di oggi", "show_location": "Mostra luogo", "show_names": "Mostra i nomi delle persone", "start_only": "Mostra solo l'ora di inizio", "navigation_path": "Il tocco apre (percorso della plancia, es. /famiglia)"}};
-const FK_AG_DEFAULTS = { days: 2, show_holidays: true, hide_past: false, show_location: true, show_names: true, start_only: false };
+const FK_AG_LABELS = {"de": {"title": "Titel (optional)", "days": "Anzahl Tage", "persons": "Nur diese Personen (leer = alle)", "show_holidays": "Feiertage und Ferien anzeigen", "hide_past": "Vergangene Termine von heute ausblenden", "show_location": "Ort anzeigen", "show_names": "Namen der Personen anzeigen", "start_only": "Nur Beginn-Uhrzeit anzeigen", "show_packing": "Packliste aus dem Stundenplan anzeigen", "navigation_path": "Antippen öffnet (Dashboard-Pfad, z. B. /familie)"}, "en": {"title": "Title (optional)", "days": "Number of days", "persons": "Only these people (empty = all)", "show_holidays": "Show public and school holidays", "hide_past": "Hide today's past events", "show_location": "Show location", "show_names": "Show people's names", "start_only": "Show start time only", "show_packing": "Show packing list from the timetable", "navigation_path": "Tap opens (dashboard path, e.g. /family)"}, "hu": {"title": "Cím (nem kötelező)", "days": "Napok száma", "persons": "Csak ezek a személyek (üres = mind)", "show_holidays": "Ünnepnapok és iskolai szünetek mutatása", "hide_past": "A mai elmúlt események elrejtése", "show_location": "Helyszín mutatása", "show_names": "Személyek nevének mutatása", "start_only": "Csak a kezdési időpont", "show_packing": "Csomagolási lista mutatása az órarendből", "navigation_path": "Koppintásra megnyílik (irányítópult útvonala, pl. /csalad)"}, "es": {"title": "Título (opcional)", "days": "Número de días", "persons": "Solo estas personas (vacío = todas)", "show_holidays": "Mostrar festivos y vacaciones escolares", "hide_past": "Ocultar los eventos ya pasados de hoy", "show_location": "Mostrar lugar", "show_names": "Mostrar nombres de las personas", "start_only": "Mostrar solo la hora de inicio", "show_packing": "Mostrar las cosas que llevar del horario", "navigation_path": "Al tocar se abre (ruta del panel, p. ej. /familia)"}, "fr": {"title": "Titre (facultatif)", "days": "Nombre de jours", "persons": "Uniquement ces personnes (vide = toutes)", "show_holidays": "Afficher jours fériés et vacances scolaires", "hide_past": "Masquer les événements déjà passés aujourd'hui", "show_location": "Afficher le lieu", "show_names": "Afficher le nom des personnes", "start_only": "Afficher seulement l'heure de début", "show_packing": "Afficher les affaires à prendre (emploi du temps)", "navigation_path": "Un appui ouvre (chemin du tableau de bord, p. ex. /famille)"}, "it": {"title": "Titolo (facoltativo)", "days": "Numero di giorni", "persons": "Solo queste persone (vuoto = tutte)", "show_holidays": "Mostra festività e vacanze scolastiche", "hide_past": "Nascondi gli eventi già passati di oggi", "show_location": "Mostra luogo", "show_names": "Mostra i nomi delle persone", "start_only": "Mostra solo l'ora di inizio", "show_packing": "Mostra le cose da portare dall'orario", "navigation_path": "Il tocco apre (percorso della plancia, es. /famiglia)"}};
+const FK_AG_DEFAULTS = { days: 2, show_holidays: true, hide_past: false, show_location: true, show_names: true, start_only: false, show_packing: true };
 
+const fkPersonOptions = (users, S, persons) => {
+  const opts = [];
+  const add = (value, label) => { if (value && !opts.some((o) => o.value === value)) opts.push({ value, label }); };
+  for (const u of users || []) add(u.name || u.id, u.name || (u.celebration ? "🎂 " + S.celebration : u.household ? S.household : u.id));
+  for (const w of [].concat(persons || [])) add(String(w == null ? "" : w).trim(), String(w == null ? "" : w).trim());
+  return opts;
+};
 class FamilienkalenderTodayCardEditor extends HTMLElement {
   setConfig(cfg) {
     this._cfg = { ...(cfg || {}) };
@@ -4947,11 +5008,7 @@ class FamilienkalenderTodayCardEditor extends HTMLElement {
     this._render();
   }
   _schema() {
-    const S = I18N[pickLang(this._cfg.language, this._hass)] || I18N.en;
-    const opts = [];
-    const add = (value, label) => { if (value && !opts.some((o) => o.value === value)) opts.push({ value, label }); };
-    for (const u of this._users || []) add(u.name || u.id, u.name || (u.celebration ? "🎂 " + S.celebration : u.household ? S.household : u.id));
-    for (const w of [].concat(this._cfg.persons || [])) add(String(w).trim(), String(w).trim());
+    const opts = fkPersonOptions(this._users, I18N[pickLang(this._cfg.language, this._hass)] || I18N.en, this._cfg.persons);
     return [
       { name: "title", selector: { text: {} } },
       { name: "days", selector: { number: { min: 1, max: 7, step: 1, mode: "slider" } } },
@@ -4961,6 +5018,7 @@ class FamilienkalenderTodayCardEditor extends HTMLElement {
       { name: "show_location", selector: { boolean: {} } },
       { name: "show_names", selector: { boolean: {} } },
       { name: "start_only", selector: { boolean: {} } },
+      { name: "show_packing", selector: { boolean: {} } },
       { name: "navigation_path", selector: { navigation: {} } },
     ];
   }
@@ -4996,7 +5054,7 @@ class FamilienkalenderTodayCardEditor extends HTMLElement {
   }
 }
 if (!customElements.get("familienkalender-today-card-editor")) customElements.define("familienkalender-today-card-editor", FamilienkalenderTodayCardEditor);
-const FK_TC_TX = {"de": {"now": "jetzt", "next": "danach", "until": "bis", "from": "ab", "brk": "Pause", "then": "dann", "out": "Schule aus", "none": "Kein Stundenplan angelegt", "name": "Familienplaner – Stundenplan", "desc": "Stundenplan eines oder mehrerer Kinder: Woche, heute oder jetzt", "views": {"week": "Woche (Raster)", "today": "Heute (Liste)", "now": "Jetzt (eine Zeile)"}, "lbl": {"title": "Titel (optional)", "view": "Ansicht", "persons": "Kinder (leer = alle mit Stundenplan)", "show_room": "Raum anzeigen", "show_teacher": "Lehrkraft anzeigen", "navigation_path": "Antippen öffnet (Dashboard-Pfad, z. B. /familie)"}}, "en": {"now": "now", "next": "next", "until": "until", "from": "from", "brk": "Break", "then": "then", "out": "School's out", "none": "No timetable set up", "name": "Family planner – Timetable", "desc": "Timetable of one or more children: week, today or now", "views": {"week": "Week (grid)", "today": "Today (list)", "now": "Now (one line)"}, "lbl": {"title": "Title (optional)", "view": "View", "persons": "Children (empty = all with a timetable)", "show_room": "Show room", "show_teacher": "Show teacher", "navigation_path": "Tap opens (dashboard path, e.g. /family)"}}, "hu": {"now": "most", "next": "utána", "until": "eddig:", "from": "ettől:", "brk": "Szünet", "then": "aztán", "out": "Vége a tanításnak", "none": "Nincs órarend", "name": "Családi tervező – Órarend", "desc": "Egy vagy több gyerek órarendje: hét, ma vagy most", "views": {"week": "Hét (rács)", "today": "Ma (lista)", "now": "Most (egy sor)"}, "lbl": {"title": "Cím (nem kötelező)", "view": "Nézet", "persons": "Gyerekek (üres = mindenki, akinek van órarendje)", "show_room": "Terem mutatása", "show_teacher": "Tanár mutatása", "navigation_path": "Koppintásra megnyílik (irányítópult útvonala, pl. /csalad)"}}, "es": {"now": "ahora", "next": "después", "until": "hasta", "from": "desde", "brk": "Recreo", "then": "luego", "out": "Fin de las clases", "none": "No hay horario creado", "name": "Planificador familiar – Horario escolar", "desc": "Horario de uno o varios niños: semana, hoy o ahora", "views": {"week": "Semana (cuadrícula)", "today": "Hoy (lista)", "now": "Ahora (una línea)"}, "lbl": {"title": "Título (opcional)", "view": "Vista", "persons": "Niños (vacío = todos con horario)", "show_room": "Mostrar aula", "show_teacher": "Mostrar profesor/a", "navigation_path": "Al tocar se abre (ruta del panel, p. ej. /familia)"}}, "fr": {"now": "maintenant", "next": "ensuite", "until": "jusqu'à", "from": "dès", "brk": "Récréation", "then": "puis", "out": "Fin des cours", "none": "Aucun emploi du temps", "name": "Planificateur familial – Emploi du temps", "desc": "Emploi du temps d'un ou plusieurs enfants : semaine, aujourd'hui ou maintenant", "views": {"week": "Semaine (grille)", "today": "Aujourd'hui (liste)", "now": "Maintenant (une ligne)"}, "lbl": {"title": "Titre (facultatif)", "view": "Vue", "persons": "Enfants (vide = tous ceux qui ont un emploi du temps)", "show_room": "Afficher la salle", "show_teacher": "Afficher l'enseignant", "navigation_path": "Un appui ouvre (chemin du tableau de bord, p. ex. /famille)"}}, "it": {"now": "ora", "next": "poi", "until": "fino alle", "from": "dalle", "brk": "Intervallo", "then": "poi", "out": "Scuola finita", "none": "Nessun orario creato", "name": "Pianificatore familiare – Orario scolastico", "desc": "Orario di uno o più bambini: settimana, oggi o adesso", "views": {"week": "Settimana (griglia)", "today": "Oggi (elenco)", "now": "Adesso (una riga)"}, "lbl": {"title": "Titolo (facoltativo)", "view": "Vista", "persons": "Bambini (vuoto = tutti con un orario)", "show_room": "Mostra aula", "show_teacher": "Mostra insegnante", "navigation_path": "Il tocco apre (percorso della plancia, es. /famiglia)"}}};
+const FK_TC_TX = {"de": {"now": "jetzt", "next": "danach", "until": "bis", "from": "ab", "brk": "Pause", "then": "dann", "out": "Schule aus", "none": "Kein Stundenplan angelegt", "name": "Familienplaner – Stundenplan", "desc": "Stundenplan eines oder mehrerer Kinder: Woche, heute oder jetzt", "views": {"week": "Woche (Raster)", "today": "Heute (Liste)", "now": "Jetzt (eine Zeile)"}, "lbl": {"title": "Titel (optional)", "view": "Ansicht", "persons": "Kinder (leer = alle mit Stundenplan)", "show_room": "Raum anzeigen", "show_teacher": "Lehrkraft anzeigen", "show_packing": "Packliste anzeigen (Ansicht Heute)", "navigation_path": "Antippen öffnet (Dashboard-Pfad, z. B. /familie)"}}, "en": {"now": "now", "next": "next", "until": "until", "from": "from", "brk": "Break", "then": "then", "out": "School's out", "none": "No timetable set up", "name": "Family planner – Timetable", "desc": "Timetable of one or more children: week, today or now", "views": {"week": "Week (grid)", "today": "Today (list)", "now": "Now (one line)"}, "lbl": {"title": "Title (optional)", "view": "View", "persons": "Children (empty = all with a timetable)", "show_room": "Show room", "show_teacher": "Show teacher", "show_packing": "Show packing list (today view)", "navigation_path": "Tap opens (dashboard path, e.g. /family)"}}, "hu": {"now": "most", "next": "utána", "until": "eddig:", "from": "ettől:", "brk": "Szünet", "then": "aztán", "out": "Vége a tanításnak", "none": "Nincs órarend", "name": "Családi tervező – Órarend", "desc": "Egy vagy több gyerek órarendje: hét, ma vagy most", "views": {"week": "Hét (rács)", "today": "Ma (lista)", "now": "Most (egy sor)"}, "lbl": {"title": "Cím (nem kötelező)", "view": "Nézet", "persons": "Gyerekek (üres = mindenki, akinek van órarendje)", "show_room": "Terem mutatása", "show_teacher": "Tanár mutatása", "show_packing": "Csomagolási lista mutatása (Ma nézet)", "navigation_path": "Koppintásra megnyílik (irányítópult útvonala, pl. /csalad)"}}, "es": {"now": "ahora", "next": "después", "until": "hasta", "from": "desde", "brk": "Recreo", "then": "luego", "out": "Fin de las clases", "none": "No hay horario creado", "name": "Planificador familiar – Horario escolar", "desc": "Horario de uno o varios niños: semana, hoy o ahora", "views": {"week": "Semana (cuadrícula)", "today": "Hoy (lista)", "now": "Ahora (una línea)"}, "lbl": {"title": "Título (opcional)", "view": "Vista", "persons": "Niños (vacío = todos con horario)", "show_room": "Mostrar aula", "show_teacher": "Mostrar profesor/a", "show_packing": "Mostrar cosas que llevar (vista Hoy)", "navigation_path": "Al tocar se abre (ruta del panel, p. ej. /familia)"}}, "fr": {"now": "maintenant", "next": "ensuite", "until": "jusqu'à", "from": "dès", "brk": "Récréation", "then": "puis", "out": "Fin des cours", "none": "Aucun emploi du temps", "name": "Planificateur familial – Emploi du temps", "desc": "Emploi du temps d'un ou plusieurs enfants : semaine, aujourd'hui ou maintenant", "views": {"week": "Semaine (grille)", "today": "Aujourd'hui (liste)", "now": "Maintenant (une ligne)"}, "lbl": {"title": "Titre (facultatif)", "view": "Vue", "persons": "Enfants (vide = tous ceux qui ont un emploi du temps)", "show_room": "Afficher la salle", "show_teacher": "Afficher l'enseignant", "show_packing": "Afficher les affaires à prendre (vue Aujourd'hui)", "navigation_path": "Un appui ouvre (chemin du tableau de bord, p. ex. /famille)"}}, "it": {"now": "ora", "next": "poi", "until": "fino alle", "from": "dalle", "brk": "Intervallo", "then": "poi", "out": "Scuola finita", "none": "Nessun orario creato", "name": "Pianificatore familiare – Orario scolastico", "desc": "Orario di uno o più bambini: settimana, oggi o adesso", "views": {"week": "Settimana (griglia)", "today": "Oggi (elenco)", "now": "Adesso (una riga)"}, "lbl": {"title": "Titolo (facoltativo)", "view": "Vista", "persons": "Bambini (vuoto = tutti con un orario)", "show_room": "Mostra aula", "show_teacher": "Mostra insegnante", "show_packing": "Mostra cose da portare (vista Oggi)", "navigation_path": "Il tocco apre (percorso della plancia, es. /famiglia)"}}};
 const fkTcTx = () => FK_TC_TX[LANG] || FK_TC_TX.en;
 const FK_TC_CSS = `
 :host { display:block; }
@@ -5008,6 +5066,7 @@ ha-card.nav { cursor:pointer; }
 .kn { font-weight:700; font-size:.95rem; color:var(--primary-text-color); display:inline-flex; align-items:center; gap:6px; }
 .kn i { width:9px; height:9px; border-radius:50%; display:inline-block; }
 .kd { font-size:.85rem; color:var(--secondary-text-color); }
+.pk { font-size:.85rem; margin:0 0 6px; padding:5px 9px; border-radius:8px; background:var(--secondary-background-color, rgba(127,127,127,.1)); color:var(--secondary-text-color); overflow-wrap:anywhere; }
 .chip { font-size:.72rem; line-height:1.5; padding:0 7px; border-radius:9px; background:rgba(127,127,127,.15); color:var(--secondary-text-color); white-space:nowrap; }
 .chip.free { background:rgba(67,160,71,.15); color:var(--success-color, #2e7d32); }
 .grid { display:grid; gap:3px; font-size:.78rem; }
@@ -5046,6 +5105,15 @@ ha-card.nav { cursor:pointer; }
 .nw .dim { color:var(--secondary-text-color); }
 .empty { font-size:.85rem; color:var(--secondary-text-color); }
 `;
+const fkPack = (plan, day, subj, changes) => {
+  const held = fkTcDay(plan, day, subj, changes).filter((l) => l.kind !== "cancel");
+  if (!held.length) return [];
+  const out = [], seen = new Set();
+  held.forEach((l) => { const x = l.subject; if (x && x.note && !seen.has(x.id)) { seen.add(x.id); out.push(`${x.name}: ${x.note}`); } });
+  const extra = String(((plan.bring || {})[(day.getDay() + 6) % 7]) || "").trim();
+  if (extra) out.push(extra);
+  return out;
+};
 const fkTcDay = (plan, day, subj, changes, week) => {
   const wd = (day.getDay() + 6) % 7;
   if (!plan || wd >= plan.days) return [];
@@ -5193,7 +5261,9 @@ class FamilienkalenderTimetableCard extends HTMLElement {
       const tag = l.kind === "cancel" ? ` <em class="tag x">${esc(T.ttCancel)}</em>` : l.kind === "sub" ? ` <em class="tag s">${esc(T.ttSub)}</em>` : "";
       h += `<div class="ls ${l.kind || ""}${past ? " past" : ""}${run ? " now" : ""}" style="--c:${esc(s.color)}"><span class="bar"></span><span class="tm"><b>${esc(l.start)}</b>${esc(l.end)}</span><div class="tx"><div class="su">${esc(s.name)}${tag}</div>${meta ? `<div class="mt">${meta}</div>` : ""}</div></div>`;
     });
-    return `<div class="kid">${this._kidHead(u, `<span class="kd">${esc(name)} · ${esc(date)}</span>`)}${h}</div>`;
+    const pk = this._cfg.show_packing !== false ? fkPack(plan, sd.day, subj, this._tt.changes) : [];
+    const pack = pk.length ? `<div class="pk" title="${esc(T.pack)}">🎒 ${pk.map(esc).join(" · ")}</div>` : "";
+    return `<div class="kid">${this._kidHead(u, `<span class="kd">${esc(name)} · ${esc(date)}</span>`)}${pack}${h}</div>`;
   }
   _now(u, plan, subj, now) {
     const tx = fkTcTx(), nowM = now.getHours() * 60 + now.getMinutes();
@@ -5235,7 +5305,7 @@ class FamilienkalenderTimetableCard extends HTMLElement {
 }
 if (!customElements.get("familienkalender-timetable-card")) customElements.define("familienkalender-timetable-card", FamilienkalenderTimetableCard);
 
-const FK_TC_DEFAULTS = { view: "today", show_room: true, show_teacher: false };
+const FK_TC_DEFAULTS = { view: "today", show_room: true, show_teacher: false, show_packing: true };
 class FamilienkalenderTimetableCardEditor extends HTMLElement {
   setConfig(cfg) { this._cfg = { ...(cfg || {}) }; this._render(); }
   set hass(hass) {
@@ -5272,6 +5342,7 @@ class FamilienkalenderTimetableCardEditor extends HTMLElement {
       { name: "persons", selector: { select: { multiple: true, mode: "list", options: names.map((n) => ({ value: n, label: n })) } } },
       { name: "show_room", selector: { boolean: {} } },
       { name: "show_teacher", selector: { boolean: {} } },
+      { name: "show_packing", selector: { boolean: {} } },
       { name: "navigation_path", selector: { navigation: {} } },
     ];
     this._form.computeLabel = (s) => tx.lbl[s.name] || s.name;
@@ -5289,6 +5360,184 @@ class FamilienkalenderTimetableCardEditor extends HTMLElement {
 }
 if (!customElements.get("familienkalender-timetable-card-editor")) customElements.define("familienkalender-timetable-card-editor", FamilienkalenderTimetableCardEditor);
 
+const FK_CD_TX = {
+  de: { name: "Familienplaner – Countdown", desc: "Wie lange noch? Tage bis zu ausgewählten Terminen", days: (n) => (n === 1 ? "Tag" : "Tage"), today: "Heute!", empty: "Keine Countdowns. Schalte im Termin „Als Countdown anzeigen“ ein.", lbl: { title: "Titel (optional)", persons: "Nur diese Personen (leer = alle)", max: "Höchstens so viele Countdowns", birthdays: "Auch die nächsten Geburts- & Festtage", navigation_path: "Antippen öffnet (Dashboard-Pfad, z. B. /familie)" } },
+  en: { name: "Family planner – Countdown", desc: "How long to go? Days until selected events", days: (n) => (n === 1 ? "day" : "days"), today: "Today!", empty: "No countdowns. Switch on “Show as countdown” in an event.", lbl: { title: "Title (optional)", persons: "Only these people (empty = all)", max: "Show at most this many countdowns", birthdays: "Include the next birthdays & occasions", navigation_path: "Tap opens (dashboard path, e.g. /family)" } },
+  hu: { name: "Családi tervező – Visszaszámlálás", desc: "Mennyi van még hátra? Napok a kiválasztott eseményekig", days: () => "nap", today: "Ma!", empty: "Nincs visszaszámlálás. Kapcsold be az eseményben a „Visszaszámlálásként mutatva” beállítást.", lbl: { title: "Cím (nem kötelező)", persons: "Csak ezek a személyek (üres = mind)", max: "Legfeljebb ennyi visszaszámlálás", birthdays: "A következő születésnapok és ünnepek is", navigation_path: "Koppintásra megnyílik (irányítópult útvonala, pl. /csalad)" } },
+  es: { name: "Planificador familiar – Cuenta atrás", desc: "¿Cuánto falta? Días hasta los eventos elegidos", days: (n) => (n === 1 ? "día" : "días"), today: "¡Hoy!", empty: "No hay cuentas atrás. Activa «Mostrar como cuenta atrás» en un evento.", lbl: { title: "Título (opcional)", persons: "Solo estas personas (vacío = todas)", max: "Mostrar como máximo tantas cuentas atrás", birthdays: "Incluir los próximos cumpleaños y celebraciones", navigation_path: "Al tocar se abre (ruta del panel, p. ej. /familia)" } },
+  fr: { name: "Planificateur familial – Compte à rebours", desc: "Encore combien de temps ? Jours jusqu'aux événements choisis", days: (n) => (n === 1 ? "jour" : "jours"), today: "Aujourd'hui !", empty: "Aucun compte à rebours. Activez « Afficher en compte à rebours » dans un événement.", lbl: { title: "Titre (facultatif)", persons: "Uniquement ces personnes (vide = toutes)", max: "Afficher au plus ce nombre de comptes à rebours", birthdays: "Inclure les prochains anniversaires et fêtes", navigation_path: "Un appui ouvre (chemin du tableau de bord, p. ex. /famille)" } },
+  it: { name: "Pianificatore familiare – Conto alla rovescia", desc: "Quanto manca? Giorni agli eventi scelti", days: (n) => (n === 1 ? "giorno" : "giorni"), today: "Oggi!", empty: "Nessun conto alla rovescia. Attiva «Mostra come conto alla rovescia» in un evento.", lbl: { title: "Titolo (facoltativo)", persons: "Solo queste persone (vuoto = tutte)", max: "Mostra al massimo tanti conti alla rovescia", birthdays: "Includi i prossimi compleanni e ricorrenze", navigation_path: "Il tocco apre (percorso della plancia, es. /famiglia)" } },
+};
+const fkCdTx = () => FK_CD_TX[LANG] || FK_CD_TX.en;
+const FK_CD_CSS = `
+:host { display:block; }
+ha-card { padding:12px 14px 10px; overflow:hidden; }
+ha-card.nav { cursor:pointer; }
+.ttl { font-size:1.05rem; font-weight:600; color:var(--primary-text-color); margin:0 0 8px; }
+.cd { display:flex; align-items:center; gap:12px; padding:6px 0; }
+.cd + .cd { border-top:1px solid var(--divider-color, rgba(127,127,127,.2)); }
+.num { flex:none; min-width:58px; text-align:center; border-radius:10px; padding:5px 6px 4px; background:var(--bg); border-left:4px solid var(--c); }
+.num b { display:block; font-size:1.45rem; line-height:1.1; font-weight:700; color:var(--primary-text-color); font-variant-numeric:tabular-nums; }
+.num span { display:block; font-size:.7rem; color:var(--secondary-text-color); }
+.num.now b { font-size:1.3rem; }
+.tx { min-width:0; flex:1; }
+.ti { font-size:.95rem; color:var(--primary-text-color); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dt { font-size:.8rem; color:var(--secondary-text-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.big .num { min-width:84px; padding:8px 8px 6px; }
+.big .num b { font-size:2.2rem; }
+.big .ti { font-size:1.1rem; white-space:normal; }
+.empty { font-size:.85rem; color:var(--secondary-text-color); padding:2px 0; }
+.err { font-size:.85rem; color:var(--error-color, #c62828); }
+`;
+class FamilienkalenderCountdownCard extends HTMLElement {
+  static getStubConfig() { return {}; }
+  static getConfigElement() { return document.createElement("familienkalender-countdown-card-editor"); }
+  setConfig(cfg) {
+    this._cfg = { ...(cfg || {}) };
+    if (this._hass && this.shadowRoot) this._load();
+  }
+  getCardSize() { return 1 + this._max(); }
+  getGridOptions() { return { columns: 6, min_columns: 3, rows: "auto" }; }
+  _max() { return Math.min(10, Math.max(1, parseInt(this._cfg && this._cfg.max, 10) || 3)); }
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    const lang = pickLang(this._cfg && this._cfg.language, hass);
+    if (lang !== LANG) setLang(lang);
+    if (first) this._init();
+  }
+  connectedCallback() { if (this._hass && !this._unsub) this._init(); }
+  disconnectedCallback() {
+    if (this._unsub) { try { Promise.resolve(this._unsub).then((u) => typeof u === "function" && u()); } catch (_) {} this._unsub = null; }
+    clearInterval(this._tick); this._tick = null;
+  }
+  _init() {
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    if (this._unsub || !this._hass) return;
+    try {
+      this._unsub = this._hass.connection.subscribeMessage((msg) => {
+        if (msg && msg.config_changed) this._users = null;
+        if (!msg || !msg.tt) this._load();
+      }, { type: "familienkalender/subscribe" });
+    } catch (_) { this._unsub = null; }
+    clearInterval(this._tick);
+    this._tick = setInterval(() => { if (ymd(fkNow()) !== this._dayKey) this._load(); }, 60000);
+    this._load();
+  }
+  async _load() {
+    if (!this._hass || !this.shadowRoot) return;
+    const token = (this._tok = (this._tok || 0) + 1);
+    const s = sod(fkNow()), e = addDays(s, 367);
+    try {
+      if (!this._users) this._users = ((await this._hass.callWS({ type: "familienkalender/config" })).users || []);
+      const res = await this._hass.callWS({ type: "familienkalender/events", start: ymd(s), end: ymd(e) });
+      if (token !== this._tok) return;
+      this._dayKey = ymd(s);
+      this._events = (res.events || []).map((ev) => ({ ...ev, _s: ev.all_day ? parseYmd(ev.start) : new Date(ev.start) }));
+      this._error = null;
+    } catch (err) {
+      if (token !== this._tok) return;
+      this._error = T.loadFail;
+    }
+    this._render();
+  }
+  _items() {
+    const base = sod(fkNow());
+    const want = [].concat(this._cfg.persons || []).filter((w) => w != null && String(w).trim()).map((w) => String(w).toLowerCase());
+    const ids = want.length ? new Set((this._users || []).filter((u) => want.includes(String(u.name).toLowerCase()) || want.includes(String(u.id).toLowerCase())).map((u) => u.id)) : null;
+    const bday = this._cfg.birthdays === true, seen = new Set(), out = [];
+    const list = (this._events || []).filter((ev) => (ev.countdown || (bday && (ev.birth_year || (ev.users || []).includes("fe")))) && sod(ev._s) >= base && (!ids || (ev.users || []).some((u) => ids.has(u))))
+      .sort((a, b) => (a._s - b._s) || String(a.title).localeCompare(String(b.title)));
+    for (const ev of list) {
+      if (seen.has(ev.uid)) continue;
+      seen.add(ev.uid);
+      out.push({ ev, diff: Math.round((sod(ev._s) - base) / 86400000) });
+      if (out.length >= this._max()) break;
+    }
+    return out;
+  }
+  _render() {
+    if (!this.shadowRoot) return;
+    const tx = fkCdTx(), nav = String(this._cfg.navigation_path || "").trim();
+    const loc = { de: "de-DE", en: "en-GB", hu: "hu-HU", es: "es-ES", fr: "fr-FR", it: "it-IT" }[LANG] || "en-GB";
+    const fmt = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    const uMap = new Map((this._users || []).map((u) => [u.id, u]));
+    let html = this._cfg.title ? `<div class="ttl">${esc(this._cfg.title)}</div>` : "";
+    if (this._error) html += `<div class="err">${esc(this._error)}</div>`;
+    else if (this._events) {
+      const items = this._items();
+      if (!items.length) html += `<div class="empty">${esc(tx.empty)}</div>`;
+      const big = items.length === 1 ? " big" : "";
+      for (const { ev, diff } of items) {
+        const u = (ev.users || []).map((id) => uMap.get(id)).find(Boolean);
+        const color = (u && u.color) || "#03a9f4";
+        const bd = ev.birth_year || (ev.users || []).includes("fe");
+        const title = (bd ? "🎂 " : "") + ev.title + (ev.age != null && ev.birth_year ? ` (${ev.age})` : "");
+        const when = fmt.format(ev._s) + (ev.all_day ? "" : `, ${hm(ev._s)}${T.uhr || ""}`);
+        const num = diff === 0 ? `<div class="num now" style="--c:${esc(color)};--bg:${rgba(color, 0.16)}"><b>🎉</b><span>${esc(tx.today)}</span></div>`
+          : `<div class="num" style="--c:${esc(color)};--bg:${rgba(color, 0.16)}"><b>${diff}</b><span>${esc(tx.days(diff))}</span></div>`;
+        html += `<div class="cd${big}">${num}<div class="tx"><div class="ti">${esc(title)}</div><div class="dt">${esc(when)}</div></div></div>`;
+      }
+    }
+    this.shadowRoot.innerHTML = `<style>${FK_CD_CSS}</style><ha-card class="${nav ? "nav" : ""}">${html}</ha-card>`;
+    if (nav) this.shadowRoot.querySelector("ha-card").addEventListener("click", () => {
+      try { history.pushState(null, "", nav); } catch (_) { location.assign(nav); return; }
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    });
+  }
+}
+if (!customElements.get("familienkalender-countdown-card")) customElements.define("familienkalender-countdown-card", FamilienkalenderCountdownCard);
+const FK_CD_DEFAULTS = { max: 3, birthdays: false };
+class FamilienkalenderCountdownCardEditor extends HTMLElement {
+  setConfig(cfg) { this._cfg = { ...(cfg || {}) }; this._render(); }
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+    if (first) this._loadUsers();
+  }
+  async _loadUsers() {
+    try {
+      const cfg = await this._hass.callWS({ type: "familienkalender/config" });
+      this._users = (cfg.users || []).filter((u) => u.active !== false);
+    } catch (_) { this._users = []; }
+    this._render();
+  }
+  async _render() {
+    if (!this._cfg) return;
+    if (!customElements.get("ha-form")) {
+      try { if (window.loadCardHelpers) await window.loadCardHelpers(); } catch (_) {}
+      try { await Promise.race([customElements.whenDefined("ha-form"), new Promise((r) => setTimeout(r, 3000))]); } catch (_) {}
+    }
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.addEventListener("value-changed", (ev) => this._changed(ev.detail.value || {}));
+      this.appendChild(this._form);
+    }
+    const lang = pickLang(this._cfg.language, this._hass), tx = FK_CD_TX[lang] || FK_CD_TX.en, S = I18N[lang] || I18N.en;
+    this._form.hass = this._hass;
+    this._form.schema = [
+      { name: "title", selector: { text: {} } },
+      { name: "max", selector: { number: { min: 1, max: 10, step: 1, mode: "slider" } } },
+      { name: "persons", selector: { select: { multiple: true, mode: "list", options: fkPersonOptions(this._users, S, this._cfg.persons) } } },
+      { name: "birthdays", selector: { boolean: {} } },
+      { name: "navigation_path", selector: { navigation: {} } },
+    ];
+    this._form.computeLabel = (s) => tx.lbl[s.name] || s.name;
+    this._form.data = { ...FK_CD_DEFAULTS, ...this._cfg, persons: [].concat(this._cfg.persons || []).filter((w) => w != null && String(w).trim()) };
+  }
+  _changed(v) {
+    const out = { ...this._cfg, ...v };
+    if (out.max != null) out.max = Math.min(10, Math.max(1, parseInt(out.max, 10) || 3));
+    for (const [k, d] of Object.entries(FK_CD_DEFAULTS)) if (out[k] === d) delete out[k];
+    for (const k of ["title", "navigation_path"]) if (out[k] != null && !String(out[k]).trim()) delete out[k];
+    if (Array.isArray(out.persons)) out.persons = out.persons.filter((w) => w != null && String(w).trim());
+    if (Array.isArray(out.persons) && !out.persons.length) delete out.persons;
+    this._cfg = out;
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: out }, bubbles: true, composed: true }));
+  }
+}
+if (!customElements.get("familienkalender-countdown-card-editor")) customElements.define("familienkalender-countdown-card-editor", FamilienkalenderCountdownCardEditor);
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "familienkalender-card")) {
   window.customCards.push({ type: "familienkalender-card", name: { de: "Familienplaner – Kalender & Stundenplan", hu: "Családi tervező – naptár és órarend", en: "Family planner – calendar & timetable", es: "Planificador familiar – calendario y horario escolar", fr: "Planificateur familial – calendrier et emploi du temps", it: "Pianificatore familiare – calendario e orario scolastico" }[pickLang(null, null)], description: { de: "Gemeinsamer Familienkalender – mit Stundenplänen für die Kinder", hu: "Közös családi naptár – órarendekkel a gyerekeknek", en: "Shared family calendar – with timetables for the kids", es: "Calendario familiar compartido, con horarios escolares para los niños", fr: "Calendrier familial partagé – avec les emplois du temps des enfants", it: "Calendario di famiglia condiviso – con gli orari scolastici dei bambini" }[pickLang(null, null)], preview: false });
@@ -5296,6 +5545,9 @@ if (!window.customCards.some((c) => c.type === "familienkalender-card")) {
 }
 if (!window.customCards.some((c) => c.type === "familienkalender-today-card")) {
   window.customCards.push({ type: "familienkalender-today-card", name: { de: "Familienplaner – Heute & Morgen", en: "Family planner – Today & tomorrow", hu: "Családi tervező – Ma és holnap", es: "Planificador familiar – Hoy y mañana", fr: "Planificateur familial – Aujourd'hui et demain", it: "Pianificatore familiare – Oggi e domani" }[pickLang(null, null)], description: { de: "Kompakte Übersicht der Termine von heute und morgen", en: "Compact overview of today's and tomorrow's events", hu: "A mai és a holnapi események tömör áttekintése", es: "Resumen compacto de los eventos de hoy y de mañana", fr: "Aperçu compact des événements d'aujourd'hui et de demain", it: "Panoramica compatta degli eventi di oggi e di domani" }[pickLang(null, null)], preview: true });
+}
+if (!window.customCards.some((c) => c.type === "familienkalender-countdown-card")) {
+  window.customCards.push({ type: "familienkalender-countdown-card", name: (FK_CD_TX[pickLang(null, null)] || FK_CD_TX.en).name, description: (FK_CD_TX[pickLang(null, null)] || FK_CD_TX.en).desc, preview: true });
 }
 if (!window.customCards.some((c) => c.type === "familienkalender-timetable-card")) {
   window.customCards.push({ type: "familienkalender-timetable-card", name: { de: "Familienplaner – Stundenplan", en: "Family planner – Timetable", hu: "Családi tervező – Órarend", es: "Planificador familiar – Horario escolar", fr: "Planificateur familial – Emploi du temps", it: "Pianificatore familiare – Orario scolastico" }[pickLang(null, null)], description: { de: "Stundenplan eines oder mehrerer Kinder: Woche, heute oder jetzt", en: "Timetable of one or more children: week, today or now", hu: "Egy vagy több gyerek órarendje: hét, ma vagy most", es: "Horario de uno o varios niños: semana, hoy o ahora", fr: "Emploi du temps d'un ou plusieurs enfants : semaine, aujourd'hui ou maintenant", it: "Orario di uno o più bambini: settimana, oggi o adesso" }[pickLang(null, null)], preview: true });

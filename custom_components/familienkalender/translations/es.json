@@ -71,10 +71,14 @@
           "notify_changes": "Push para eventos nuevos y modificados",
           "lang": "Idioma de las notificaciones push",
           "speak_media": "Aviso por voz en altavoces (reproductores multimedia)",
-          "speak_alexa": "Aviso por voz en Alexa (Echo)"
+          "speak_alexa": "Aviso por voz en Alexa (Echo)",
+          "chat": "Mensajes en HA Chat para",
+          "chat_only": "Solo por HA Chat (sin push)"
         },
         "data_description": {
-          "notify_changes": "Envía un mensaje push cuando otra persona añade o modifica en la tarjeta un evento para esta persona (p. ej., «📅 Nuevo: Dentista»). Los móviles con la sesión iniciada en la cuenta desde la que se hizo el cambio no reciben ningún mensaje."
+          "notify_changes": "Envía un mensaje push cuando otra persona añade o modifica en la tarjeta un evento para esta persona (p. ej., «📅 Nuevo: Dentista»). Los móviles con la sesión iniciada en la cuenta desde la que se hizo el cambio no reciben ningún mensaje.",
+          "chat": "Los recordatorios, los avisos de eventos nuevos y modificados y el aviso del horario de la víspera llegan también como mensaje en HA Chat. La persona debe tener sesión iniciada en HA Chat.",
+          "chat_only": "Ya no envía notificaciones push a los móviles de arriba, solo el mensaje en HA Chat."
         }
       },
       "berechtigungen": {

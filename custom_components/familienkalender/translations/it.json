@@ -71,10 +71,14 @@
           "notify_changes": "Push per eventi nuovi e modificati",
           "lang": "Lingua delle notifiche push",
           "speak_media": "Annuncio vocale sugli altoparlanti (lettori multimediali)",
-          "speak_alexa": "Annuncio vocale su Alexa (Echo)"
+          "speak_alexa": "Annuncio vocale su Alexa (Echo)",
+          "chat": "Messaggi in HA Chat a",
+          "chat_only": "Solo tramite HA Chat (niente push)"
         },
         "data_description": {
-          "notify_changes": "Invia un messaggio push quando qualcun altro aggiunge o modifica dalla scheda un evento per questa persona (ad es. «📅 Nuovo: Dentista»). I telefoni collegati con l'account da cui è stata fatta la modifica non ricevono alcun messaggio."
+          "notify_changes": "Invia un messaggio push quando qualcun altro aggiunge o modifica dalla scheda un evento per questa persona (ad es. «📅 Nuovo: Dentista»). I telefoni collegati con l'account da cui è stata fatta la modifica non ricevono alcun messaggio.",
+          "chat": "I promemoria, gli avvisi su eventi nuovi e modificati e l'avviso dell'orario della sera prima arrivano anche come messaggio in HA Chat. La persona deve aver effettuato l'accesso a HA Chat.",
+          "chat_only": "Non invia più notifiche push ai telefoni sopra, solo il messaggio in HA Chat."
         }
       },
       "berechtigungen": {
