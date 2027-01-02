@@ -1,5 +1,19 @@
 # Changelog / Änderungsprotokoll
 
+## 3.9.1 – 02.01.2027
+
+### Behoben
+- **Editor „Heute & Morgen“:** In der Personenauswahl stand ein Kästchen ohne Beschriftung. Jetzt erscheinen dort „Haushalt“ und „🎂 Geburts- & Festtage“ und lassen sich gezielt auswählen.
+- **Karte „Heute & Morgen“:** Bei Haushaltsterminen fehlte der Name neben dem Farbpunkt, bei Geburtstagen stand ein leerer Punkt. Jetzt steht dort „Haushalt“, Geburtstage zeigen nur 🎂 und das Alter.
+- **Stundenplan-Karte:** Eine ausfallende Stunde wird nicht mehr als „läuft gerade“ hervorgehoben. In langen Ferien (z. B. Sommerferien) zeigen „Heute“ und „Jetzt“ den ersten Schultag danach statt „Schule aus“.
+- **Beide Editoren:** Leere Einträge in der Personen- bzw. Kinderauswahl werden nicht mehr gespeichert.
+
+### English
+- **“Today & tomorrow” editor:** the people list showed a checkbox without a label. It now lists “Household” and “🎂 Birthdays & occasions”, which can be selected.
+- **“Today & tomorrow” card:** household events showed a colour dot without a name, birthdays an empty dot. Household events now say “Household”, birthdays show just 🎂 and the age.
+- **Timetable card:** a cancelled lesson is no longer highlighted as running. During long holidays (e.g. summer) “today” and “now” show the first school day afterwards instead of “School's out”.
+- **Both editors:** empty entries in the people/children list are no longer saved.
+
 ## 3.9.0 – 02.01.2027
 
 ### Neu

@@ -1,5 +1,5 @@
 (() => {
-const FK_CARD_VERSION = "3.9.0";
+const FK_CARD_VERSION = "3.9.1";
 
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
 const frDay = (d) => (d === 1 ? "1er" : String(d));
@@ -4909,7 +4909,7 @@ class FamilienkalenderTodayCard extends HTMLElement {
           const title = (ev.birth_year ? "🎂 " : "") + ev.title + (ev.age != null && ev.birth_year ? ` (${ev.age})` : "");
           const names = this._cfg.show_names !== false;
           const dots = us.map((u) => `<span class="dot" style="background:${esc(u.color)}"></span>`).join("");
-          const who = names ? us.map((u) => `<span class="dot" style="background:${esc(u.color)}"></span>${esc(u.name)}`).join("&nbsp; ") : "";
+          const who = names ? us.filter((u) => !u.celebration).map((u) => `<span class="dot" style="background:${esc(u.color)}"></span>${esc(fkUName(u))}`).join("&nbsp; ") : "";
           const extra = ev.location && this._cfg.show_location !== false ? `${who ? " · " : ""}${esc(ev.location)}` : "";
           html += `<div class="ev${past ? " past" : ""}${running ? " now" : ""}"><span class="bar" style="background:${bar}"></span><span class="tm">${tm}</span><div class="tx"><div class="ti">${names ? "" : dots}${esc(title)}</div>${who || extra ? `<div class="who">${who}${extra}</div>` : ""}</div></div>`;
         }
@@ -4942,16 +4942,20 @@ class FamilienkalenderTodayCardEditor extends HTMLElement {
   async _loadUsers() {
     try {
       const cfg = await this._hass.callWS({ type: "familienkalender/config" });
-      this._names = (cfg.users || []).filter((u) => u.active !== false).map((u) => u.name);
-    } catch (_) { this._names = []; }
+      this._users = (cfg.users || []).filter((u) => u.active !== false);
+    } catch (_) { this._users = []; }
     this._render();
   }
   _schema() {
-    const names = [...new Set([...(this._names || []), ...((this._cfg.persons || []).map(String))])];
+    const S = I18N[pickLang(this._cfg.language, this._hass)] || I18N.en;
+    const opts = [];
+    const add = (value, label) => { if (value && !opts.some((o) => o.value === value)) opts.push({ value, label }); };
+    for (const u of this._users || []) add(u.name || u.id, u.name || (u.celebration ? "🎂 " + S.celebration : u.household ? S.household : u.id));
+    for (const w of [].concat(this._cfg.persons || [])) add(String(w).trim(), String(w).trim());
     return [
       { name: "title", selector: { text: {} } },
       { name: "days", selector: { number: { min: 1, max: 7, step: 1, mode: "slider" } } },
-      { name: "persons", selector: { select: { multiple: true, mode: "list", options: names.map((n) => ({ value: n, label: n })) } } },
+      { name: "persons", selector: { select: { multiple: true, mode: "list", options: opts } } },
       { name: "show_holidays", selector: { boolean: {} } },
       { name: "hide_past", selector: { boolean: {} } },
       { name: "show_location", selector: { boolean: {} } },
@@ -4976,7 +4980,7 @@ class FamilienkalenderTodayCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.schema = this._schema();
     this._form.computeLabel = (s) => labels[s.name] || s.name;
-    this._form.data = { ...FK_AG_DEFAULTS, persons: [], ...this._cfg };
+    this._form.data = { ...FK_AG_DEFAULTS, ...this._cfg, persons: [].concat(this._cfg.persons || []).filter((w) => w != null && String(w).trim()) };
   }
   _changed(v) {
     const out = { ...this._cfg };
@@ -4985,6 +4989,7 @@ class FamilienkalenderTodayCardEditor extends HTMLElement {
     if (out.days != null) out.days = Math.min(7, Math.max(1, parseInt(out.days, 10) || 2));
     if (out.days === 2) delete out.days;
     for (const k of ["title", "navigation_path"]) if (out[k] != null && !String(out[k]).trim()) delete out[k];
+    if (Array.isArray(out.persons)) out.persons = out.persons.filter((w) => w != null && String(w).trim());
     if (Array.isArray(out.persons) && !out.persons.length) delete out.persons;
     this._cfg = out;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: out }, bubbles: true, composed: true }));
@@ -5093,7 +5098,7 @@ class FamilienkalenderTimetableCard extends HTMLElement {
   async _load() {
     if (!this._hass || !this.shadowRoot) return;
     const token = (this._tok = (this._tok || 0) + 1);
-    const s = sow(fkNow()), e = addDays(s, 21);
+    const s = sow(fkNow()), e = addDays(s, 49);
     try {
       if (!this._users) this._users = ((await this._hass.callWS({ type: "familienkalender/config" })).users || []);
       const [tt, ev] = await Promise.all([
@@ -5126,7 +5131,7 @@ class FamilienkalenderTimetableCard extends HTMLElement {
   }
   _schoolDay(plan, now, subj) {
     let d = sod(now);
-    for (let k = 0; k < 21; k++, d = addDays(d, 1)) {
+    for (let k = 0; k < 42; k++, d = addDays(d, 1)) {
       if (this._free(d)) continue;
       const ls = fkTcDay(plan, d, subj, this._tt.changes);
       const real = ls.filter((l) => l.kind !== "cancel");
@@ -5146,7 +5151,7 @@ class FamilienkalenderTimetableCard extends HTMLElement {
     return [this._cfg.show_room !== false ? l.room : "", this._cfg.show_teacher === true ? l.teacher : ""].filter(Boolean).map(esc).join(" · ");
   }
   _kidHead(u, extra) {
-    return `<div class="kh"><span class="kn"><i style="background:${esc(u.color)}"></i>${esc(u.name)}</span>${extra || ""}</div>`;
+    return `<div class="kh"><span class="kn"><i style="background:${esc(u.color)}"></i>${esc(fkUName(u))}</span>${extra || ""}</div>`;
   }
   _week(u, plan, subj, now) {
     let ws = sow(now);
@@ -5166,7 +5171,7 @@ class FamilienkalenderTimetableCard extends HTMLElement {
         if (fr) { h += `<div class="c free"></div>`; return; }
         if (!l) { h += `<div class="c"></div>`; return; }
         const s = l.kind === "cancel" ? (l.orig || l.subject) : l.subject, meta = this._meta(l);
-        const isNow = ymd(d) === today && ttMin(l.start) <= nowM && ttMin(l.end) > nowM;
+        const isNow = l.kind !== "cancel" && ymd(d) === today && ttMin(l.start) <= nowM && ttMin(l.end) > nowM;
         const tag = l.kind === "cancel" ? `<em class="tag x">${esc(T.ttCancel)}</em>` : l.kind === "sub" ? `<em class="tag s">${esc(T.ttSub)}</em>` : "";
         h += `<div class="c has ${l.kind || ""} ${isNow ? "now" : ""}" style="--c:${esc(s.color)};--bg:${rgba(s.color, 0.16)}" title="${esc(s.name)}"><b>${esc(s.name)}</b>${meta ? `<small>${meta}</small>` : ""}${tag}</div>`;
       });
@@ -5184,7 +5189,7 @@ class FamilienkalenderTimetableCard extends HTMLElement {
     sd.lessons.forEach((l, i) => {
       if (i) { const g = ttMin(l.start) - ttMin(sd.lessons[i - 1].end); if (g >= 15) h += `<div class="brk">${esc(T.ttBreak(g))}</div>`; }
       const s = l.kind === "cancel" ? (l.orig || l.subject) : l.subject, meta = this._meta(l);
-      const past = isToday && ttMin(l.end) <= nowM, run = isToday && ttMin(l.start) <= nowM && ttMin(l.end) > nowM;
+      const past = isToday && ttMin(l.end) <= nowM, run = isToday && l.kind !== "cancel" && ttMin(l.start) <= nowM && ttMin(l.end) > nowM;
       const tag = l.kind === "cancel" ? ` <em class="tag x">${esc(T.ttCancel)}</em>` : l.kind === "sub" ? ` <em class="tag s">${esc(T.ttSub)}</em>` : "";
       h += `<div class="ls ${l.kind || ""}${past ? " past" : ""}${run ? " now" : ""}" style="--c:${esc(s.color)}"><span class="bar"></span><span class="tm"><b>${esc(l.start)}</b>${esc(l.end)}</span><div class="tx"><div class="su">${esc(s.name)}${tag}</div>${meta ? `<div class="mt">${meta}</div>` : ""}</div></div>`;
     });
@@ -5192,7 +5197,7 @@ class FamilienkalenderTimetableCard extends HTMLElement {
   }
   _now(u, plan, subj, now) {
     const tx = fkTcTx(), nowM = now.getHours() * 60 + now.getMinutes();
-    const who = `<span class="who"><i style="background:${esc(u.color)}"></i>${esc(u.name)}</span>`;
+    const who = `<span class="who"><i style="background:${esc(u.color)}"></i>${esc(fkUName(u))}</span>`;
     const sd = this._schoolDay(plan, now, subj);
     if (!sd) return `<div class="nw">${who}<span class="dim">${esc(tx.out)}</span></div>`;
     const real = sd.lessons.filter((l) => l.kind !== "cancel");
@@ -5243,7 +5248,7 @@ class FamilienkalenderTimetableCardEditor extends HTMLElement {
     try {
       const [cfg, tt] = await Promise.all([this._hass.callWS({ type: "familienkalender/config" }), this._hass.callWS({ type: "familienkalender/tt_get" })]);
       const ids = new Set(((tt && tt.plans) || []).map((p) => p.user));
-      this._names = (cfg.users || []).filter((u) => u.active !== false && ids.has(u.id)).map((u) => u.name);
+      this._names = (cfg.users || []).filter((u) => u.active !== false && ids.has(u.id)).map((u) => u.name || u.id);
     } catch (_) { this._names = []; }
     this._render();
   }
@@ -5259,7 +5264,7 @@ class FamilienkalenderTimetableCardEditor extends HTMLElement {
       this.appendChild(this._form);
     }
     const lang = pickLang(this._cfg.language, this._hass), tx = FK_TC_TX[lang] || FK_TC_TX.en;
-    const names = [...new Set([...(this._names || []), ...[].concat(this._cfg.persons || []).map(String)])];
+    const names = [...new Set([...(this._names || []), ...[].concat(this._cfg.persons || []).map((w) => String(w == null ? "" : w).trim())])].filter(Boolean);
     this._form.hass = this._hass;
     this._form.schema = [
       { name: "title", selector: { text: {} } },
@@ -5270,12 +5275,13 @@ class FamilienkalenderTimetableCardEditor extends HTMLElement {
       { name: "navigation_path", selector: { navigation: {} } },
     ];
     this._form.computeLabel = (s) => tx.lbl[s.name] || s.name;
-    this._form.data = { ...FK_TC_DEFAULTS, persons: [], ...this._cfg };
+    this._form.data = { ...FK_TC_DEFAULTS, ...this._cfg, persons: [].concat(this._cfg.persons || []).filter((w) => w != null && String(w).trim()) };
   }
   _changed(v) {
     const out = { ...this._cfg, ...v };
     for (const [k, d] of Object.entries(FK_TC_DEFAULTS)) if (out[k] === d) delete out[k];
     for (const k of ["title", "navigation_path"]) if (out[k] != null && !String(out[k]).trim()) delete out[k];
+    if (Array.isArray(out.persons)) out.persons = out.persons.filter((w) => w != null && String(w).trim());
     if (Array.isArray(out.persons) && !out.persons.length) delete out.persons;
     this._cfg = out;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: out }, bubbles: true, composed: true }));
