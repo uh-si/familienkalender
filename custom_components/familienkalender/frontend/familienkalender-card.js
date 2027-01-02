@@ -1,5 +1,5 @@
 (() => {
-const FK_CARD_VERSION = "3.8.0";
+const FK_CARD_VERSION = "3.9.0";
 
 const cap1 = (x) => String(x).charAt(0).toLocaleUpperCase() + String(x).slice(1);
 const frDay = (d) => (d === 1 ? "1er" : String(d));
@@ -4795,12 +4795,15 @@ ha-card { padding:12px 14px 10px; overflow:hidden; }
 .ti { font-size:.92rem; color:var(--primary-text-color); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .who { font-size:.76rem; color:var(--secondary-text-color); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px; }
 .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:3px; vertical-align:1px; }
+.ti .dot { width:8px; height:8px; margin-right:4px; vertical-align:2px; }
 .empty { font-size:.85rem; color:var(--secondary-text-color); padding:2px 0 2px 13px; }
 .err { font-size:.85rem; color:var(--error-color, #c62828); }
+ha-card.nav { cursor:pointer; }
 `;
 
 class FamilienkalenderTodayCard extends HTMLElement {
   static getStubConfig() { return {}; }
+  static getConfigElement() { return document.createElement("familienkalender-today-card-editor"); }
   setConfig(cfg) {
     this._cfg = { ...(cfg || {}) };
     this._days = Math.min(7, Math.max(1, parseInt(this._cfg.days, 10) || 2));
@@ -4860,8 +4863,8 @@ class FamilienkalenderTodayCard extends HTMLElement {
     this._render();
   }
   _match(ev) {
-    const want = this._cfg.persons;
-    if (!want || !want.length) return true;
+    const want = [].concat(this._cfg.persons || []).filter((w) => w != null && String(w).trim());
+    if (!want.length) return true;
     const ids = new Set(this._users.filter((u) => want.some((w) => String(w).toLowerCase() === String(u.name).toLowerCase() || w === u.id)).map((u) => u.id));
     return ev.users.some((u) => ids.has(u));
   }
@@ -4886,7 +4889,8 @@ class FamilienkalenderTodayCard extends HTMLElement {
           const f = this._ferien.find((x) => x._s <= d && x._e > d);
           if (f) chips += `<span class="chip fe">${esc(trName(f.name || "Ferien"))}</span>`;
         }
-        const list = this._events.filter((ev) => ev._s < dEnd && ev._e > d && this._match(ev))
+        const hidePast = this._cfg.hide_past === true;
+        const list = this._events.filter((ev) => ev._s < dEnd && ev._e > d && this._match(ev) && !(hidePast && i === 0 && !ev.all_day && ev._e <= now))
           .sort((a, b) => (b.all_day - a.all_day) || (a._s - b._s) || String(a.title).localeCompare(String(b.title)));
         html += `<div class="day"><div class="dh"><span class="dn">${esc(name)}</span><span class="dd">${esc(fmt.format(d))}</span>${chips}</div>`;
         if (!list.length) html += `<div class="empty">${esc(T.noEvents)}</div>`;
@@ -4898,22 +4902,386 @@ class FamilienkalenderTodayCard extends HTMLElement {
           if (ev.all_day) tm = `<span class="ad">${esc(T.agAllDay)}</span>`;
           else {
             const a = ev._s < d ? "…" : hm(ev._s), b = ev._e > dEnd ? "…" : hm(ev._e);
-            tm = `<b>${a}</b>${b}`;
+            tm = this._cfg.start_only === true ? `<b>${a}</b>` : `<b>${a}</b>${b}`;
           }
           const past = i === 0 && !ev.all_day && ev._e <= now;
           const running = i === 0 && !ev.all_day && ev._s <= now && ev._e > now;
           const title = (ev.birth_year ? "🎂 " : "") + ev.title + (ev.age != null && ev.birth_year ? ` (${ev.age})` : "");
-          const who = us.map((u) => `<span class="dot" style="background:${esc(u.color)}"></span>${esc(u.name)}`).join("&nbsp; ");
-          const extra = ev.location ? `${who ? " · " : ""}${esc(ev.location)}` : "";
-          html += `<div class="ev${past ? " past" : ""}${running ? " now" : ""}"><span class="bar" style="background:${bar}"></span><span class="tm">${tm}</span><div class="tx"><div class="ti">${esc(title)}</div>${who || extra ? `<div class="who">${who}${extra}</div>` : ""}</div></div>`;
+          const names = this._cfg.show_names !== false;
+          const dots = us.map((u) => `<span class="dot" style="background:${esc(u.color)}"></span>`).join("");
+          const who = names ? us.map((u) => `<span class="dot" style="background:${esc(u.color)}"></span>${esc(u.name)}`).join("&nbsp; ") : "";
+          const extra = ev.location && this._cfg.show_location !== false ? `${who ? " · " : ""}${esc(ev.location)}` : "";
+          html += `<div class="ev${past ? " past" : ""}${running ? " now" : ""}"><span class="bar" style="background:${bar}"></span><span class="tm">${tm}</span><div class="tx"><div class="ti">${names ? "" : dots}${esc(title)}</div>${who || extra ? `<div class="who">${who}${extra}</div>` : ""}</div></div>`;
         }
         html += `</div>`;
       }
     }
-    this.shadowRoot.innerHTML = `<style>${FK_AG_CSS}</style><ha-card>${html}</ha-card>`;
+    const nav = String(this._cfg.navigation_path || "").trim();
+    this.shadowRoot.innerHTML = `<style>${FK_AG_CSS}</style><ha-card class="${nav ? "nav" : ""}">${html}</ha-card>`;
+    if (nav) this.shadowRoot.querySelector("ha-card").addEventListener("click", () => {
+      try { history.pushState(null, "", nav); } catch (_) { location.assign(nav); return; }
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    });
   }
 }
 if (!customElements.get("familienkalender-today-card")) customElements.define("familienkalender-today-card", FamilienkalenderTodayCard);
+const FK_AG_LABELS = {"de": {"title": "Titel (optional)", "days": "Anzahl Tage", "persons": "Nur diese Personen (leer = alle)", "show_holidays": "Feiertage und Ferien anzeigen", "hide_past": "Vergangene Termine von heute ausblenden", "show_location": "Ort anzeigen", "show_names": "Namen der Personen anzeigen", "start_only": "Nur Beginn-Uhrzeit anzeigen", "navigation_path": "Antippen öffnet (Dashboard-Pfad, z. B. /familie)"}, "en": {"title": "Title (optional)", "days": "Number of days", "persons": "Only these people (empty = all)", "show_holidays": "Show public and school holidays", "hide_past": "Hide today's past events", "show_location": "Show location", "show_names": "Show people's names", "start_only": "Show start time only", "navigation_path": "Tap opens (dashboard path, e.g. /family)"}, "hu": {"title": "Cím (nem kötelező)", "days": "Napok száma", "persons": "Csak ezek a személyek (üres = mind)", "show_holidays": "Ünnepnapok és iskolai szünetek mutatása", "hide_past": "A mai elmúlt események elrejtése", "show_location": "Helyszín mutatása", "show_names": "Személyek nevének mutatása", "start_only": "Csak a kezdési időpont", "navigation_path": "Koppintásra megnyílik (irányítópult útvonala, pl. /csalad)"}, "es": {"title": "Título (opcional)", "days": "Número de días", "persons": "Solo estas personas (vacío = todas)", "show_holidays": "Mostrar festivos y vacaciones escolares", "hide_past": "Ocultar los eventos ya pasados de hoy", "show_location": "Mostrar lugar", "show_names": "Mostrar nombres de las personas", "start_only": "Mostrar solo la hora de inicio", "navigation_path": "Al tocar se abre (ruta del panel, p. ej. /familia)"}, "fr": {"title": "Titre (facultatif)", "days": "Nombre de jours", "persons": "Uniquement ces personnes (vide = toutes)", "show_holidays": "Afficher jours fériés et vacances scolaires", "hide_past": "Masquer les événements déjà passés aujourd'hui", "show_location": "Afficher le lieu", "show_names": "Afficher le nom des personnes", "start_only": "Afficher seulement l'heure de début", "navigation_path": "Un appui ouvre (chemin du tableau de bord, p. ex. /famille)"}, "it": {"title": "Titolo (facoltativo)", "days": "Numero di giorni", "persons": "Solo queste persone (vuoto = tutte)", "show_holidays": "Mostra festività e vacanze scolastiche", "hide_past": "Nascondi gli eventi già passati di oggi", "show_location": "Mostra luogo", "show_names": "Mostra i nomi delle persone", "start_only": "Mostra solo l'ora di inizio", "navigation_path": "Il tocco apre (percorso della plancia, es. /famiglia)"}};
+const FK_AG_DEFAULTS = { days: 2, show_holidays: true, hide_past: false, show_location: true, show_names: true, start_only: false };
+
+class FamilienkalenderTodayCardEditor extends HTMLElement {
+  setConfig(cfg) {
+    this._cfg = { ...(cfg || {}) };
+    this._render();
+  }
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+    if (first) this._loadUsers();
+  }
+  async _loadUsers() {
+    try {
+      const cfg = await this._hass.callWS({ type: "familienkalender/config" });
+      this._names = (cfg.users || []).filter((u) => u.active !== false).map((u) => u.name);
+    } catch (_) { this._names = []; }
+    this._render();
+  }
+  _schema() {
+    const names = [...new Set([...(this._names || []), ...((this._cfg.persons || []).map(String))])];
+    return [
+      { name: "title", selector: { text: {} } },
+      { name: "days", selector: { number: { min: 1, max: 7, step: 1, mode: "slider" } } },
+      { name: "persons", selector: { select: { multiple: true, mode: "list", options: names.map((n) => ({ value: n, label: n })) } } },
+      { name: "show_holidays", selector: { boolean: {} } },
+      { name: "hide_past", selector: { boolean: {} } },
+      { name: "show_location", selector: { boolean: {} } },
+      { name: "show_names", selector: { boolean: {} } },
+      { name: "start_only", selector: { boolean: {} } },
+      { name: "navigation_path", selector: { navigation: {} } },
+    ];
+  }
+  async _render() {
+    if (!this._cfg) return;
+    if (!customElements.get("ha-form")) {
+      try { if (window.loadCardHelpers) await window.loadCardHelpers(); } catch (_) {}
+      try { await Promise.race([customElements.whenDefined("ha-form"), new Promise((r) => setTimeout(r, 3000))]); } catch (_) {}
+    }
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.addEventListener("value-changed", (ev) => this._changed(ev.detail.value || {}));
+      this.appendChild(this._form);
+    }
+    const lang = pickLang(this._cfg.language, this._hass);
+    const labels = FK_AG_LABELS[lang] || FK_AG_LABELS.en;
+    this._form.hass = this._hass;
+    this._form.schema = this._schema();
+    this._form.computeLabel = (s) => labels[s.name] || s.name;
+    this._form.data = { ...FK_AG_DEFAULTS, persons: [], ...this._cfg };
+  }
+  _changed(v) {
+    const out = { ...this._cfg };
+    for (const k of Object.keys(v)) out[k] = v[k];
+    for (const [k, d] of Object.entries(FK_AG_DEFAULTS)) if (out[k] === d) delete out[k];
+    if (out.days != null) out.days = Math.min(7, Math.max(1, parseInt(out.days, 10) || 2));
+    if (out.days === 2) delete out.days;
+    for (const k of ["title", "navigation_path"]) if (out[k] != null && !String(out[k]).trim()) delete out[k];
+    if (Array.isArray(out.persons) && !out.persons.length) delete out.persons;
+    this._cfg = out;
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: out }, bubbles: true, composed: true }));
+  }
+}
+if (!customElements.get("familienkalender-today-card-editor")) customElements.define("familienkalender-today-card-editor", FamilienkalenderTodayCardEditor);
+const FK_TC_TX = {"de": {"now": "jetzt", "next": "danach", "until": "bis", "from": "ab", "brk": "Pause", "then": "dann", "out": "Schule aus", "none": "Kein Stundenplan angelegt", "name": "Familienplaner – Stundenplan", "desc": "Stundenplan eines oder mehrerer Kinder: Woche, heute oder jetzt", "views": {"week": "Woche (Raster)", "today": "Heute (Liste)", "now": "Jetzt (eine Zeile)"}, "lbl": {"title": "Titel (optional)", "view": "Ansicht", "persons": "Kinder (leer = alle mit Stundenplan)", "show_room": "Raum anzeigen", "show_teacher": "Lehrkraft anzeigen", "navigation_path": "Antippen öffnet (Dashboard-Pfad, z. B. /familie)"}}, "en": {"now": "now", "next": "next", "until": "until", "from": "from", "brk": "Break", "then": "then", "out": "School's out", "none": "No timetable set up", "name": "Family planner – Timetable", "desc": "Timetable of one or more children: week, today or now", "views": {"week": "Week (grid)", "today": "Today (list)", "now": "Now (one line)"}, "lbl": {"title": "Title (optional)", "view": "View", "persons": "Children (empty = all with a timetable)", "show_room": "Show room", "show_teacher": "Show teacher", "navigation_path": "Tap opens (dashboard path, e.g. /family)"}}, "hu": {"now": "most", "next": "utána", "until": "eddig:", "from": "ettől:", "brk": "Szünet", "then": "aztán", "out": "Vége a tanításnak", "none": "Nincs órarend", "name": "Családi tervező – Órarend", "desc": "Egy vagy több gyerek órarendje: hét, ma vagy most", "views": {"week": "Hét (rács)", "today": "Ma (lista)", "now": "Most (egy sor)"}, "lbl": {"title": "Cím (nem kötelező)", "view": "Nézet", "persons": "Gyerekek (üres = mindenki, akinek van órarendje)", "show_room": "Terem mutatása", "show_teacher": "Tanár mutatása", "navigation_path": "Koppintásra megnyílik (irányítópult útvonala, pl. /csalad)"}}, "es": {"now": "ahora", "next": "después", "until": "hasta", "from": "desde", "brk": "Recreo", "then": "luego", "out": "Fin de las clases", "none": "No hay horario creado", "name": "Planificador familiar – Horario escolar", "desc": "Horario de uno o varios niños: semana, hoy o ahora", "views": {"week": "Semana (cuadrícula)", "today": "Hoy (lista)", "now": "Ahora (una línea)"}, "lbl": {"title": "Título (opcional)", "view": "Vista", "persons": "Niños (vacío = todos con horario)", "show_room": "Mostrar aula", "show_teacher": "Mostrar profesor/a", "navigation_path": "Al tocar se abre (ruta del panel, p. ej. /familia)"}}, "fr": {"now": "maintenant", "next": "ensuite", "until": "jusqu'à", "from": "dès", "brk": "Récréation", "then": "puis", "out": "Fin des cours", "none": "Aucun emploi du temps", "name": "Planificateur familial – Emploi du temps", "desc": "Emploi du temps d'un ou plusieurs enfants : semaine, aujourd'hui ou maintenant", "views": {"week": "Semaine (grille)", "today": "Aujourd'hui (liste)", "now": "Maintenant (une ligne)"}, "lbl": {"title": "Titre (facultatif)", "view": "Vue", "persons": "Enfants (vide = tous ceux qui ont un emploi du temps)", "show_room": "Afficher la salle", "show_teacher": "Afficher l'enseignant", "navigation_path": "Un appui ouvre (chemin du tableau de bord, p. ex. /famille)"}}, "it": {"now": "ora", "next": "poi", "until": "fino alle", "from": "dalle", "brk": "Intervallo", "then": "poi", "out": "Scuola finita", "none": "Nessun orario creato", "name": "Pianificatore familiare – Orario scolastico", "desc": "Orario di uno o più bambini: settimana, oggi o adesso", "views": {"week": "Settimana (griglia)", "today": "Oggi (elenco)", "now": "Adesso (una riga)"}, "lbl": {"title": "Titolo (facoltativo)", "view": "Vista", "persons": "Bambini (vuoto = tutti con un orario)", "show_room": "Mostra aula", "show_teacher": "Mostra insegnante", "navigation_path": "Il tocco apre (percorso della plancia, es. /famiglia)"}}};
+const fkTcTx = () => FK_TC_TX[LANG] || FK_TC_TX.en;
+const FK_TC_CSS = `
+:host { display:block; }
+ha-card { padding:12px 14px 10px; overflow:hidden; }
+ha-card.nav { cursor:pointer; }
+.ttl { font-size:1.05rem; font-weight:600; color:var(--primary-text-color); margin:0 0 8px; }
+.kid + .kid { margin-top:12px; padding-top:10px; border-top:1px solid var(--divider-color, rgba(127,127,127,.25)); }
+.kh { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; margin-bottom:6px; }
+.kn { font-weight:700; font-size:.95rem; color:var(--primary-text-color); display:inline-flex; align-items:center; gap:6px; }
+.kn i { width:9px; height:9px; border-radius:50%; display:inline-block; }
+.kd { font-size:.85rem; color:var(--secondary-text-color); }
+.chip { font-size:.72rem; line-height:1.5; padding:0 7px; border-radius:9px; background:rgba(127,127,127,.15); color:var(--secondary-text-color); white-space:nowrap; }
+.chip.free { background:rgba(67,160,71,.15); color:var(--success-color, #2e7d32); }
+.grid { display:grid; gap:3px; font-size:.78rem; }
+.gh { text-align:center; font-weight:600; color:var(--secondary-text-color); padding:2px 0; border-radius:6px; }
+.gh.today { color:var(--primary-color); background:rgba(3,169,244,.12); }
+.gp { color:var(--secondary-text-color); font-size:.7rem; line-height:1.15; padding:3px 2px 0 0; text-align:right; font-variant-numeric:tabular-nums; }
+.gp b { display:block; color:var(--primary-text-color); font-size:.78rem; }
+.c { border-radius:6px; padding:3px 5px; min-height:30px; overflow:hidden; border-left:3px solid transparent; }
+.c.has { background:var(--bg); border-left-color:var(--c); }
+.c b { display:block; font-weight:600; color:var(--primary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.c small { display:block; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.68rem; }
+.c.cancel b { text-decoration:line-through; opacity:.6; }
+.c.now { box-shadow:0 0 0 2px var(--primary-color); }
+.c.free { background:rgba(67,160,71,.08); }
+.tag { display:inline-block; font-style:normal; font-size:.64rem; font-weight:600; padding:0 5px; border-radius:7px; margin-top:1px; }
+.tag.x { background:rgba(229,57,53,.15); color:var(--error-color, #c62828); }
+.tag.s { background:rgba(251,140,0,.18); color:#e65100; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px 16px; }
+.cols .kid + .kid { margin-top:0; padding-top:0; border-top:0; }
+.ls { display:flex; gap:9px; align-items:stretch; padding:3px 0; }
+.ls.past { opacity:.45; }
+.ls .bar { width:4px; border-radius:2px; flex:none; background:var(--c); }
+.ls .tm { width:44px; flex:none; font-size:.78rem; line-height:1.25; color:var(--secondary-text-color); font-variant-numeric:tabular-nums; }
+.ls .tm b { display:block; color:var(--primary-text-color); font-weight:600; }
+.ls.now .tm b { color:var(--primary-color); }
+.ls .tx { min-width:0; flex:1; }
+.ls .su { font-size:.9rem; color:var(--primary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ls.cancel .su { text-decoration:line-through; opacity:.6; }
+.ls .mt { font-size:.74rem; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.brk { font-size:.7rem; color:var(--secondary-text-color); padding:1px 0 1px 13px; }
+.nw { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:.9rem; color:var(--primary-text-color); line-height:1.35; }
+.nw + .nw { border-top:1px solid var(--divider-color, rgba(127,127,127,.2)); padding-top:6px; margin-top:3px; }
+.nw .who { font-weight:700; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.nw .who i { width:9px; height:9px; border-radius:50%; display:inline-block; }
+.nw .sj { font-weight:600; }
+.nw .dim { color:var(--secondary-text-color); }
+.empty { font-size:.85rem; color:var(--secondary-text-color); }
+`;
+const fkTcDay = (plan, day, subj, changes, week) => {
+  const wd = (day.getDay() + 6) % 7;
+  if (!plan || wd >= plan.days) return [];
+  const cells = plan.lessons[week || ttWeekType(plan, day)] || {}, key = ymd(day), ch = {};
+  (changes || []).forEach((c) => { if (c.plan === plan.id && c.date === key) ch[c.p] = c; });
+  return plan.periods.map((per, i) => {
+    const cell = cells[`${wd}-${i}`], c = ch[i], sub = c && c.kind === "sub";
+    if (!cell && !sub) return null;
+    const subject = subj.get(sub && c.s ? c.s : cell && cell.s) || null;
+    if (!subject) return null;
+    return { p: i, start: per.start, end: per.end, subject, orig: cell ? subj.get(cell.s) || null : null,
+      room: (sub && c.r) || (cell && cell.r) || "", teacher: (cell && cell.t) || "", kind: c ? c.kind : null };
+  }).filter(Boolean);
+};
+
+class FamilienkalenderTimetableCard extends HTMLElement {
+  static getStubConfig() { return {}; }
+  static getConfigElement() { return document.createElement("familienkalender-timetable-card-editor"); }
+  setConfig(cfg) {
+    this._cfg = { ...(cfg || {}) };
+    if (this._hass && this.shadowRoot) this._load();
+  }
+  getCardSize() { return this._cfg && this._cfg.view === "now" ? 1 : 6; }
+  getGridOptions() { return this._cfg && this._cfg.view === "week" ? { columns: 12, min_columns: 6, rows: "auto" } : { columns: 6, min_columns: 3, rows: "auto" }; }
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    const lang = pickLang(this._cfg && this._cfg.language, hass);
+    if (lang !== LANG) setLang(lang);
+    if (first) this._init();
+  }
+  connectedCallback() { if (this._hass && !this._unsub) this._init(); }
+  disconnectedCallback() {
+    if (this._unsub) { try { Promise.resolve(this._unsub).then((u) => typeof u === "function" && u()); } catch (_) {} this._unsub = null; }
+    clearInterval(this._tick); this._tick = null;
+  }
+  _init() {
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    if (this._unsub || !this._hass) return;
+    try {
+      this._unsub = this._hass.connection.subscribeMessage((msg) => {
+        if (msg && msg.config_changed) this._users = null;
+        this._load();
+      }, { type: "familienkalender/subscribe" });
+    } catch (_) { this._unsub = null; }
+    clearInterval(this._tick);
+    this._tick = setInterval(() => { if (ymd(fkNow()) !== this._dayKey) this._load(); else this._render(); }, 60000);
+    this._load();
+  }
+  async _load() {
+    if (!this._hass || !this.shadowRoot) return;
+    const token = (this._tok = (this._tok || 0) + 1);
+    const s = sow(fkNow()), e = addDays(s, 21);
+    try {
+      if (!this._users) this._users = ((await this._hass.callWS({ type: "familienkalender/config" })).users || []);
+      const [tt, ev] = await Promise.all([
+        this._hass.callWS({ type: "familienkalender/tt_get" }),
+        this._hass.callWS({ type: "familienkalender/events", start: ymd(s), end: ymd(e) }),
+      ]);
+      if (token !== this._tok) return;
+      this._dayKey = ymd(fkNow());
+      this._tt = tt && Array.isArray(tt.plans) ? tt : { plans: [], subjects: [], changes: [] };
+      this._hol = new Map((ev.holidays || []).map((h) => [h.date, h.name]));
+      this._fer = (ev.school_holidays || []).map((f) => ({ ...f, _s: parseYmd(f.start), _e: addDays(parseYmd(f.end), 1) }));
+      this._error = null;
+    } catch (err) {
+      if (token !== this._tok) return;
+      this._error = T.loadFail;
+    }
+    this._render();
+  }
+  _free(day) {
+    const h = this._hol && this._hol.get(ymd(day));
+    if (h) return trName(h);
+    const f = (this._fer || []).find((x) => x._s <= day && x._e > day);
+    return f ? trName(f.name || "Ferien") : null;
+  }
+  _plans() {
+    const want = [].concat(this._cfg.persons || []).filter((w) => w != null && String(w).trim()).map((w) => String(w).toLowerCase());
+    const plans = (this._tt && this._tt.plans) || [];
+    return (this._users || []).filter((u) => u.active !== false && (!want.length || want.includes(String(u.name).toLowerCase()) || want.includes(String(u.id).toLowerCase())))
+      .map((u) => ({ u, plan: plans.find((p) => p.user === u.id) })).filter((x) => x.plan);
+  }
+  _schoolDay(plan, now, subj) {
+    let d = sod(now);
+    for (let k = 0; k < 21; k++, d = addDays(d, 1)) {
+      if (this._free(d)) continue;
+      const ls = fkTcDay(plan, d, subj, this._tt.changes);
+      const real = ls.filter((l) => l.kind !== "cancel");
+      if (!real.length) continue;
+      if (k === 0 && ttMin(real[real.length - 1].end) <= now.getHours() * 60 + now.getMinutes()) continue;
+      return { day: d, lessons: ls };
+    }
+    return null;
+  }
+  _dayLabel(d) {
+    const base = sod(fkNow()), diff = Math.round((d - base) / 86400000);
+    const loc = { de: "de-DE", en: "en-GB", hu: "hu-HU", es: "es-ES", fr: "fr-FR", it: "it-IT" }[LANG] || "en-GB";
+    const date = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short" }).format(d);
+    return [diff === 0 ? T.today : diff === 1 ? T.agTomorrow : new Intl.DateTimeFormat(loc, { weekday: "long" }).format(d), date];
+  }
+  _meta(l) {
+    return [this._cfg.show_room !== false ? l.room : "", this._cfg.show_teacher === true ? l.teacher : ""].filter(Boolean).map(esc).join(" · ");
+  }
+  _kidHead(u, extra) {
+    return `<div class="kh"><span class="kn"><i style="background:${esc(u.color)}"></i>${esc(u.name)}</span>${extra || ""}</div>`;
+  }
+  _week(u, plan, subj, now) {
+    let ws = sow(now);
+    if ((now.getDay() + 6) % 7 >= plan.days) ws = addDays(ws, 7);
+    const wk = ttWeekType(plan, ws), loc = { de: "de-DE", en: "en-GB", hu: "hu-HU", es: "es-ES", fr: "fr-FR", it: "it-IT" }[LANG] || "en-GB";
+    const wdf = new Intl.DateTimeFormat(loc, { weekday: "short" }), nowM = now.getHours() * 60 + now.getMinutes(), today = ymd(now);
+    const days = Array.from({ length: plan.days }, (_, i) => addDays(ws, i));
+    const lessons = days.map((d) => fkTcDay(plan, d, subj, this._tt.changes));
+    const lastP = Math.max(-1, ...lessons.flat().map((l) => l.p));
+    let h = `<div class="grid" style="grid-template-columns:38px repeat(${plan.days}, minmax(0,1fr))"><div></div>`;
+    days.forEach((d) => { h += `<div class="gh ${ymd(d) === today ? "today" : ""}">${esc(wdf.format(d))}</div>`; });
+    for (let p = 0; p <= lastP; p++) {
+      const per = plan.periods[p];
+      h += `<div class="gp"><b>${p + 1}</b>${esc(per.start)}</div>`;
+      days.forEach((d, i) => {
+        const fr = this._free(d), l = lessons[i].find((x) => x.p === p);
+        if (fr) { h += `<div class="c free"></div>`; return; }
+        if (!l) { h += `<div class="c"></div>`; return; }
+        const s = l.kind === "cancel" ? (l.orig || l.subject) : l.subject, meta = this._meta(l);
+        const isNow = ymd(d) === today && ttMin(l.start) <= nowM && ttMin(l.end) > nowM;
+        const tag = l.kind === "cancel" ? `<em class="tag x">${esc(T.ttCancel)}</em>` : l.kind === "sub" ? `<em class="tag s">${esc(T.ttSub)}</em>` : "";
+        h += `<div class="c has ${l.kind || ""} ${isNow ? "now" : ""}" style="--c:${esc(s.color)};--bg:${rgba(s.color, 0.16)}" title="${esc(s.name)}"><b>${esc(s.name)}</b>${meta ? `<small>${meta}</small>` : ""}${tag}</div>`;
+      });
+    }
+    h += `</div>`;
+    const fr = days.map((d) => this._free(d)).find(Boolean);
+    const chips = `${plan.ab ? `<span class="chip">${esc(T.ttWeekN(wk))}</span>` : ""}${fr ? `<span class="chip free">${esc(fr)}</span>` : ""}`;
+    return `<div class="kid">${this._kidHead(u, chips)}${h}</div>`;
+  }
+  _today(u, plan, subj, now) {
+    const sd = this._schoolDay(plan, now, subj);
+    if (!sd) return `<div class="kid">${this._kidHead(u)}<div class="empty">${esc(fkTcTx().out)}</div></div>`;
+    const [name, date] = this._dayLabel(sd.day), isToday = ymd(sd.day) === ymd(now), nowM = now.getHours() * 60 + now.getMinutes();
+    let h = "";
+    sd.lessons.forEach((l, i) => {
+      if (i) { const g = ttMin(l.start) - ttMin(sd.lessons[i - 1].end); if (g >= 15) h += `<div class="brk">${esc(T.ttBreak(g))}</div>`; }
+      const s = l.kind === "cancel" ? (l.orig || l.subject) : l.subject, meta = this._meta(l);
+      const past = isToday && ttMin(l.end) <= nowM, run = isToday && ttMin(l.start) <= nowM && ttMin(l.end) > nowM;
+      const tag = l.kind === "cancel" ? ` <em class="tag x">${esc(T.ttCancel)}</em>` : l.kind === "sub" ? ` <em class="tag s">${esc(T.ttSub)}</em>` : "";
+      h += `<div class="ls ${l.kind || ""}${past ? " past" : ""}${run ? " now" : ""}" style="--c:${esc(s.color)}"><span class="bar"></span><span class="tm"><b>${esc(l.start)}</b>${esc(l.end)}</span><div class="tx"><div class="su">${esc(s.name)}${tag}</div>${meta ? `<div class="mt">${meta}</div>` : ""}</div></div>`;
+    });
+    return `<div class="kid">${this._kidHead(u, `<span class="kd">${esc(name)} · ${esc(date)}</span>`)}${h}</div>`;
+  }
+  _now(u, plan, subj, now) {
+    const tx = fkTcTx(), nowM = now.getHours() * 60 + now.getMinutes();
+    const who = `<span class="who"><i style="background:${esc(u.color)}"></i>${esc(u.name)}</span>`;
+    const sd = this._schoolDay(plan, now, subj);
+    if (!sd) return `<div class="nw">${who}<span class="dim">${esc(tx.out)}</span></div>`;
+    const real = sd.lessons.filter((l) => l.kind !== "cancel");
+    const room = (l) => (this._cfg.show_room !== false && l.room ? ` <span class="dim">${esc(l.room)}</span>` : "");
+    const sj = (l) => `<span class="sj">${esc(l.subject.name)}</span>`;
+    if (ymd(sd.day) === ymd(now)) {
+      const cur = real.find((l) => ttMin(l.start) <= nowM && ttMin(l.end) > nowM);
+      const nxt = real.find((l) => ttMin(l.start) > nowM);
+      if (cur) return `<div class="nw">${who}<span>${esc(tx.now)} ${sj(cur)}${room(cur)} <span class="dim">${esc(tx.until)} ${esc(cur.end)}</span>${nxt ? ` · <span class="dim">${esc(tx.next)}</span> ${esc(nxt.subject.name)}` : ""}</span></div>`;
+      if (nxt && real.some((l) => ttMin(l.end) <= nowM)) return `<div class="nw">${who}<span><span class="dim">${esc(tx.brk)} · ${esc(tx.then)}</span> ${sj(nxt)}${room(nxt)} <span class="dim">${esc(tx.from)} ${esc(nxt.start)}</span></span></div>`;
+      if (nxt) return `<div class="nw">${who}<span><span class="dim">${esc(T.today)} ${esc(tx.from)} ${esc(nxt.start)}:</span> ${sj(nxt)}${room(nxt)}</span></div>`;
+    }
+    const f = real[0], [name] = this._dayLabel(sd.day);
+    return `<div class="nw">${who}<span><span class="dim">${esc(tx.out)} · ${esc(name)} ${esc(tx.from)} ${esc(f.start)}:</span> ${sj(f)}${room(f)}</span></div>`;
+  }
+  _render() {
+    if (!this.shadowRoot) return;
+    const nav = String(this._cfg.navigation_path || "").trim();
+    let html = this._cfg.title ? `<div class="ttl">${esc(this._cfg.title)}</div>` : "";
+    if (this._error) html += `<div class="empty">${esc(this._error)}</div>`;
+    else if (this._tt) {
+      const kids = this._plans(), now = fkNow(), view = ["week", "today", "now"].includes(this._cfg.view) ? this._cfg.view : "today";
+      const subj = new Map((this._tt.subjects || []).map((x) => [x.id, x]));
+      if (!kids.length) html += `<div class="empty">${esc(fkTcTx().none)}</div>`;
+      else if (view === "week") html += kids.map(({ u, plan }) => this._week(u, plan, subj, now)).join("");
+      else if (view === "now") html += kids.map(({ u, plan }) => this._now(u, plan, subj, now)).join("");
+      else html += `<div class="cols">${kids.map(({ u, plan }) => this._today(u, plan, subj, now)).join("")}</div>`;
+    }
+    this.shadowRoot.innerHTML = `<style>${FK_TC_CSS}</style><ha-card class="${nav ? "nav" : ""}">${html}</ha-card>`;
+    if (nav) this.shadowRoot.querySelector("ha-card").addEventListener("click", () => {
+      try { history.pushState(null, "", nav); } catch (_) { location.assign(nav); return; }
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    });
+  }
+}
+if (!customElements.get("familienkalender-timetable-card")) customElements.define("familienkalender-timetable-card", FamilienkalenderTimetableCard);
+
+const FK_TC_DEFAULTS = { view: "today", show_room: true, show_teacher: false };
+class FamilienkalenderTimetableCardEditor extends HTMLElement {
+  setConfig(cfg) { this._cfg = { ...(cfg || {}) }; this._render(); }
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+    if (first) this._loadUsers();
+  }
+  async _loadUsers() {
+    try {
+      const [cfg, tt] = await Promise.all([this._hass.callWS({ type: "familienkalender/config" }), this._hass.callWS({ type: "familienkalender/tt_get" })]);
+      const ids = new Set(((tt && tt.plans) || []).map((p) => p.user));
+      this._names = (cfg.users || []).filter((u) => u.active !== false && ids.has(u.id)).map((u) => u.name);
+    } catch (_) { this._names = []; }
+    this._render();
+  }
+  async _render() {
+    if (!this._cfg) return;
+    if (!customElements.get("ha-form")) {
+      try { if (window.loadCardHelpers) await window.loadCardHelpers(); } catch (_) {}
+      try { await Promise.race([customElements.whenDefined("ha-form"), new Promise((r) => setTimeout(r, 3000))]); } catch (_) {}
+    }
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.addEventListener("value-changed", (ev) => this._changed(ev.detail.value || {}));
+      this.appendChild(this._form);
+    }
+    const lang = pickLang(this._cfg.language, this._hass), tx = FK_TC_TX[lang] || FK_TC_TX.en;
+    const names = [...new Set([...(this._names || []), ...[].concat(this._cfg.persons || []).map(String)])];
+    this._form.hass = this._hass;
+    this._form.schema = [
+      { name: "title", selector: { text: {} } },
+      { name: "view", selector: { select: { mode: "list", options: ["week", "today", "now"].map((v) => ({ value: v, label: tx.views[v] })) } } },
+      { name: "persons", selector: { select: { multiple: true, mode: "list", options: names.map((n) => ({ value: n, label: n })) } } },
+      { name: "show_room", selector: { boolean: {} } },
+      { name: "show_teacher", selector: { boolean: {} } },
+      { name: "navigation_path", selector: { navigation: {} } },
+    ];
+    this._form.computeLabel = (s) => tx.lbl[s.name] || s.name;
+    this._form.data = { ...FK_TC_DEFAULTS, persons: [], ...this._cfg };
+  }
+  _changed(v) {
+    const out = { ...this._cfg, ...v };
+    for (const [k, d] of Object.entries(FK_TC_DEFAULTS)) if (out[k] === d) delete out[k];
+    for (const k of ["title", "navigation_path"]) if (out[k] != null && !String(out[k]).trim()) delete out[k];
+    if (Array.isArray(out.persons) && !out.persons.length) delete out.persons;
+    this._cfg = out;
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: out }, bubbles: true, composed: true }));
+  }
+}
+if (!customElements.get("familienkalender-timetable-card-editor")) customElements.define("familienkalender-timetable-card-editor", FamilienkalenderTimetableCardEditor);
 
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "familienkalender-card")) {
@@ -4922,5 +5290,8 @@ if (!window.customCards.some((c) => c.type === "familienkalender-card")) {
 }
 if (!window.customCards.some((c) => c.type === "familienkalender-today-card")) {
   window.customCards.push({ type: "familienkalender-today-card", name: { de: "Familienplaner – Heute & Morgen", en: "Family planner – Today & tomorrow", hu: "Családi tervező – Ma és holnap", es: "Planificador familiar – Hoy y mañana", fr: "Planificateur familial – Aujourd'hui et demain", it: "Pianificatore familiare – Oggi e domani" }[pickLang(null, null)], description: { de: "Kompakte Übersicht der Termine von heute und morgen", en: "Compact overview of today's and tomorrow's events", hu: "A mai és a holnapi események tömör áttekintése", es: "Resumen compacto de los eventos de hoy y de mañana", fr: "Aperçu compact des événements d'aujourd'hui et de demain", it: "Panoramica compatta degli eventi di oggi e di domani" }[pickLang(null, null)], preview: true });
+}
+if (!window.customCards.some((c) => c.type === "familienkalender-timetable-card")) {
+  window.customCards.push({ type: "familienkalender-timetable-card", name: { de: "Familienplaner – Stundenplan", en: "Family planner – Timetable", hu: "Családi tervező – Órarend", es: "Planificador familiar – Horario escolar", fr: "Planificateur familial – Emploi du temps", it: "Pianificatore familiare – Orario scolastico" }[pickLang(null, null)], description: { de: "Stundenplan eines oder mehrerer Kinder: Woche, heute oder jetzt", en: "Timetable of one or more children: week, today or now", hu: "Egy vagy több gyerek órarendje: hét, ma vagy most", es: "Horario de uno o varios niños: semana, hoy o ahora", fr: "Emploi du temps d'un ou plusieurs enfants : semaine, aujourd'hui ou maintenant", it: "Orario di uno o più bambini: settimana, oggi o adesso" }[pickLang(null, null)], preview: true });
 }
 })();

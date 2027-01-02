@@ -1,5 +1,21 @@
 # Changelog / Änderungsprotokoll
 
+## 3.9.0 – 02.01.2027
+
+### Neu
+- **Stundenplan-Karte „Familienplaner – Stundenplan“** (`custom:familienkalender-timetable-card`) mit drei Ansichten: **Woche** (Raster in Fachfarben, heute und laufende Stunde hervorgehoben, A/B-Woche und Ferien als Hinweis), **Heute** (Liste mit Pausen, Ausfällen und Vertretungen; nach Schulschluss, am Wochenende und in den Ferien automatisch der nächste Schultag) und **Jetzt** (eine Zeile pro Kind: „jetzt Mathe bis 09:35 · danach Deutsch“, in der Pause „Pause · dann …“). Für ein oder mehrere Kinder, Raum und Lehrkraft ein-/ausblendbar.
+- **Visueller Editor** für die Karten „Heute & Morgen“ und „Stundenplan“ – alle Einstellungen per Klick, Personen bzw. Kinder aus einer Auswahlliste.
+- **Karte „Heute & Morgen“:** neue Einstellungen „Vergangene Termine ausblenden“, „Ort anzeigen“, „Namen anzeigen“ (sonst nur Farbpunkte vor dem Titel), „Nur Beginn-Uhrzeit“.
+- **Beide Karten:** „Antippen öffnet“ ein Dashboard deiner Wahl, z. B. den großen Familienplaner.
+- **Handbücher:** beide Karten in allen sechs Handbüchern beschrieben (Kapitel 5 und 12).
+
+### English
+- **Timetable card “Family planner – Timetable”** (`custom:familienkalender-timetable-card`) with three views: **week** (grid in subject colours, today and the current period highlighted, week A/B and holidays shown), **today** (list with breaks, cancellations and substitutions; after school, at weekends and in the holidays it switches to the next school day) and **now** (one line per child: “now Maths until 09:35 · next German”, during breaks “Break · then …”). For one or more children, room and teacher can be shown or hidden.
+- **Visual editor** for the “Today & tomorrow” and “Timetable” cards – all settings by click, people/children from a list.
+- **“Today & tomorrow” card:** new settings “hide past events”, “show location”, “show names” (otherwise colour dots before the title), “start time only”.
+- **Both cards:** “tap opens” a dashboard of your choice, e.g. the full family planner.
+- **Manuals:** both cards described in all six manuals (chapters 5 and 12).
+
 ## 3.8.0 – 02.01.2027
 
 ### Neu

@@ -34,6 +34,8 @@
 - **ICS-Import/-Export** und wöchentliche Sicherung.
 - **Kalender abonnieren** (nur lesen): Müllabfuhr, Schul- oder Vereinskalender, freigegebene Google- oder iCloud-Kalender über ihren ICS-/webcal-Link, **andere Kalender aus Home Assistant** (z. B. Klassenarbeiten aus *Schulmanager Online*, Google, *Waste Collection Schedule*) oder eine **ICS-Datei** (hochladen oder unter `/config`, `/share`, `/media` ablegen) – automatisch aktuell, mit eigener Erinnerung.
 - **Kleine Karte „Heute & Morgen“:** zeigt kompakt nur die Termine von heute und morgen – ideal für schmale Spalten oder das Handy-Dashboard.
+- **Stundenplan-Karte:** nur der Stundenplan eines oder mehrerer Kinder – als Woche, als Liste für heute oder in einer Zeile „jetzt … danach …“.
+- **Visueller Editor** für beide kleinen Karten – alle Einstellungen per Klick, ohne YAML.
 - **Sensoren für Automationen:** nächster Termin je Person, Termine heute/morgen, Schulbeginn und Schulschluss heute/morgen je Kind.
 - **Sprachassistent (Assist):** *„Was steht morgen an?“*, *„Wann hat Lena morgen Schluss?“*, *„Wann ist der nächste Elternabend?“* – in allen sechs Sprachen.
 - **Sechs Sprachen:** Deutsch, Englisch, Ungarisch, Spanisch, Französisch und Italienisch – automatisch je Gerät; Push-Nachrichten und Ansagen je Person.
@@ -85,14 +87,32 @@ animation_speed: slow   # Tempo der Animationen: slow (Standard) | normal | fast
 ```
 
 ### Kleine Karte „Heute & Morgen“
-Im Dashboard über **Karte hinzufügen** → *Familienplaner – Heute & Morgen*. Sie zeigt die Termine von heute und morgen mit Uhrzeit, Personen und Ort, dazu Feiertage und Ferien; vergangene Termine werden abgeblendet, laufende hervorgehoben.
+Im Dashboard über **Karte hinzufügen** → *Familienplaner – Heute & Morgen*. Sie zeigt die Termine von heute und morgen mit Uhrzeit, Personen und Ort, dazu Feiertage und Ferien; vergangene Termine werden abgeblendet, laufende hervorgehoben. Alle Einstellungen gibt es im visuellen Editor der Karte, oder per YAML:
 
 ```yaml
 type: custom:familienkalender-today-card
-days: 3               # Anzahl Tage (1–7, Standard 2)
-persons: [Lena, Max]  # nur Termine dieser Personen
-title: Familie        # Überschrift
-show_holidays: false  # Feiertage/Ferien ausblenden
+days: 3                  # Anzahl Tage (1–7, Standard 2)
+persons: [Lena, Max]     # nur Termine dieser Personen
+title: Familie           # Überschrift
+show_holidays: false     # Feiertage/Ferien ausblenden
+hide_past: true          # vergangene Termine von heute ausblenden
+show_location: false     # Ort ausblenden
+show_names: false        # nur Farbpunkte statt Namen
+start_only: true         # nur Beginn-Uhrzeit
+navigation_path: /familie  # Antippen öffnet dieses Dashboard
+```
+
+### Stundenplan-Karte
+Im Dashboard über **Karte hinzufügen** → *Familienplaner – Stundenplan*. Drei Ansichten: **Woche** (Raster in Fachfarben), **Heute** (Liste mit Pausen, Ausfällen und Vertretungen; nach Schulschluss automatisch der nächste Schultag) und **Jetzt** (eine Zeile pro Kind: „jetzt Mathe bis 09:35 · danach Deutsch“). Einstellbar im visuellen Editor oder per YAML:
+
+```yaml
+type: custom:familienkalender-timetable-card
+view: week               # week | today (Standard) | now
+persons: [Lena, Max]     # Kinder (leer = alle mit Stundenplan)
+title: Stundenplan       # Überschrift
+show_room: false         # Raum ausblenden
+show_teacher: true       # Lehrkraft anzeigen
+navigation_path: /familie  # Antippen öffnet dieses Dashboard
 ```
 
 ## Datenschutz & Internetzugriff
@@ -148,6 +168,8 @@ Dies ist ein Community-Projekt. Es wird nicht vom Home-Assistant-Projekt erstell
 - **ICS import and export**, automatic weekly ICS backup.
 - **Subscribe to calendars** (read-only): waste collection, school or club calendars, shared Google or iCloud calendars via their ICS/webcal link, **other calendars in Home Assistant** (e.g. tests from *Schulmanager Online*, Google, *Waste Collection Schedule*) or an **ICS file** (upload it or place it in `/config`, `/share`, `/media`) – refreshed automatically, with their own reminder.
 - **Small “Today & tomorrow” card:** a compact list of just today's and tomorrow's events – ideal for narrow columns or the phone dashboard.
+- **Timetable card:** just the timetable of one or more children – as a week, as a list for today or in one line “now … next …”.
+- **Visual editor** for both small cards – all settings by click, no YAML.
 - **Sensors for automations:** next event per person, events today/tomorrow, school start and end today/tomorrow per child.
 - **Voice assistant (Assist):** *“What's on tomorrow?”*, *“When does Lena finish school?”*, *“When is the next parents' evening?”* – in all six languages.
 - **Six languages:** English, German, Hungarian, Spanish, French and Italian – chosen automatically per device; push notifications and announcements per person.
@@ -199,14 +221,32 @@ animation_speed: slow   # animation speed: slow (default) | normal | fast
 ```
 
 #### Small “Today & tomorrow” card
-In the dashboard via **Add card** → *Family planner – Today & tomorrow*. It lists today's and tomorrow's events with time, people and location, plus holidays and school holidays; past events are dimmed, running ones highlighted.
+In the dashboard via **Add card** → *Family planner – Today & tomorrow*. It lists today's and tomorrow's events with time, people and location, plus holidays and school holidays; past events are dimmed, running ones highlighted. All settings are available in the card's visual editor, or via YAML:
 
 ```yaml
 type: custom:familienkalender-today-card
-days: 3               # number of days (1–7, default 2)
-persons: [Lena, Max]  # only events of these people
-title: Family         # heading
-show_holidays: false  # hide public/school holidays
+days: 3                  # number of days (1–7, default 2)
+persons: [Lena, Max]     # only events of these people
+title: Family            # heading
+show_holidays: false     # hide public/school holidays
+hide_past: true          # hide today's past events
+show_location: false     # hide location
+show_names: false        # colour dots only, no names
+start_only: true         # start time only
+navigation_path: /family   # tap opens this dashboard
+```
+
+#### Timetable card
+In the dashboard via **Add card** → *Family planner – Timetable*. Three views: **week** (grid in subject colours), **today** (list with breaks, cancellations and substitutions; after school it switches to the next school day) and **now** (one line per child: “now Maths until 09:35 · next German”). Set in the visual editor or via YAML:
+
+```yaml
+type: custom:familienkalender-timetable-card
+view: week               # week | today (default) | now
+persons: [Lena, Max]     # children (empty = all with a timetable)
+title: Timetable         # heading
+show_room: false         # hide room
+show_teacher: true       # show teacher
+navigation_path: /family   # tap opens this dashboard
 ```
 
 ### Privacy & internet access
@@ -250,7 +290,7 @@ This is a community project. It is not made, tested or supported by the Home Ass
 - **Push al añadir o cambiar eventos** y **calendario en el móvil** mediante un enlace de suscripción por persona (solo lectura).
 - **Horario escolar** para cada niño, con semanas A/B, clases suprimidas, sustituciones y recordatorio la tarde anterior.
 - **Asistente de voz (Assist):** *«¿Qué hay mañana?»*, *«¿A qué hora sale Lena del colegio?»*.
-- Modo tableta de pared, permisos por cuenta, importación y exportación ICS, impresión y PDF, suscripción a calendarios (enlace, archivo ICS u otro calendario de Home Assistant), sensores y una tarjeta pequeña **«Hoy y mañana»**.
+- Modo tableta de pared, permisos por cuenta, importación y exportación ICS, impresión y PDF, suscripción a calendarios (enlace, archivo ICS u otro calendario de Home Assistant), sensores y tarjetas pequeñas **«Hoy y mañana»** y **«Horario escolar»** con editor visual.
 
 Instalación: **Ajustes → Marketplace** (o el enlace de arriba) → *Familienplaner* → **Descargar**; después **Ajustes → Dispositivos y servicios → Añadir integración → Planificador familiar**.
 
@@ -269,7 +309,7 @@ Instalación: **Ajustes → Marketplace** (o el enlace de arriba) → *Familienp
 - **Push lors d'un ajout ou d'une modification** et **calendrier sur le téléphone** grâce à un lien d'abonnement par personne (lecture seule).
 - **Emploi du temps** pour chaque enfant, avec semaines A/B, cours annulés, remplacements et rappel la veille au soir.
 - **Assistant vocal (Assist) :** *« Qu'est-ce qu'on a demain ? »*, *« À quelle heure Lena finit l'école ? »*.
-- Mode tablette murale, autorisations par compte, import et export ICS, impression et PDF, abonnement à des calendriers (lien, fichier ICS ou autre calendrier de Home Assistant), capteurs et une petite carte **« Aujourd'hui et demain »**.
+- Mode tablette murale, autorisations par compte, import et export ICS, impression et PDF, abonnement à des calendriers (lien, fichier ICS ou autre calendrier de Home Assistant), capteurs et les petites cartes **« Aujourd'hui et demain »** et **« Emploi du temps »** avec éditeur visuel.
 
 Installation : **Paramètres → Marketplace** (ou le lien ci-dessus) → *Familienplaner* → **Télécharger** ; ensuite **Paramètres → Appareils et services → Ajouter une intégration → Planificateur familial**.
 
@@ -288,7 +328,7 @@ Installation : **Paramètres → Marketplace** (ou le lien ci-dessus) → *Famil
 - **Push per eventi nuovi o modificati** e **calendario sul telefono** con un link di abbonamento per persona (solo lettura).
 - **Orario scolastico** per ogni bambino, con settimane A/B, lezioni annullate, supplenze e promemoria la sera prima.
 - **Assistente vocale (Assist):** *«Cosa c'è domani?»*, *«A che ora esce Lena da scuola?»*.
-- Modalità tablet a parete, autorizzazioni per account, importazione ed esportazione ICS, stampa e PDF, abbonamento a calendari (link, file ICS o un altro calendario di Home Assistant), sensori e una piccola scheda **«Oggi e domani»**.
+- Modalità tablet a parete, autorizzazioni per account, importazione ed esportazione ICS, stampa e PDF, abbonamento a calendari (link, file ICS o un altro calendario di Home Assistant), sensori e le piccole schede **«Oggi e domani»** e **«Orario scolastico»** con editor visuale.
 
 Installazione: **Impostazioni → Marketplace** (o il link in alto) → *Familienplaner* → **Scarica**; poi **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Pianificatore familiare**.
 
@@ -307,7 +347,7 @@ Installazione: **Impostazioni → Marketplace** (o il link in alto) → *Familie
 - **Push új vagy módosított eseményeknél** és **naptár a telefonon** személyenkénti feliratkozási linkkel (csak olvasható).
 - **Órarend** minden gyereknek A/B hetekkel, elmaradó órákkal, helyettesítéssel és előző esti emlékeztetővel.
 - **Hangasszisztens (Assist):** *„Mi a program holnap?”*, *„Mikor végez Lena holnap az iskolában?”*.
-- Fali tablet mód, fiókonkénti jogosultságok, ICS importálás és exportálás, nyomtatás és PDF, naptár-előfizetés (link, ICS-fájl vagy másik Home Assistant-naptár), szenzorok, valamint egy kis **„Ma és holnap”** kártya.
+- Fali tablet mód, fiókonkénti jogosultságok, ICS importálás és exportálás, nyomtatás és PDF, naptár-előfizetés (link, ICS-fájl vagy másik Home Assistant-naptár), szenzorok, valamint a kis **„Ma és holnap”** és **„Órarend”** kártya vizuális szerkesztővel.
 
 Telepítés: **Beállítások → Marketplace** (vagy a fenti link) → *Familienplaner* → **Letöltés**; utána **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Családi tervező**.
 
